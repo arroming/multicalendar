@@ -544,6 +544,17 @@ input,textarea,select{font:inherit;color:inherit}
 .panel-head h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.3px}
 .panel-head .sub{font-size:12.5px;color:var(--sun);margin-left:2px}
 .panel-body{flex:1;overflow-y:auto;padding:6px 16px 24px}
+.ptabs{flex:none;padding:10px 16px;border-bottom:1px solid var(--line);gap:6px}
+.ptabs[hidden]{display:none}
+.ptabs:not([hidden]) ~ .panel-body{min-height:min(440px, 55dvh)}
+.ptabs .tab{height:32px;padding:0 12px;font-size:13.5px;gap:6px;position:relative}
+.ptabs .tab .ico{width:15px;height:15px}
+.ptabs .tab .dot{width:6px;height:6px;border-radius:50%;background:var(--sun);flex:none;margin-right:-3px}
+.ptabs .tab.active .dot{background:#fff}
+.panel-body.slide-l{animation:pSlideL .22s ease}
+.panel-body.slide-r{animation:pSlideR .22s ease}
+@keyframes pSlideL{from{transform:translateX(36px);opacity:.3}to{transform:none;opacity:1}}
+@keyframes pSlideR{from{transform:translateX(-36px);opacity:.3}to{transform:none;opacity:1}}
 .sec{padding:14px 0;border-bottom:1px solid var(--line)}
 .sec:last-child{border-bottom:0}
 .sec-title{display:flex;align-items:center;gap:7px;font-weight:700;margin-bottom:10px}
@@ -853,6 +864,7 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="spacer"></div>
       <button class="x" data-act="closePanel" aria-label="닫기">✕</button>
     </div>
+    <div class="tabs ptabs" id="panelTabs"></div>
     <div class="panel-body" id="panelBody"></div>
   </aside>
 </div>
@@ -2134,8 +2146,14 @@ function renderPanel(){
   $('panelSub').textContent = holidayOf(ui.selected);
   const s = ui.selected; let html = '';
   const only = ui.panelOnly && catById(ui.panelOnly); // 새로 기록에서 고른 탭만 보기
-  for (const c of only ? [only] : visibleCats()){
-    if (c.kind === 'memo') continue; // 메모는 날짜와 상관없음
+  const cats = visibleCats().filter(c => c.kind !== 'memo'); // 메모는 날짜와 상관없음
+  if (!ui.panelTab || (ui.panelTab !== 'all' && !cats.some(c => c.id === ui.panelTab))) ui.panelTab = cats.some(c => c.id === db.activeTab) ? db.activeTab : 'all';
+  const pt = $('panelTabs'); pt.hidden = !!only;
+  if (!only){
+    pt.innerHTML = [{id:'all', name:'전체', icon:'grid'}, ...cats].map(c => `<button class="tab ${ui.panelTab === c.id ? 'active' : ''}" data-ptab="${c.id}">${c.id === 'all' ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ALL_ICON}</svg>` : svgIcon(iconOf(c), 'currentColor')}${esc(c.name)}${c.id !== 'all' && panelHas(c, s) ? '<span class="dot"></span>' : ''}</button>`).join('');
+    requestAnimationFrame(() => pt.querySelector('.active')?.scrollIntoView({block:'nearest', inline:'nearest'}));
+  }
+  for (const c of only ? [only] : cats.filter(c => ui.panelTab === 'all' || c.id === ui.panelTab)){
     html += `<div class="sec"><div class="sec-title">${svgIcon(iconOf(c), '#555', 'sico')}${esc(c.name)}<span class="kind">${KIND_LABEL[c.kind]}</span><span class="spacer"></span>`;
     if (c.kind === 'schedule'){
       html += `<button class="link" data-act="newEv" data-cat="${c.id}">＋ 추가</button></div>`;
@@ -2186,6 +2204,23 @@ function renderPanel(){
     html += `</div>`;
   }
   $('panelBody').innerHTML = html || '<div class="empty" style="padding:20px 0">표시할 탭이 없어요</div>';
+}
+function panelHas(c, s){ // 팝업 탭의 '기록 있음' 점
+  if (c.kind === 'schedule') return eventsOn(s, [c.id]).length > 0;
+  if (c.kind === 'mood') return moodMembers(c.id).some(p => moodOf(c.id, p.id, s));
+  if (c.kind === 'shop') return shItems(c.id).some(it => it.status === 'bought' ? it.buy?.date === s : it.date === s);
+  if (c.kind === 'plan') return planPeople(c.id).some(p => planFor(c.id, p.id, s));
+  return catDay(c, s, {}).has;
+}
+function panelGo(id, dir = 0){
+  if (!id || id === ui.panelTab) return;
+  ui.panelTab = id; renderPanel();
+  const b = $('panelBody'); b.scrollTop = 0; b.classList.remove('slide-l', 'slide-r');
+  if (dir){ void b.offsetWidth; b.classList.add(dir > 0 ? 'slide-l' : 'slide-r'); }
+}
+function panelStep(dir){
+  const ids = [...$('panelTabs').querySelectorAll('[data-ptab]')].map(b => b.dataset.ptab);
+  const i = ids.indexOf(ui.panelTab) + dir; if (i >= 0 && i < ids.length) panelGo(ids[i], dir);
 }
 const fmtShort = s => { const d = parse(s); return `${d.getMonth()+1}.${d.getDate()}`; };
 
@@ -3370,7 +3405,7 @@ async function setMyAvatar(key){
   if (error || data?.error){ console.warn(error || data); return openProfile('저장하지 못했어요. Supabase에 002 SQL을 실행했는지 확인해 주세요.'); }
   cloud.me.avatar = data.avatar; rememberName(cloud.me.name, data.avatar); renderUser(); openProfile();
 }
-function openPanel(s, only = null){ ui.selected = s; ui.panelOpen = true; ui.panelOnly = only; renderGrid(); renderPanel(); }
+function openPanel(s, only = null){ ui.selected = s; ui.panelOpen = true; ui.panelTab = null; ui.panelOnly = only; renderGrid(); renderPanel(); }
 function closePanel(){ ui.panelOpen = false; ui.panelOnly = null; renderGrid(); renderPanel(); }
 // 전체 탭에서 새로 기록: 먼저 탭 고르기
 function openPick(){
@@ -3396,6 +3431,7 @@ document.addEventListener('click', e => {
   const t = e.target;
   const act = t.closest('[data-act]')?.dataset.act;
   const catEl = t.closest('.cat'); const cat = catEl && catById(catEl.dataset.cat);
+  const ptab = t.closest('[data-ptab]'); if (ptab){ const ids = [...$('panelTabs').children].map(b => b.dataset.ptab); panelGo(ptab.dataset.ptab, Math.sign(ids.indexOf(ptab.dataset.ptab) - ids.indexOf(ui.panelTab))); return; }
 
   if (t.closest('[data-tab]')){
     db.activeTab = t.closest('[data-tab]').dataset.tab; save(); renderAll();
@@ -3716,6 +3752,15 @@ for (const id of ['grid', 'timeView']){
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) shiftView(dx < 0 ? 1 : -1);
   });
 }
+// 날짜 팝업: 내용을 좌우로 밀면 옆 탭으로
+let px = null, py = null;
+$('panelBody').addEventListener('touchstart', e => { px = e.touches[0].clientX; py = e.touches[0].clientY; }, {passive:true});
+$('panelBody').addEventListener('touchend', e => {
+  if (px === null || $('panelTabs').hidden) return;
+  const dx = e.changedTouches[0].clientX - px, dy = e.changedTouches[0].clientY - py; px = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) panelStep(dx < 0 ? 1 : -1);
+});
+dragScroll($('panelTabs'));
 addEventListener('resize', () => { if (db.view !== 'year') renderGrid(); });
 // 월간 날짜 칸: 세로 = 가로 (정사각형) 유지. 칸이 클수록 더 많은 항목을 보여 줌
 function sizeGrid(){
