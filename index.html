@@ -226,7 +226,19 @@ input,textarea,select{font:inherit;color:inherit}
 .plan-wcell.today{background:var(--today)}
 .plan-wcell:hover .plan-pie{transform:scale(1.04)}
 .plan-wcell .none{font-size:11px;color:var(--text-faint)}
-.plan-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 16px;font-size:12px;color:var(--text-sub)}
+.plan-legend{flex:none;display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 16px;font-size:12px;color:var(--text-sub);border-top:1px solid var(--line);background:#fff}
+.plan-tcol{position:relative;border-left:1px solid var(--line);min-width:0;cursor:pointer;background-image:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px var(--h))}
+.plan-tcol.today{background-color:var(--today)}
+.plan-tb{position:absolute;border-radius:4px;border-left:3px solid;padding:2px 5px;font-size:11.5px;line-height:1.25;overflow:hidden;box-shadow:0 0 0 1px #fff;cursor:pointer;color:#333}
+.plan-tb:hover{filter:brightness(.96)}
+.plan-tb b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-tb span{display:block;font-size:10.5px;color:#666;white-space:nowrap;overflow:hidden}
+.plan-lane-none{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 6px,rgba(0,0,0,.035) 6px 12px)}
+.plan-lanes{background:#fff}
+.plan-lh{display:flex;border-left:1px solid var(--line);padding:4px 2px;min-width:0}
+.plan-lh span{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--text-sub)}
+.plan-lh em{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-lh .av.mini{width:18px;height:18px;font-size:9px}
 .plan-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid;margin-right:4px;vertical-align:-1px}
 .chip.plan-ev{background:transparent;color:#444;font-weight:500}
 .chip.plan-ev::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:0}
@@ -257,6 +269,8 @@ input,textarea,select{font:inherit;color:inherit}
   .plan-day:not(.multi) .plan-card{min-width:0}
   .plan-wcell{padding:3px}
   .plan-wrow .tv-label span{font-size:10px}
+  .plan-tb{font-size:10px;padding:1px 2px;border-left-width:2px}
+  .plan-tb span,.plan-lh em{display:none}
   .rt-body{grid-template-columns:1fr}
   .rt-pie{position:static;max-width:240px;margin:0 auto}
   .rt-row{grid-template-columns:1fr 12px 1fr 30px;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
@@ -2713,11 +2727,30 @@ function renderPlanTime(days, head, cols, isDay){
     $('timeView').innerHTML = `<div class="plan-day ${ps.length > 1 ? 'multi' : ''}">${ps.map(p => planCard(ac.id, p, s, s === TODAY ? nowMin() : null)).join('')}</div>`;
     return;
   }
-  const rows = ps.map(p => `<div class="tv-row plan-wrow" style="grid-template-columns:${cols}"><div class="tv-label">${miniAv(p)}<span>${esc(p.name)}</span></div>${days.map(d => {
-    const s = ymd(d); const pl = planFor(ac.id, p.id, s);
-    return `<div class="plan-wcell ${s === TODAY ? 'today' : ''}" data-planday="${s}" title="${pl ? esc(pl.name) + ' · ' + planKeyLabel(planKeyFor(pl, s)) + ' 틀 · 눌러서 크게 보기' : '계획표 없음'}">${pl ? planPie(planBlocks(pl, s), {now:s === TODAY ? nowMin() : null}) : '<span class="none">계획표 없음</span>'}</div>`;
-  }).join('')}</div>`).join('');
-  $('timeView').innerHTML = head + `<div class="plan-week">${rows}<div class="plan-legend">${Object.values(PLAN_TYPES).map(t => `<span><i style="background:${t.fill};border-color:${t.color}"></i>${t.label}</span>`).join('')}</div></div>`;
+  // 주간: 0~24시 시간표에 칸을 채워 보여 줌 (여러 사람이면 요일 칸을 사람 수만큼 나눔)
+  const HP = HOUR_PX, n = ps.length, now = nowMin();
+  const lane = i => `left:calc(${i}/${n}*100% + 2px);width:calc(100%/${n} - 4px)`;
+  const lanesHead = n > 1 ? `<div class="tv-row plan-lanes" style="grid-template-columns:${cols}"><div></div>${days.map(() => `<div class="plan-lh">${ps.map(p => `<span title="${esc(p.name)}">${miniAv(p)}<em>${esc(p.name)}</em></span>`).join('')}</div>`).join('')}</div>` : '';
+  const hours = Array.from({length:24}, (_, h) => h ? `<span style="top:${h * HP}px">${pad(h)}:00</span>` : '').join('');
+  const colsHtml = days.map(d => {
+    const s = ymd(d);
+    const body = ps.map((p, i) => {
+      const pl = planFor(ac.id, p.id, s);
+      if (!pl) return `<div class="plan-lane-none" style="${lane(i)}" title="${esc(p.name)} · 계획표 없음"></div>`;
+      const key = planKeyFor(pl, s);
+      return planBlocks(pl, s).flatMap(b => {
+        const st = tMin(b.s), sp = blkSpan(b); if (!sp) return [];
+        const t = PLAN_TYPES[b.type] || PLAN_TYPES.etc;
+        const segs = st + sp > 1440 ? [[st, 1440], [0, st + sp - 1440]] : [[st, st + sp]]; // 자정을 넘는 칸은 위·아래로 나눠 표시
+        return segs.map(([a, z]) => `<div class="plan-tb" data-planblk="${pl.id}|${key}|${b.id}" title="${esc(`${n > 1 ? p.name + ' · ' : ''}${b.s}~${b.e} ${blkName(b)}`)}" style="top:${a / 60 * HP + 1}px;height:${Math.max(14, (z - a) / 60 * HP - 2)}px;${lane(i)};background:${t.fill};border-left-color:${t.color}"><b>${esc(blkName(b))}</b>${z - a >= 50 ? `<span>${b.s} ~ ${b.e}</span>` : ''}</div>`);
+      }).join('');
+    }).join('');
+    return `<div class="plan-tcol ${s === TODAY ? 'today' : ''}" data-planday="${s}" title="눌러서 이날 원형 계획표 보기">${body}${s === TODAY ? `<div class="tv-now" style="top:${now / 60 * HP}px"></div>` : ''}</div>`;
+  }).join('');
+  const prev = $('timeView').querySelector('.plan-tscroll'); const keep = prev ? prev.scrollTop : 6 * HP - 8; // 처음엔 오전 6시부터
+  $('timeView').innerHTML = head + lanesHead + `<div class="tv-scroll plan-tscroll"><div class="tv-grid" style="grid-template-columns:${cols};height:${24 * HP}px;--h:${HP}px"><div class="tv-hours">${hours}</div>${colsHtml}</div></div>`
+    + `<div class="plan-legend">${Object.values(PLAN_TYPES).map(t => `<span><i style="background:${t.fill};border-color:${t.color}"></i>${t.label}</span>`).join('')}</div>`;
+  $('timeView').querySelector('.plan-tscroll').scrollTop = keep;
 }
 function openPlanModal(cid, id, o = {}){
   if (!cid){ alert('계획표 탭이 없어요. 탭 편집에서 계획표형 탭을 먼저 추가해 주세요.'); return; }
