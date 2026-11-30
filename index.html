@@ -186,13 +186,23 @@ input,textarea,select{font:inherit;color:inherit}
 .sh-none{font-size:12px;color:var(--text-faint);padding:4px 10px}
 .sh-f{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border-radius:8px;text-align:left;font-weight:600;color:#444;width:100%;background:none;border:0}
 .sh-f:hover{background:var(--bg-soft)}
-.sh-f.on{background:var(--accent);color:#fff}
+.sh-f.on{background:#eceef1;color:var(--text);font-weight:700}
 .sh-f .ico{width:16px;height:16px;flex:none}
 .sh-f .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-f .dd{font-size:11px;font-weight:600;color:var(--sun);white-space:nowrap}
 .sh-f .n{margin-left:auto;font-size:12px;color:var(--text-sub);font-weight:600}
-.sh-f.on .n,.sh-f.on .dd{color:#fff}
-.sh-f.add{color:var(--text-sub);font-weight:500;margin-top:8px}
+.sh-f.on .n{color:var(--text)}
+.sh-f.add{justify-content:center;margin-bottom:10px;background:var(--accent);color:#fff;font-weight:700;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.sh-f.add:hover{background:var(--accent);filter:brightness(1.1)}
+.sh-hl{flex:1 1 100%;min-width:0}
+.sh-title{display:flex;align-items:center;gap:12px}
+.sh-title h2 small{font-size:14px;color:var(--text-sub);font-weight:600}
+.sh-edit{margin-left:auto;flex:none;font-size:13.5px;font-weight:600;color:#555;background:none;border:0;padding:0 2px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.sh-edit:hover{color:var(--text)}
+.sh-start{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:56px 20px;color:var(--text-sub);font-size:13.5px;line-height:1.6;background:#fff;border:1px dashed var(--line-strong);border-radius:12px}
+.sh-start .big{width:40px;height:40px;color:var(--text-faint)}
+.sh-start b{font-size:16px;color:var(--text)}
+.sh-start .btn{margin-top:6px;height:38px;padding:0 18px}
 .sh-main{flex:1;min-width:0;display:flex;flex-direction:column}
 .sh-scroll{flex:1;overflow-y:auto;padding:18px 22px 28px}
 .sh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
@@ -893,10 +903,6 @@ const shLists = cid => Object.values(shopOf(cid).lists).sort((a, b) => (a.type =
 const shItems = cid => Object.values(shopOf(cid).items);
 const shRepOn = (cid, it) => !!(it.series && shopOf(cid).reps[it.series]?.on);
 const guessLgCategory = name => /장보기|식재료|마트|반찬|과일|간식|식/.test(name) ? '식비' : /생필|생활|세제|욕실|청소/.test(name) ? '생필품' : /선물|생일|크리스마스|기념|경조/.test(name) ? '선물·경조사' : /옷|의류|미용|화장/.test(name) ? '의류·미용' : '기타';
-const shDefaultLists = () => {
-  const Y = TODAY.slice(0, 4), mk = (id, name, type, lgCategory, order, due = null) => ({id, name, type, due, lgCategory, order, created:TODAY});
-  return {'l-groc':mk('l-groc', '장보기', 'monthly', '식비', 0), 'l-daily':mk('l-daily', '생필품', 'monthly', '생필품', 1), 'l-xmas':mk('l-xmas', '크리스마스 선물', 'deadline', '선물·경조사', 2, `${Y}-12-24`)};
-};
 // 매달 반복: 이번 달에 아직 없으면 지난 항목을 복사해 넣음 (가족 기기끼리 같은 id를 쓰므로 중복되지 않음)
 function ensureRepeats(){
   let changed = false; const M = curMonth();
@@ -1113,32 +1119,30 @@ function seed(){
   }
   notes['c-rev'][day(Math.max(1,lastDay-2))] = {[review[0].id]:'수영대회 무사히 끝! 생각보다 기록이 좋았다.', [review[1].id]:'응원 와준 가족'};
   notes['c-rev'][day(Math.max(1,lastDay-8))] = {[review[0].id]:'마라톤 10km 완주. 다음엔 하프 도전.'};
-  // 구매 목록 샘플
-  const M0 = monthKey(now), Mp = monthKey(new Date(Y, M - 1, 1));
-  const SI = (id, listId, name, budget, extra = {}) => ({id, listId, name, qty:1, budget, month:M0, date:null, memo:'', created:day(1), by:'', status:'todo', ...extra});
-  const lgBuy = {id:uid(), type:'out', amount:12800, method:'card', fixed:false, memo:'세탁세제', category:'생필품', src:{kind:'shop', cat:'c-shop', item:'s-soap'}};
-  (ledger['c-ledger'][day(2)] ||= []).push(lgBuy);
-  const shop = {'c-shop':{lists:shDefaultLists(), items:{}, reps:{
-    's-soap':{on:true, last:M0, listId:'l-daily', name:'세탁세제', qty:1, budget:13000, memo:''},
-    's-tissue':{on:true, last:M0, listId:'l-daily', name:'두루마리 휴지 30롤', qty:1, budget:18900, memo:''}}}};
-  for (const it of [
-    SI('s-milk', 'l-groc', '우유', 6000, {qty:2}), SI('s-egg', 'l-groc', '계란 30구', 9000), SI('s-beef', 'l-groc', '소고기 국거리', 24000, {qty:2}),
-    SI('s-soap', 'l-daily', '세탁세제', 13000, {series:'s-soap', status:'bought', buy:{date:day(2), amount:12800, method:'card', lgCat:'c-ledger', lgId:lgBuy.id, category:'생필품'}}),
-    SI('s-tissue', 'l-daily', '두루마리 휴지 30롤', 18900, {series:'s-tissue'}),
-    SI('s-sponge', 'l-daily', '수세미', 3500, {month:Mp, created:ymd(new Date(Y, M - 1, 12))}),
-    SI('s-lego', 'l-xmas', '레고 세트', 59000, {memo:'아이 선물'}), SI('s-scarf', 'l-xmas', '목도리', 35000, {memo:'엄마 선물'}),
-  ]) shop['c-shop'].items[it.id] = it;
+  const shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; // 구매 목록은 빈 화면에서 시작
   return {cats, events, habits, notes, ledger, cycle, shop, activeTab:'all', view:'month'};
 }
-// 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (기본 목록 3개 포함)
+// 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (빈 목록으로 시작)
 function ensureShopTab(d, where = ''){
   const flag = 'multicalendar.shopTab' + where;
   let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
   d.shop ||= {};
   if (done || d.cats.some(c => c.kind === 'shop')) return false;
   d.cats.push({id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false});
-  d.shop['c-shop'] = {lists:shDefaultLists(), items:{}, reps:{}};
+  d.shop['c-shop'] = {lists:{}, items:{}, reps:{}};
   return true;
+}
+// 예전 버전이 넣어 둔 기본 목록(장보기·생필품·크리스마스 선물) 중 아무 항목도 없는 것은 한 번만 지워 빈 화면으로
+function clearDefaultShopLists(d, where = ''){
+  const flag = 'multicalendar.shopEmpty' + where;
+  try { if (localStorage.getItem(flag) === '1') return false; localStorage.setItem(flag, '1'); } catch {}
+  const sh = d.shop?.['c-shop']; if (!sh) return false; let changed = false;
+  for (const id of ['l-groc', 'l-daily', 'l-xmas']){
+    if (!sh.lists?.[id]) continue;
+    if (Object.values(sh.items || {}).some(it => it.listId === id) || Object.values(sh.reps || {}).some(r => r.listId === id)) continue;
+    delete sh.lists[id]; changed = true;
+  }
+  return changed;
 }
 // 여성 탭이 생기기 전의 기록에 여성 탭을 한 번만 넣어 줌 (지운 뒤에는 다시 넣지 않음)
 function ensureCycleTab(d, where = ''){
@@ -1162,7 +1166,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -1312,7 +1316,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:shDefaultLists(), items:{}, reps:{}}}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; return d; }
 async function enterFamily(me){
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
@@ -1326,7 +1330,7 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
   if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
@@ -1841,14 +1845,13 @@ function renderShop(){
   const todoN = xs => xs.filter(x => x.status !== 'bought').length;
   const typeIco = l => l.type === 'monthly' ? 'calendar' : 'flag';
   const fBtn = (key, icon, label, n, extra = '') => `<button class="sh-f ${F === key ? 'on' : ''}" data-shfolder="${key}">${icon}<span class="lbl">${label}</span>${extra}<span class="n">${n}</span></button>`;
-  let side = fBtn('all', `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ALL_ICON}</svg>`, `${monthName(M)} 전체`, todoN(inM))
+  let side = `<button class="sh-f add" data-act="shNewList">＋ 목록 추가</button>` + fBtn('all', `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ALL_ICON}</svg>`, `${monthName(M)} 전체`, todoN(inM))
     + fBtn('undecided', svgIcon('clock', 'currentColor'), '구매 전 모아보기', todoAll.length);
   for (const type of ['monthly', 'deadline']){
-    const ls = lists.filter(l => l.type === type);
-    side += `<div class="sec">${SH_TYPES[type]}</div>` + (ls.map(l => fBtn(l.id, svgIcon(typeIco(l), 'currentColor'), esc(l.name), todoN(listItems(l)),
-      l.type === 'deadline' && l.due ? `<span class="dd">${dDay(l.due)}</span>` : '')).join('') || '<div class="sh-none">없음</div>');
+    const ls = lists.filter(l => l.type === type); if (!ls.length) continue;
+    side += `<div class="sec">${SH_TYPES[type]}</div>` + ls.map(l => fBtn(l.id, svgIcon(typeIco(l), 'currentColor'), esc(l.name), todoN(listItems(l)),
+      l.type === 'deadline' && l.due ? `<span class="dd">${dDay(l.due)}</span>` : '')).join('');
   }
-  side += `<button class="sh-f add" data-act="shNewList">＋ 목록 추가</button>`;
 
   const listSub = l => `${SH_TYPES[l.type]}${l.type === 'deadline' ? (l.due ? ` · ${fmtMD(l.due)}까지 (${dDay(l.due)})` : ' · 목표일 없음') : ''} · 가계부 분류 ${esc(l.lgCategory || '기타')}`;
   const group = (l, xs, link) => `<section class="sh-group"><div class="sh-gh" ${link ? `data-shfolder="${l.id}" title="이 목록만 보기"` : ''}>${svgIcon(typeIco(l), '#666', 'sico')}<span class="gname">${esc(l.name)}</span><small class="gsub">${listSub(l)}</small><span class="spacer"></span><small>${xs.length - todoN(xs)}/${xs.length} 구매</small></div>
@@ -1857,14 +1860,15 @@ function renderShop(){
   if (F === 'all'){
     head = `<div><h2>${monthName(M)} 구매 목록</h2><div class="sub">매달 목록은 이 달 항목, 기한 목록은 이 달에 넣은 항목이 보여요</div></div>` + shTotals(inM);
     body = lists.map(l => [l, inM.filter(it => it.listId === l.id)]).filter(([l, xs]) => l.type === 'monthly' || xs.length).map(([l, xs]) => group(l, xs, true)).join('')
-      || '<div class="sh-empty">왼쪽 아래 [＋ 목록 추가]로 목록을 먼저 만들어 주세요</div>';
+      || (lists.length ? '<div class="sh-empty">이 달에 넣은 항목이 없어요</div>'
+        : `<div class="sh-start">${svgIcon('cart', 'currentColor', 'big')}<b>아직 목록이 없어요</b><span>장보기·생필품처럼 달마다 채우는 목록이나<br>크리스마스 선물처럼 목표일이 있는 목록을 만들어 보세요.</span><button class="btn primary" data-act="shNewList">＋ 첫 목록 만들기</button></div>`);
   } else if (F === 'undecided'){
     const xs = todoAll.sort((a, b) => String(a.created).localeCompare(String(b.created)));
     head = `<div><h2>구매 전 모아보기</h2><div class="sub">달과 상관없이 아직 구매 결정하지 않은 모든 항목이에요 (등록한 날짜 순)</div></div>` + shTotals(xs);
     body = `<section class="sh-group">${xs.map(it => shRow(ac.id, it, {list:true, reg:true})).join('') || '<div class="sh-empty">구매 전인 항목이 없어요</div>'}</section>`;
   } else {
     const l = sh.lists[F]; const xs = listItems(l);
-    head = `<div><h2>${esc(l.name)}${l.type === 'monthly' ? ` <small style="font-size:14px;color:var(--text-sub);font-weight:600">${monthName(M)}</small>` : ''}</h2><div class="sub">${listSub(l)}<button class="link" data-act="shEditList" data-list="${l.id}">목록 편집</button></div></div>` + shTotals(xs);
+    head = `<div class="sh-hl"><div class="sh-title"><h2>${esc(l.name)}${l.type === 'monthly' ? ` <small>${monthName(M)}</small>` : ''}</h2><button class="sh-edit" data-act="shEditList" data-list="${l.id}">목록 편집</button></div><div class="sub">${listSub(l)}</div></div>` + shTotals(xs);
     body = group(l, xs, false);
   }
   const note = ui.shopNote ? `<div class="sh-note">${esc(ui.shopNote)}</div>` : ''; ui.shopNote = '';
@@ -2225,7 +2229,7 @@ function addCat(){
   const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[]};
   const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
   if (['ledger', 'cycle', 'shop'].includes(kind)) c.timeline = false;
-  if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:shDefaultLists(), items:{}, reps:{}};
+  if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:{}, items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
