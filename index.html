@@ -185,6 +185,54 @@ input,textarea,select{font:inherit;color:inherit}
 .cy-wait{line-height:1.6}
 .cy-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .cy-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 0}
+/* 메모장 */
+.memoview{display:none;flex:1;min-height:0;background:var(--bg-soft)}
+.app[data-memo]:not([data-view=year]) .weekdays,.app[data-memo]:not([data-view=year]) .grid,.app[data-memo]:not([data-view=year]) .timeview{display:none !important}
+.app[data-memo]:not([data-view=year]) .memoview{display:flex}
+.mm-side{width:264px;flex:none;border-right:1px solid var(--line);background:#fff;display:flex;flex-direction:column;gap:8px;padding:12px 10px;min-height:0}
+.mm-side .sh-f.add{margin:0}
+.mm-search{height:34px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;background:#fff;width:100%}
+.mm-list{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.mm-item{display:block;width:100%;text-align:left;padding:9px 10px;border-radius:8px;background:none;border:0}
+.mm-item:hover{background:var(--bg-soft)}
+.mm-item.on{background:#eceef1}
+.mm-item b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-item span{display:block;font-size:12.5px;color:var(--text-sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mm-item small{display:block;font-size:11px;color:var(--text-faint);margin-top:3px}
+.mm-none{padding:16px 10px;font-size:13px;color:var(--text-faint)}
+.mm-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:#fff;margin:14px 18px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mm-main.mm-blank{background:transparent;border:0;justify-content:center}
+.mm-head{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--text-sub)}
+.mm-back{display:none;height:28px;padding:0 8px;font-weight:600;color:#444;background:none;border:0}
+.mm-saved{color:var(--text-faint)}
+.mm-tools{display:flex;flex-wrap:wrap;align-items:center;gap:3px;padding:6px 10px;border-bottom:1px solid var(--line);background:#fafbfc}
+.mm-tools button,.mm-tools label{height:30px;min-width:30px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:none;font-size:13px;color:#444;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap}
+.mm-tools button:hover,.mm-tools label:hover{background:#eef0f2}
+.mm-tools button.on{background:#e2e5e9;border-color:var(--line-strong)}
+.mm-tools button b,.mm-tools button u{font-size:15px}
+.mm-tools select{height:30px;border:1px solid var(--line-strong);border-radius:6px;background:#fff;padding:0 6px;font-size:13px}
+.mm-tools .sep{width:1px;height:20px;background:var(--line-strong);margin:0 4px}
+.mm-tools .sw{width:20px;height:20px;min-width:0;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line-strong)}
+.mm-tools .sw:hover{transform:scale(1.15)}
+.mm-editor{flex:1;min-height:0;overflow-y:auto;padding:18px 22px 60px;font-size:15px;line-height:1.7;outline:none;word-break:break-word;cursor:text}
+.mm-editor:empty::before{content:attr(data-ph);color:var(--text-faint)}
+.mm-editor img{max-width:100%;height:auto;border-radius:8px;display:block;margin:8px 0}
+.mm-editor ul,.mm-editor ol{padding-left:24px;margin:4px 0}
+.mm-editor font[size="2"]{font-size:13px}
+.mm-editor font[size="3"]{font-size:15px}
+.mm-editor font[size="5"]{font-size:20px}
+.mm-editor font[size="6"]{font-size:26px;line-height:1.4}
+@media (max-width:820px){
+  .memoview{flex-direction:column}
+  .mm-side{width:auto;flex:1;border-right:0}
+  .memoview.editing .mm-side{display:none}
+  .memoview:not(.editing) .mm-main{display:none}
+  .mm-main{margin:0;border:0;border-radius:0}
+  .mm-back{display:inline-flex}
+  .mm-tools{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .mm-tools::-webkit-scrollbar{display:none}
+  .mm-editor{padding:14px 16px 60px}
+}
 /* 계획표 */
 .plan-pie{display:block;width:100%;height:auto;overflow:visible}
 .plan-pie [data-planblk]{cursor:pointer}
@@ -766,6 +814,7 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="timeview" id="timeView"></div>
       <div class="yearview" id="yearView"></div>
       <div class="shopview" id="shopView"></div>
+      <div class="memoview" id="memoView"></div>
     </section>
   </main>
 </div>
@@ -964,10 +1013,10 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분, <b>계획표형</b>은 사람별 24시간 생활 계획표입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분, <b>계획표형</b>은 사람별 24시간 생활 계획표, <b>메모형</b>은 자유롭게 쓰는 메모장입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option><option value="plan">계획표형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option><option value="plan">계획표형</option><option value="memo">메모형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -1018,8 +1067,8 @@ input,textarea,select{font:inherit;color:inherit}
       src      : {kind:'shop', cat, item} 구매 목록에서 넘어온 내역 → 양쪽 연결 (삭제·수정 시 함께 반영)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형', plan:'계획표형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile', plan:'clock'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형', plan:'계획표형', memo:'메모형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile', plan:'clock', memo:'pen'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -1222,6 +1271,29 @@ function planPie(blocks, o = {}){
   if (o.now != null){ const [x, y] = pt(o.now, R - 4); g += `<line x1="100" y1="100" x2="${f(x)}" y2="${f(y)}" stroke="#e9506f" stroke-width="${o.labels ? 3 : 5}" stroke-linecap="round"/><circle cx="100" cy="100" r="${o.labels ? 5 : 8}" fill="#e9506f"/>`; }
   return `<svg class="plan-pie" viewBox="${o.labels ? '-22 -22 244 244' : '0 0 200 200'}" role="img" aria-label="24시간 계획표">${g}</svg>`;
 }
+/* 메모장 (가족 공용)
+   memo : {catId:{memoId:{id, html, created, updated, by}}}  → 서버 key: memo:<탭>:<메모id>
+   html 은 허용한 태그만 남겨 저장 (굵게·밑줄·크기·색·목록·사진) / 사진은 줄여서 data URL 로 넣음 */
+const MEMO_COLORS = ['#222222', '#e9506f', '#e8693f', '#e19e00', '#14a88a', '#3d72e3', '#7f43e5', '#9ea6aa'];
+const MEMO_TAGS = {B:[], STRONG:[], I:[], EM:[], U:[], BR:[], DIV:[], P:[], SPAN:['style'], FONT:['size', 'color'], UL:[], OL:[], LI:[], IMG:['src'], H1:[], H2:[], H3:[], BLOCKQUOTE:[]};
+function cleanMemo(html){
+  const doc = new DOMParser().parseFromString(`<div>${html || ''}</div>`, 'text/html'); const root = doc.body.firstChild;
+  const walk = el => { for (const n of [...el.childNodes]){
+    if (n.nodeType === 3) continue;
+    if (n.nodeType !== 1 || ['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'LINK', 'META'].includes(n.tagName)){ n.remove(); continue; }
+    const allow = MEMO_TAGS[n.tagName];
+    if (!allow){ walk(n); n.replaceWith(...n.childNodes); continue; }
+    for (const a of [...n.attributes]) if (!allow.includes(a.name)) n.removeAttribute(a.name);
+    if (n.tagName === 'IMG' && !/^data:image\/(png|jpe?g|gif|webp);base64,[a-z0-9+/=]+$/i.test(n.getAttribute('src') || '')){ n.remove(); continue; }
+    if (n.hasAttribute('style')){ const st = n.getAttribute('style').split(';').filter(x => /^\s*(color|font-size|font-weight|text-decoration)\s*:\s*[#\w\s(),.%-]+$/i.test(x)).join(';'); st ? n.setAttribute('style', st) : n.removeAttribute('style'); }
+    if (n.hasAttribute('color') && !/^#?\w+$/.test(n.getAttribute('color'))) n.removeAttribute('color');
+    walk(n);
+  } };
+  walk(root); return root.innerHTML;
+}
+const memoText = html => new DOMParser().parseFromString(String(html || '').replace(/<\/?(br|div|p|li|h\d|ul|ol|blockquote)\b[^>]*>/gi, '\n').replace(/<[^>]+>/g, ''), 'text/html').body.textContent || '';
+const memoList = cid => Object.values(db.memo?.[cid] || {}).filter(m => m && m.id).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+const memoWhen = t => { const d = new Date(t || 0); const s = ymd(d); return `${s === TODAY ? '오늘' : fmtShort(s)} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 // 매달 반복: 이번 달에 아직 없으면 지난 항목을 복사해 넣음 (가족 기기끼리 같은 id를 쓰므로 중복되지 않음)
 function ensureRepeats(){
   let changed = false; const M = curMonth();
@@ -1390,6 +1462,7 @@ function seed(){
     {id:'c-hab', name:'습관', kind:'habit', icon:'check', items:habitItems},
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
+    {id:'c-memo', name:'메모', kind:'memo', icon:'pen', items:[], timeline:false},
     {id:'c-cycle', name:'여성', kind:'cycle', icon:'flower', items:[], timeline:false},
     {id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false},
   ];
@@ -1439,7 +1512,8 @@ function seed(){
   MOODS.forEach((m, i) => { if (i < 6) mood['c-mood'].me[ymd(addDays(now, -[1, 2, 4, 5, 7, 9][i]))] = {m:['good', 'happy', 'soso', 'best', 'meh', 'good'][i], note:'', name:'나'}; });
   const plan = {'c-plan':{'p-sample':{id:'p-sample', name:'겨울방학 계획표', owner:'me', ownerName:'나', from:ymd(addDays(now, -5)), to:ymd(addDays(now, 40)), color:'#3d72e3', created:ymd(now),
     routines:{weekday:tplBlocks(PLAN_TEMPLATES.vacation.weekday), weekend:tplBlocks(PLAN_TEMPLATES.vacation.weekend)}}}};
-  return {cats, events, habits, notes, ledger, cycle, shop, mood, plan, activeTab:'all', view:'month'};
+  const memo = {'c-memo':{'m-sample':{id:'m-sample', html:'<div><b>메모장 사용법</b></div><ul><li>굵게·밑줄·글자 크기·색을 바꿀 수 있어요</li><li>사진을 복사해서 <u>붙여넣기</u> 하면 들어가요</li></ul>', created:now.getTime(), updated:now.getTime(), by:'나'}}};
+  return {cats, events, habits, notes, ledger, cycle, shop, mood, plan, memo, activeTab:'all', view:'month'};
 }
 // 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (빈 목록으로 시작)
 function ensureShopTab(d, where = ''){
@@ -1468,6 +1542,15 @@ function ensurePlanTab(d, where = ''){
   if (done || d.cats.some(c => c.kind === 'plan')) return false;
   const i = d.cats.findIndex(c => c.kind === 'schedule');
   d.cats.splice(i >= 0 ? i + 1 : d.cats.length, 0, {id:'c-plan', name:'계획표', kind:'plan', icon:'clock', items:[], timeline:false});
+  return true;
+}
+// 메모 탭이 생기기 전의 기록에 메모 탭을 한 번만 맨 뒤에 넣어 줌
+function ensureMemoTab(d, where = ''){
+  const flag = 'multicalendar.memoTab' + where;
+  let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
+  d.memo ||= {};
+  if (done || d.cats.some(c => c.kind === 'memo')) return false;
+  d.cats.push({id:'c-memo', name:'메모', kind:'memo', icon:'pen', items:[], timeline:false});
   return true;
 }
 // 예전 버전이 넣어 둔 기본 목록(장보기·생필품·크리스마스 선물) 중 아무 항목도 없는 것은 한 번만 지워 빈 화면으로
@@ -1504,7 +1587,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | ensurePlanTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | ensurePlanTab(db) | ensureMemoTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -1544,10 +1627,11 @@ function flatten(d){
   for (const [cid, people] of Object.entries(d.mood || {}))
     for (const [pid, days] of Object.entries(people || {})) for (const [s, v] of Object.entries(days || {})) if (v?.m) m.set(`mood:${cid}:${pid}.${s}`, v);
   for (const [cid, plans] of Object.entries(d.plan || {})) for (const [id, v] of Object.entries(plans || {})) m.set(`plan:${cid}:${id}`, v);
+  for (const [cid, ms] of Object.entries(d.memo || {})) for (const [id, v] of Object.entries(ms || {})) if (v?.id) m.set(`memo:${cid}:${id}`, v);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, plan:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, plan:{}, memo:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -1556,6 +1640,7 @@ function unflatten(m, prefs){
     else if (kind === 'note') (d.notes[a] ||= {})[b] = v;
     else if (kind === 'ledger') (d.ledger[a] ||= {})[b] = v;
     else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
+    else if (kind === 'memo'){ if (v) (d.memo[a] ||= {})[b] = v; }
     else if (kind === 'plan') (d.plan[a] ||= {})[b] = v;
     else if (kind === 'mood'){ const [pid, s] = b.split('.'); ((d.mood[a] ||= {})[pid] ||= {})[s] = v; }
     else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
@@ -1613,6 +1698,7 @@ function applyServer(map){
 function rerenderSoft(){ // 입력 중인 칸은 건드리지 않고 다시 그리기
   const a = document.activeElement;
   if (a && a.closest && a.closest('#shopView') && a.matches('input')){ renderTabs(); renderSummary(); return; } // 빠른 추가 입력 중
+  if (a && a.closest && a.closest('#memoView') && (a.isContentEditable || a.matches('input'))){ renderTabs(); renderSummary(); if (!a.isContentEditable) return; renderMemoList(); return; } // 메모 쓰는 중
   if (a && a.closest && a.closest('#panel') && a.matches('textarea, input')){ renderTabs(); renderSummary(); renderGrid(); }
   else renderAll();
 }
@@ -1626,6 +1712,7 @@ function subscribeRealtime(){
       const r = payload.new; if (!r || !r.key || r.updated_by === cloud.uid) return; // 내가 보낸 변경은 무시
       if (cloud.timer || cloud.pushing){ cloud.remoteDirty = true; return; }       // 내 저장이 끝난 뒤 다시 받기
       const map = new Map([...cloud.synced].map(([k, j]) => [k, JSON.parse(j)]));
+      if (!r.deleted && r.data == null){ refreshFromServer(); return; } // 내용이 너무 커서 알림에 안 실려 온 경우 다시 받기
       if (r.deleted) map.delete(r.key); else map.set(r.key, r.data);
       applyServer(map); rerenderSoft();
     })
@@ -1659,7 +1746,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; d.plan = {}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; d.plan = {}; d.memo = {}; return d; }
 // 가족 구성원 이름·프로필 (다른 가족의 기분 보기에 사용)
 async function loadMembers(){
   try { const { data, error } = await cloud.sb.rpc('family_members'); if (!error && Array.isArray(data)){ cloud.members = data; renderSummary(); } } catch {}
@@ -1677,7 +1764,7 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | ensurePlanTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | ensurePlanTab(db, '.family') | ensureMemoTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
   loadMembers();
   if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
@@ -1833,7 +1920,7 @@ document.addEventListener('keydown', e => { // 숫자 키보드로도 입력
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.me) refreshFromServer(); });
 const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null,
-  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set(), planShow: null };
+  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set(), planShow: null, memoSel: null, memoNew: new Set() };
 const catById = id => db.cats.find(c => c.id === id);
 const visibleCats = () => db.activeTab === 'all' ? db.cats : db.cats.filter(c => c.id === db.activeTab);
 
@@ -1863,6 +1950,7 @@ function renderSummary(){
   const acS = catById(db.activeTab); if (acS?.kind === 'shop') return renderShopSummary(acS);
   if (acS?.kind === 'mood') return renderMoodSummary(acS);
   if (acS?.kind === 'plan') return renderPlanSummary(acS);
+  if (acS?.kind === 'memo') return renderMemoSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
   const out = [];
   for (const c of visibleCats()){
@@ -1891,6 +1979,9 @@ function renderSummary(){
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${info.ready
         ? `평균 주기 <b>${info.cycle}일</b> · 다음 생리 <b>${fmtShort(np.start)}</b> (${dDay(np.start)})`
         : `생리 기록 <b>${info.periods.length}/${CY_MIN_PERIODS}회</b> · ${CY_MIN_PERIODS}회 이상 기록하면 예측해 드려요`}</span>`);
+    } else if (c.kind === 'memo'){
+      const ms = memoList(c.id);
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${ms.length}개</b>${ms[0] ? ` · 최근 ${memoWhen(ms[0].updated)}` : ''}</span>`);
     } else if (c.kind === 'plan'){
       const act = planPeople(c.id).map(p => [p, planFor(c.id, p.id, TODAY)]).filter(([, pl]) => pl);
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${act.length ? act.map(([p, pl]) => { const cur = blockAt(planBlocks(pl, TODAY), nowMin()); return `${esc(p.name)} <b>${cur ? esc(blkName(cur)) : '빈 시간'}</b>`; }).join(' · ') : '진행 중인 계획표 없음'}</span>`);
@@ -1986,6 +2077,7 @@ function cellItems(s, dow, opt = {}){
 function renderGrid(){
   const Y = ui.cursor.getFullYear(), M = ui.cursor.getMonth();
   if (db.view === 'year'){ $('monthLabel').textContent = `${Y}년`; return renderYear(); }
+  if (catById(db.activeTab)?.kind === 'memo'){ $('monthLabel').textContent = '메모장'; return renderMemo(); }
   if (db.view === 'day' || db.view === 'week') return renderTime();
   if (catById(db.activeTab)?.kind === 'shop') return renderShop();
   $('monthLabel').textContent = `${Y}. ${M+1}`;
@@ -2017,6 +2109,7 @@ function renderPanel(){
   const s = ui.selected; let html = '';
   const only = ui.panelOnly && catById(ui.panelOnly); // 새로 기록에서 고른 탭만 보기
   for (const c of only ? [only] : visibleCats()){
+    if (c.kind === 'memo') continue; // 메모는 날짜와 상관없음
     html += `<div class="sec"><div class="sec-title">${svgIcon(iconOf(c), '#555', 'sico')}${esc(c.name)}<span class="kind">${KIND_LABEL[c.kind]}</span><span class="spacer"></span>`;
     if (c.kind === 'schedule'){
       html += `<button class="link" data-act="newEv" data-cat="${c.id}">＋ 추가</button></div>`;
@@ -2314,6 +2407,7 @@ function catDay(c, s, evMap){
   }
   if (c.kind === 'ledger'){ const n = ledgerOn(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
+  if (c.kind === 'memo'){ const n = memoList(c.id).filter(m => ymd(new Date(m.updated || 0)) === s).length; return {has:n > 0, v:Math.min(1, n / 2), n, total:n}; }
   if (c.kind === 'plan'){ const on = planList(c.id).some(p => p.from <= s && s <= p.to); return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
   if (c.kind === 'mood'){ const v = moodOf(c.id, myPid(), s); const m = v && MOOD_BY[v.m]; return {has:!!m, v:m ? m.score / 8 : 0, n:m ? 1 : 0, total:1, mood:m ? v.m : null}; }
   if (c.kind === 'shop'){ const n = shItems(c.id).filter(it => it.status === 'bought' && it.buy?.date === s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
@@ -2384,6 +2478,11 @@ function kpisFor(Y){
       k('올해 출금', won(t.out), '원', `${all.filter(x => x.type === 'out').length}건`),
       k('올해 저축', won(t.save), '원', `${all.filter(x => x.type === 'save').length}건`),
       k('고정 입출금', all.filter(x => x.fixed).length, '건', `기록한 날 ${recDays}일`)].join('');
+  }
+  if (kind === 'memo'){
+    const ms = memoList(single.id); const yr = String(Y.Y);
+    return [k('메모', ms.length, '개', '전체'), k('올해 쓴 메모', ms.filter(m => ymd(new Date(m.created || 0)).startsWith(yr)).length, '개', '처음 쓴 날 기준'),
+      k('사진 있는 메모', ms.filter(m => /<img/i.test(m.html)).length, '개', ''), k('최근 수정', ms[0] ? memoWhen(ms[0].updated) : '–', '', ms[0]?.by ? esc(ms[0].by) : '')].join('');
   }
   if (kind === 'plan'){
     const ps = planList(single.id); const act = ps.filter(p => p.from <= TODAY && TODAY <= p.to); const p0 = act[0] || ps[0];
@@ -2509,12 +2608,12 @@ function renderYear(){
       heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${bgc ? ` style="background:${bgc}"` : ''}></div>`;
     }
   }
-  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', mood:'그날 내 기분의 색으로 표시돼요', plan:'계획표 기간인 날을 표시해요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
+  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', mood:'그날 내 기분의 색으로 표시돼요', plan:'계획표 기간인 날을 표시해요', memo:'메모를 마지막으로 고친 날을 표시해요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
 
   // 월별 막대
   const max = unit === '%' ? 100 : Math.max(1, ...months.map(x => x.val || 0));
   const maxIdx = months.reduce((a, x) => (x.val ?? -1) > (months[a].val ?? -1) ? x.m : a, 0);
-  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', mood:'월별 기분 기록한 날', plan:'월별 계획표 기간', all:'월별 기록한 날'}[kind];
+  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', mood:'월별 기분 기록한 날', plan:'월별 계획표 기간', memo:'월별 메모 고친 날', all:'월별 기록한 날'}[kind];
   const bars = months.map(x => `<div class="bcol ${x.m === curM ? 'cur' : ''} ${x.m === maxIdx && x.val ? 'max' : ''}" data-gomonth="${x.m}" data-tip="${x.m+1}월 · ${x.val === null ? '아직 기록 전' : x.val + unit}">
       <span class="bv">${x.val === null ? '' : x.val + unit}</span>${x.val === null ? '' : `<div class="b" style="height:${x.val / max * 100}%;background:${base}"></div>`}</div>`).join('');
   const blabels = months.map(x => `<span class="${x.m === curM ? 'cur' : x.val === null ? 'fut' : ''}">${x.m+1}</span>`).join('');
@@ -2563,6 +2662,7 @@ function renderAll(){
   document.querySelector('.yearbtn').classList.toggle('on', db.view === 'year');
   document.querySelector('.app').dataset.view = db.view;
   document.querySelector('.app').toggleAttribute('data-shop', catById(db.activeTab)?.kind === 'shop');
+  document.querySelector('.app').toggleAttribute('data-memo', catById(db.activeTab)?.kind === 'memo');
   if (ensureRepeats()) save(); // 앱을 켜 둔 채 달이 바뀐 경우
   document.querySelectorAll('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === db.view));
   renderTabs(); renderSummary(); renderGrid(); renderPanel();
@@ -2632,16 +2732,16 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan', 'memo'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[], plan:[]};
-  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분', plan:'계획표'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (['ledger', 'cycle', 'shop', 'mood', 'plan'].includes(kind)) c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[], plan:[], memo:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분', plan:'계획표', memo:'메모'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (['ledger', 'cycle', 'shop', 'mood', 'plan', 'memo'].includes(kind)) c.timeline = false;
   if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:{}, items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
@@ -2696,6 +2796,109 @@ function deleteLg(){
   const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
   if (list.length) store[ui.lg.date] = list; else delete store[ui.lg.date];
   save(); closeModals(); renderAll();
+}
+
+/* ---------- 메모장 ---------- */
+function renderMemoSummary(c){
+  const ms = memoList(c.id);
+  $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">메모장</span><span class="pill">${svgIcon('pen', 'currentColor', 'pico')}메모 <b>${ms.length}개</b></span>`
+    + (ms[0] ? `<span class="pill">최근 수정 <b>${memoWhen(ms[0].updated)}</b>${ms[0].by ? ' · ' + esc(ms[0].by) : ''}</span>` : '')
+    + '<span class="pill">사진은 복사한 뒤 메모에 붙여넣으면 들어가요</span>';
+}
+const isMobile = () => matchMedia('(max-width:820px)').matches;
+function memoItemHtml(m){
+  const txt = memoText(m.html).trim(); const lines = txt.split('\n').map(x => x.trim()).filter(Boolean);
+  return `<button class="mm-item ${m.id === ui.memoSel ? 'on' : ''}" data-memoid="${m.id}"><b>${esc(lines[0] || (/<img/i.test(m.html) ? '사진 메모' : '새 메모'))}</b><span>${esc(lines.slice(1).join(' ') || ' ')}</span>
+    <small>${memoWhen(m.updated)}${m.by ? ' · ' + esc(m.by) : ''}${/<img/i.test(m.html) ? ' · 사진' : ''}</small></button>`;
+}
+function renderMemoList(){
+  const box = document.querySelector('#memoView .mm-list'); if (!box) return;
+  const q = (ui.memoQ || '').trim().toLowerCase();
+  const ms = memoList(db.activeTab).filter(m => !q || memoText(m.html).toLowerCase().includes(q));
+  box.innerHTML = ms.map(memoItemHtml).join('') || `<div class="mm-none">${q ? '찾는 메모가 없어요' : '아직 메모가 없어요'}</div>`;
+}
+function renderMemo(){
+  const cid = db.activeTab;
+  for (const id of [...ui.memoNew]){ const m = db.memo?.[cid]?.[id]; if (m && id !== ui.memoSel && !memoText(m.html).trim() && !/<img/i.test(m.html)){ delete db.memo[cid][id]; ui.memoNew.delete(id); save(); } } // 비워 둔 새 메모 정리
+  const ms = memoList(cid);
+  if (ui.memoSel && !db.memo?.[cid]?.[ui.memoSel]) ui.memoSel = null;
+  if (!ui.memoSel && ms.length && !isMobile()) ui.memoSel = ms[0].id; // PC는 최근 메모를 바로 열기
+  const m = ui.memoSel ? db.memo[cid][ui.memoSel] : null;
+  const side = `<aside class="mm-side"><button class="sh-f add" data-act="memoNew">＋ 새 메모</button><input class="mm-search" type="search" placeholder="메모 검색" value="${esc(ui.memoQ || '')}" autocomplete="off"><div class="mm-list"></div></aside>`;
+  const main = m ? `<section class="mm-main">
+      <div class="mm-head"><button class="mm-back" data-act="memoBack">‹ 목록</button><span>${memoWhen(m.updated)} 수정${m.by ? ' · ' + esc(m.by) : ''}</span><span class="spacer"></span><span class="mm-saved" id="mmSaved"></span><button class="sh-edit" data-act="memoDel" style="color:var(--sun)">삭제</button></div>
+      <div class="mm-tools">
+        <button data-mm="bold" title="굵게"><b>B</b></button><button data-mm="underline" title="밑줄"><u>U</u></button>
+        <select data-mm="size" title="글자 크기"><option value="">크기</option><option value="2">작게</option><option value="3">보통</option><option value="5">크게</option><option value="6">아주 크게</option></select>
+        <span class="sep"></span>${MEMO_COLORS.map(c => `<button class="sw" data-mm="color" data-v="${c}" style="background:${c}" title="글자 색"></button>`).join('')}
+        <span class="sep"></span><button data-mm="ul" title="글머리 기호">• 목록</button><button data-mm="ol" title="번호 목록">1. 목록</button>
+        <span class="sep"></span><label title="사진 넣기">사진<input type="file" id="mmFile" accept="image/*" multiple hidden></label><button data-mm="clear" title="서식 지우기">서식 지우기</button>
+      </div>
+      <div class="mm-editor" contenteditable="true" data-ph="자유롭게 적어 보세요. 사진은 복사해서 붙여넣으면 들어가요." spellcheck="false"></div></section>`
+    : `<section class="mm-main mm-blank"><div class="sh-start">${svgIcon('pen', 'currentColor', 'big')}<b>${ms.length ? '메모를 골라 주세요' : '아직 메모가 없어요'}</b><span>가족과 함께 보는 메모장이에요.<br>장보기 메모, 연락처, 아이디어 무엇이든 적어 두세요.</span><button class="btn primary" data-act="memoNew">＋ 새 메모</button></div></section>`;
+  const view = $('memoView'); view.classList.toggle('editing', !!m);
+  view.innerHTML = side + main; renderMemoList();
+  if (m){ const ed = view.querySelector('.mm-editor'); ed.innerHTML = cleanMemo(m.html); ui.memoEdit = {cat:cid, id:m.id}; try { document.execCommand('styleWithCSS', false, false); } catch {} }
+}
+function newMemo(){
+  commitMemo();
+  const cid = db.activeTab; const id = 'm-' + uid(), t = Date.now();
+  ((db.memo ||= {})[cid] ||= {})[id] = {id, html:'', created:t, updated:t, by:myName()};
+  ui.memoNew.add(id); ui.memoSel = id; ui.memoQ = '';
+  save(); renderAll(); setTimeout(() => document.querySelector('.mm-editor')?.focus(), 30);
+}
+function deleteMemo(){
+  const cid = db.activeTab, m = db.memo?.[cid]?.[ui.memoSel]; if (!m) return;
+  const title = memoText(m.html).trim().split('\n')[0] || '이 메모';
+  if (!confirm(`'${title.slice(0, 20)}' 메모를 삭제할까요?\n가족 모두의 메모장에서 지워져요.`)) return;
+  clearTimeout(ui.memoTimer); ui.memoPending = null;
+  delete db.memo[cid][m.id]; ui.memoSel = null; save(); renderAll();
+}
+function memoInput(){ // 쓰는 동안 0.8초 쉬면 저장
+  const ed = document.querySelector('.mm-editor'); if (!ed || !ui.memoEdit) return;
+  ui.memoPending = {...ui.memoEdit, html:ed.innerHTML};
+  const sv = $('mmSaved'); if (sv) sv.textContent = '저장 중…';
+  clearTimeout(ui.memoTimer); ui.memoTimer = setTimeout(commitMemo, 800);
+}
+function commitMemo(){
+  clearTimeout(ui.memoTimer); const p = ui.memoPending; ui.memoPending = null; if (!p) return;
+  const m = db.memo?.[p.cat]?.[p.id]; if (!m) return;
+  const html = cleanMemo(p.html); if (html === m.html) return;
+  Object.assign(m, {html, updated:Date.now(), by:myName()}); save();
+  if (html.length > 1500000) alert('메모가 너무 커요. 사진이 많으면 가족 기기에 늦게 보이거나 저장이 안 될 수 있어요. 사진을 나눠서 다른 메모에 넣어 주세요.');
+  const sv = $('mmSaved'); if (sv) sv.textContent = '저장됨';
+  if (catById(db.activeTab)?.kind === 'memo'){ renderMemoList(); renderSummary(); }
+}
+function memoRestore(){
+  const ed = document.querySelector('.mm-editor'); if (!ed) return null;
+  const sel = getSelection();
+  if (sel.rangeCount && ed.contains(sel.anchorNode)) return ed; // 지금 선택이 메모 안에 있으면 그대로 사용
+  ed.focus(); const r = ui.memoRange; // 크기 고르기처럼 선택이 풀린 경우 기억해 둔 위치로
+  if (r && ed.contains(r.startContainer)){ sel.removeAllRanges(); sel.addRange(r); }
+  else { const end = document.createRange(); end.selectNodeContents(ed); end.collapse(false); sel.removeAllRanges(); sel.addRange(end); }
+  return ed;
+}
+function memoCmd(cmd, v){
+  if (!memoRestore()) return;
+  const map = {bold:['bold'], underline:['underline'], ul:['insertUnorderedList'], ol:['insertOrderedList'], clear:['removeFormat'], color:['foreColor', v], size:['fontSize', v]};
+  const [c, arg] = map[cmd] || []; if (!c) return;
+  document.execCommand(c, false, arg ?? null);
+  memoInput();
+}
+async function memoShrink(file){ // 긴 쪽 1000px, JPEG 로 줄이기
+  const url = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = no; fr.readAsDataURL(file); });
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+  const sc = Math.min(1, 1000 / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * sc)); c.height = Math.max(1, Math.round(img.height * sc));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.78);
+}
+async function memoAddImages(files){
+  for (const f of files.slice(0, 5)){
+    try { const src = await memoShrink(f); if (!memoRestore()) return; document.execCommand('insertImage', false, src); document.execCommand('insertParagraph'); }
+    catch (err){ console.warn(err); alert('사진을 넣지 못했어요.'); }
+  }
+  memoInput();
 }
 
 /* ---------- 계획표 ---------- */
@@ -3119,6 +3322,7 @@ function startNew(c){
   else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
   else if (c.kind === 'mood') openMoodModal(c.id, ui.selected);
   else if (c.kind === 'plan') openPlanModal(c.id);
+  else if (c.kind === 'memo'){ db.activeTab = c.id; newMemo(); }
   else if (c.kind === 'shop') openShItem(c.id, null, {date:db.activeTab === c.id && db.view === 'month' ? null : ui.selected});
   else openPanel(ui.selected, c.id);
 }
@@ -3162,6 +3366,9 @@ document.addEventListener('click', e => {
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
+    case 'memoNew': newMemo(); return;
+    case 'memoDel': deleteMemo(); return;
+    case 'memoBack': commitMemo(); ui.memoSel = null; renderGrid(); return;
     case 'planNew': openPlanModal(db.cats.find(c => c.kind === 'plan')?.id, null, {owner:t.closest('[data-owner]')?.dataset.owner}); return;
     case 'planEdit': openPlanModal(db.activeTab, t.closest('[data-plan]').dataset.plan); return;
     case 'planColor': ui.pl.color = t.closest('[data-v]').dataset.v; syncPlanModal(); return;
@@ -3221,11 +3428,16 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id]; if (db.plan) delete db.plan[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id]; if (db.plan) delete db.plan[cat.id]; if (db.memo) delete db.memo[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
 
+  // 메모장
+  const mi = t.closest('[data-memoid]');
+  if (mi){ commitMemo(); ui.memoSel = mi.dataset.memoid; renderGrid(); return; }
+  const mt = t.closest('[data-mm]');
+  if (mt && mt.tagName === 'BUTTON'){ memoCmd(mt.dataset.mm, mt.dataset.v); return; }
   // 계획표
   const pw = t.closest('[data-planwho]');
   if (pw){ planShown(db.activeTab); const id = pw.dataset.planwho; ui.planShow.has(id) ? ui.planShow.delete(id) : ui.planShow.add(id); renderSummary(); renderGrid(); return; }
@@ -3308,6 +3520,8 @@ document.addEventListener('input', e => {
   if (t.dataset.rt && t.closest('#rtModal')){ // 하루 틀 편집: 입력하면 원 미리보기 바로 갱신
     const b = ui.rt.draft[ui.rt.key]?.[+t.closest('.rt-row').dataset.i]; if (b){ b[t.dataset.rt] = t.value; rtRefresh(); } return;
   }
+  if (t.classList.contains('mm-editor')){ memoInput(); return; }
+  if (t.classList.contains('mm-search')){ ui.memoQ = t.value; renderMemoList(); return; }
   if (t.id === 'shListName' && !ui.shList?.touched){ $('shListCat').value = guessLgCategory(t.value); return; }
   if (t.dataset.note){ // 기록형 자동 저장
     const store = (db.notes[t.dataset.note] ||= {}); const day = (store[ui.selected] ||= {});
@@ -3333,6 +3547,8 @@ document.addEventListener('change', e => {
     if (bs.length && !confirm(`지금 칸을 지우고 '${tp.label}' 견본으로 채울까요?`)){ t.value = ''; return; }
     ui.rt.draft[ui.rt.key] = tplBlocks(tp[which]); renderRt(); return;
   }
+  if (t.dataset.mm === 'size' && t.value){ memoCmd('size', t.value); t.value = ''; return; }
+  if (t.id === 'mmFile'){ const files = [...t.files]; t.value = ''; memoAddImages(files); return; }
   if (t.id === 'shItemList') return syncShRepeatRow();
   if (t.id === 'shListCat'){ ui.shList.touched = true; return; }
   if (t.id === 'evStart' && $('evEnd').value < t.value) $('evEnd').value = t.value;
@@ -3392,6 +3608,30 @@ function dragScroll(el){
   edges();
 }
 dragScroll($('tabs')); dragScroll($('summary'));
+// 메모장: 서식 버튼을 눌러도 글 선택이 풀리지 않게 / 선택 위치 기억 / 붙여넣기·끌어다 놓기
+document.addEventListener('mousedown', e => { if (e.target.closest('.mm-tools button')) e.preventDefault(); });
+document.addEventListener('selectionchange', () => {
+  const ed = document.querySelector('.mm-editor'); const sel = getSelection();
+  if (!ed || !sel.rangeCount || !ed.contains(sel.anchorNode)) return;
+  ui.memoRange = sel.getRangeAt(0).cloneRange();
+  for (const [k, c] of [['bold', 'bold'], ['underline', 'underline'], ['ul', 'insertUnorderedList'], ['ol', 'insertOrderedList']]){
+    const b = document.querySelector(`.mm-tools [data-mm="${k}"]`); if (b) b.classList.toggle('on', document.queryCommandState(c));
+  }
+});
+document.addEventListener('paste', e => {
+  if (!e.target.closest?.('.mm-editor')) return;
+  e.preventDefault();
+  const imgs = [...(e.clipboardData?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (imgs.length) return memoAddImages(imgs);
+  const text = e.clipboardData?.getData('text/plain') || ''; // 다른 곳의 서식은 빼고 글자만
+  if (text) document.execCommand('insertText', false, text);
+});
+document.addEventListener('dragover', e => { if (e.target.closest?.('.mm-editor')) e.preventDefault(); });
+document.addEventListener('drop', e => {
+  if (!e.target.closest?.('.mm-editor')) return;
+  const imgs = [...(e.dataTransfer?.files || [])].filter(f => f.type.startsWith('image/'));
+  if (imgs.length){ e.preventDefault(); memoAddImages(imgs); }
+});
 // 계획표: 1분마다 지금 시각 바늘 갱신
 setInterval(() => {
   if (catById(db.activeTab)?.kind === 'plan' && (db.view === 'day' || db.view === 'week') && $('planModal').hidden && $('rtModal').hidden) renderGrid();
