@@ -185,6 +185,64 @@ input,textarea,select{font:inherit;color:inherit}
 .cy-wait{line-height:1.6}
 .cy-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .cy-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 0}
+/* 기분 */
+.mood-svg{display:block;flex:none}
+.mood-cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0}
+.mood-cell.multi{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:2px 6px}
+.mood-cell .mf{display:flex;flex-direction:column;align-items:center;min-width:0}
+.mood-cell .mf i{font-style:normal;font-size:11px;color:var(--text-sub);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis}
+.mood-cell .mood-svg{width:42px;height:42px}
+.mood-cell.multi .mood-svg{width:34px;height:34px}
+.mood-cell.multi .mf i{font-size:10px}
+.chip.mood-chip{display:flex;align-items:center;gap:4px}
+.chip.mood-chip .mood-svg{width:14px;height:14px}
+.av.mini{width:18px;height:18px;border-radius:50%;overflow:hidden;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-size:10px;font-weight:800;flex:none}
+.pill.mood-who{cursor:pointer;color:#555}
+.pill.mood-who small{font-size:11px;opacity:.8}
+.pill.mood-who.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill .mood-svg{width:16px;height:16px}
+.mood-who-me{display:flex;align-items:center;gap:8px;font-size:14px}
+.mood-who-me .av.mini{width:24px;height:24px;font-size:12px}
+.mood-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 12px}
+.mood-opt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border-radius:12px;border:1.5px solid transparent;background:var(--bg-soft);font-size:12.5px;font-weight:600;color:#444;transition:transform .12s}
+.mood-opt:hover{transform:translateY(-2px)}
+.mood-opt.on{border-color:var(--mc);background:#fff;box-shadow:0 0 0 3px color-mix(in srgb, var(--mc) 28%, transparent);color:var(--text)}
+.mood-opt.on .mood-svg{animation:moodpop .32s ease}
+@keyframes moodpop{50%{transform:scale(1.16)}}
+.mood-grid.need{animation:shake .4s}
+.mood-note{width:100%;height:38px;border:1px solid var(--line-strong);border-radius:8px;padding:0 12px;background:#fff}
+.mood-fam{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.mood-fam-h{font-size:12.5px;font-weight:700;color:var(--text-sub);margin-bottom:4px}
+.mood-fam-row{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13.5px}
+.mood-fam-row .n{font-size:12.5px;color:var(--text-sub);margin-top:1px}
+.faint{color:var(--text-faint)}
+.mood-empty{width:36px;height:36px;border-radius:50%;border:2px dashed var(--line-strong);flex:none;display:block}
+.mood-empty.sm{width:32px;height:32px}
+.mood-future{padding:24px 0 8px;color:var(--text-sub);text-align:center}
+.mood-line{display:flex;align-items:center;gap:8px;padding:6px 0;min-width:0}
+.mood-line .mood-svg,.mood-line .mood-empty{width:40px;height:40px}
+.mood-line .t{display:flex;flex-direction:column;min-width:0;font-size:12.5px;line-height:1.35}
+.mood-line .t b{font-size:12px}
+.mood-line .t span{color:var(--text-sub)}
+.mood-line .t em{font-style:normal;font-size:12px;color:#444;word-break:keep-all}
+.app[data-view=day] .mood-card{display:flex;flex-wrap:wrap;gap:12px 28px;align-content:flex-start;padding:20px}
+.app[data-view=day] .mood-line{flex-direction:column;text-align:center;width:150px}
+.app[data-view=day] .mood-line .mood-svg,.app[data-view=day] .mood-line .mood-empty{width:96px;height:96px}
+.app[data-view=day] .mood-line .t{align-items:center;font-size:14px}
+.app[data-view=day] .mood-line .t b{font-size:14px}
+@media (max-width:820px){
+  .mood-cell .mood-svg{width:30px;height:30px}
+  .mood-cell.multi{gap:1px}
+  .mood-cell.multi .mood-svg{width:18px;height:18px}
+  .mood-cell .mf i{display:none}
+  .mood-grid{gap:6px}
+  .mood-opt{font-size:11.5px;padding:8px 2px}
+  .mood-opt .mood-svg{width:44px;height:44px}
+  .mood-line{flex-direction:column;gap:2px;text-align:center}
+  .mood-line .mood-svg,.mood-line .mood-empty{width:30px;height:30px}
+  .mood-line .t{align-items:center;font-size:10.5px}
+  .mood-line .t em{display:none}
+}
 /* 구매 목록: 월간 보드 */
 .shopview{display:none;flex:1;min-height:0;background:var(--bg-soft)}
 .app[data-shop][data-view=month] .weekdays,.app[data-shop][data-view=month] .grid{display:none}
@@ -692,6 +750,20 @@ input,textarea,select{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- 기분 기록 -->
+<div class="overlay" id="moodModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:500px">
+    <div class="modal-head"><h3 id="moodTitle">오늘의 기분</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body" id="moodBody"></div>
+    <div class="modal-foot">
+      <button class="btn danger" data-act="moodDel" id="moodDelete">지우기</button>
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="moodSave" id="moodSaveBtn">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
 <!-- 구매 목록: 항목 -->
 <div class="overlay" id="shItemModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
@@ -769,10 +841,10 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결)입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -823,8 +895,8 @@ input,textarea,select{font:inherit;color:inherit}
       src      : {kind:'shop', cat, item} 구매 목록에서 넘어온 내역 → 양쪽 연결 (삭제·수정 시 함께 반영)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -911,6 +983,47 @@ const shLists = cid => Object.values(shopOf(cid).lists).sort((a, b) => (a.type =
 const shItems = cid => Object.values(shopOf(cid).items);
 const shRepOn = (cid, it) => !!(it.series && shopOf(cid).reps[it.series]?.on);
 const guessLgCategory = name => /장보기|식재료|마트|반찬|과일|간식|식/.test(name) ? '식비' : /생필|생활|세제|욕실|청소/.test(name) ? '생필품' : /선물|생일|크리스마스|기념|경조/.test(name) ? '선물·경조사' : /옷|의류|미용|화장/.test(name) ? '의류·미용' : '기타';
+/* 기분 (가족 공용)
+   mood : {catId:{profileId:{'YYYY-MM-DD':{m, note, name, at}}}}  → 서버 key: mood:<탭>:<사람id>.<날짜>
+   각자 자기 기분만 기록하고, 다른 가족의 기분은 '보기'를 켜서 함께 봄 */
+const MOODS = [ // 점수(8=최고)는 통계용
+  {k:'best',  label:'최고에요',   color:'#f7c948', score:8, shape:['star', 8, 40, 31], face:'<path d="M32 46q5.5-7 11 0M57 46q5.5-7 11 0"/><path d="M35 58q15 18 30 0z" fill="#2d2a35"/>'},
+  {k:'happy', label:'행복해요',   color:'#f39363', score:7, shape:['blob', 5, 7, 35], face:'<circle cx="39" cy="47" r="3.6" fill="#2d2a35" stroke="none"/><circle cx="61" cy="47" r="3.6" fill="#2d2a35" stroke="none"/><path d="M38 58q12 13 24 0"/>'},
+  {k:'good',  label:'좋아요',     color:'#7fcf72', score:6, shape:['blob', 4, 4, 38], face:'<circle cx="39" cy="48" r="3.4" fill="#2d2a35" stroke="none"/><circle cx="61" cy="48" r="3.4" fill="#2d2a35" stroke="none"/><path d="M42 60q8 7 16 0"/>'},
+  {k:'soso',  label:'그냥 그래요', color:'#8fd0ea', score:5, shape:['circle'], face:'<circle cx="39" cy="48" r="3.4" fill="#2d2a35" stroke="none"/><circle cx="61" cy="48" r="3.4" fill="#2d2a35" stroke="none"/><path d="M42 62h16"/>'},
+  {k:'meh',   label:'별로에요',   color:'#bba6e6', score:4, shape:['blob', 3, 4, 38], face:'<circle cx="39" cy="49" r="3.4" fill="#2d2a35" stroke="none"/><circle cx="61" cy="49" r="3.4" fill="#2d2a35" stroke="none"/><path d="M41 63q4.5-4 9 0t9 0"/>'},
+  {k:'sad',   label:'슬퍼요',     color:'#5f93ee', score:3, shape:['blob', 7, 3.5, 38], face:'<circle cx="39" cy="50" r="3.4" fill="#2d2a35" stroke="none"/><circle cx="61" cy="50" r="3.4" fill="#2d2a35" stroke="none"/><path d="M42 66q8-7 16 0"/><path d="M66 55q3 5 0 7q-3-2 0-7z" fill="#dff1ff" stroke="none"/>'},
+  {k:'down',  label:'우울해요',   color:'#7c5bd6', score:2, shape:['star', 9, 40, 30], face:'<path d="M33 49h10M57 49h10"/><path d="M40 66q10-8 20 0"/>'},
+  {k:'worst', label:'최악이에요', color:'#e45a6e', score:1, shape:['star', 12, 41, 33], face:'<path d="M32 41l10 4M68 41l-10 4"/><circle cx="39" cy="51" r="3.4" fill="#2d2a35" stroke="none"/><circle cx="61" cy="51" r="3.4" fill="#2d2a35" stroke="none"/><path d="M38 68q12-12 24 0"/>'},
+];
+const MOOD_BY = Object.fromEntries(MOODS.map(m => [m.k, m]));
+const moodShapePath = ([type, n, a, r]) => {
+  let d = '';
+  if (type === 'star') for (let i = 0; i < n * 2; i++){ const t = i / (n * 2) * Math.PI * 2 - Math.PI / 2, rr = i % 2 ? r : a; d += (i ? 'L' : 'M') + (50 + rr * Math.cos(t)).toFixed(1) + ' ' + (52 + rr * Math.sin(t)).toFixed(1); }
+  else for (let i = 0; i <= 90; i++){ const t = i / 90 * Math.PI * 2, rr = r + a * Math.cos(n * t); d += (i ? 'L' : 'M') + (50 + rr * Math.cos(t - Math.PI / 2)).toFixed(1) + ' ' + (52 + rr * Math.sin(t - Math.PI / 2)).toFixed(1); }
+  return d + 'Z';
+};
+const moodSvgCache = {};
+function moodSvg(k, size = 40){
+  const m = MOOD_BY[k]; if (!m) return '';
+  const body = moodSvgCache[k] ||= `${m.shape[0] === 'circle' ? `<circle cx="50" cy="52" r="40" fill="${m.color}"/>` : `<path d="${moodShapePath(m.shape)}" fill="${m.color}" stroke="${m.color}" stroke-width="${m.shape[0] === 'star' ? 9 : 0}" stroke-linejoin="round"/>`}`
+    + `<ellipse cx="36" cy="33" rx="12" ry="6.5" fill="#fff" opacity=".35" transform="rotate(-28 36 33)"/>`
+    + `<g fill="none" stroke="#2d2a35" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">${m.face}</g>`;
+  return `<svg class="mood-svg" viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">${body}</svg>`;
+}
+const myPid = () => cloud.me?.profile_id || 'me';
+const myName = () => cloud.me?.name || '나';
+const moodOf = (cid, pid, s) => db.mood?.[cid]?.[pid]?.[s] || null;
+function moodMembers(cid){ // 나를 맨 앞에, 그다음 가족 (서버 목록 + 기록에 남은 이름)
+  const me = {id:myPid(), name:myName(), avatar:cloud.me?.avatar, me:true};
+  const out = [me], seen = new Set([me.id]);
+  for (const p of cloud.members || []) if (!seen.has(p.id)){ seen.add(p.id); out.push({id:p.id, name:p.name, avatar:p.avatar}); }
+  for (const [pid, days] of Object.entries(db.mood?.[cid] || {})) if (!seen.has(pid)){
+    const last = Object.values(days).find(v => v?.name); seen.add(pid); out.push({id:pid, name:last?.name || '가족', avatar:null});
+  }
+  return out;
+}
+const moodShown = cid => moodMembers(cid).filter(p => p.me || ui.moodShow?.has(p.id));
 // 매달 반복: 이번 달에 아직 없으면 지난 항목을 복사해 넣음 (가족 기기끼리 같은 id를 쓰므로 중복되지 않음)
 function ensureRepeats(){
   let changed = false; const M = curMonth();
@@ -1073,6 +1186,7 @@ function seed(){
   const habitItems = ['운동','독서','물 2L','영양제'].map(name => ({id:uid(), name}));
   const meal = ['아침','점심','저녁'].map(name => ({id:uid(), name}));
   const cats = [
+    {id:'c-mood', name:'기분', kind:'mood', icon:'smile', items:[], timeline:false},
     {id:'c-sch', name:'일정', kind:'schedule', icon:'calendar', items:[], timeline:true},
     {id:'c-hab', name:'습관', kind:'habit', icon:'check', items:habitItems},
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
@@ -1122,7 +1236,9 @@ function seed(){
       : {id:uid(), catId:'c-sch', title, start:ymd(s), end:ymd(s), allDay:false, startTime:x, endTime:pad(+x.slice(0,2)+1)+x.slice(2), place:'', memo:''});
   }
   const shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; // 구매 목록은 빈 화면에서 시작
-  return {cats, events, habits, notes, ledger, cycle, shop, activeTab:'all', view:'month'};
+  const mood = {'c-mood':{me:{}}}; // 샘플: 최근 열흘의 내 기분
+  MOODS.forEach((m, i) => { if (i < 6) mood['c-mood'].me[ymd(addDays(now, -[1, 2, 4, 5, 7, 9][i]))] = {m:['good', 'happy', 'soso', 'best', 'meh', 'good'][i], note:'', name:'나'}; });
+  return {cats, events, habits, notes, ledger, cycle, shop, mood, activeTab:'all', view:'month'};
 }
 // 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (빈 목록으로 시작)
 function ensureShopTab(d, where = ''){
@@ -1132,6 +1248,15 @@ function ensureShopTab(d, where = ''){
   if (done || d.cats.some(c => c.kind === 'shop')) return false;
   d.cats.push({id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false});
   d.shop['c-shop'] = {lists:{}, items:{}, reps:{}};
+  return true;
+}
+// 기분 탭이 생기기 전의 기록에 기분 탭을 한 번만 맨 앞(전체와 일정 사이)에 넣어 줌
+function ensureMoodTab(d, where = ''){
+  const flag = 'multicalendar.moodTab' + where;
+  let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
+  d.mood ||= {};
+  if (done || d.cats.some(c => c.kind === 'mood')) return false;
+  d.cats.unshift({id:'c-mood', name:'기분', kind:'mood', icon:'smile', items:[], timeline:false});
   return true;
 }
 // 예전 버전이 넣어 둔 기본 목록(장보기·생필품·크리스마스 선물) 중 아무 항목도 없는 것은 한 번만 지워 빈 화면으로
@@ -1168,7 +1293,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -1205,10 +1330,12 @@ function flatten(d){
     for (const [id, v] of Object.entries(sh.items || {})) m.set(`shopitem:${cid}:${id}`, v);
     for (const [id, v] of Object.entries(sh.reps || {})) m.set(`shoprep:${cid}:${id}`, v);
   }
+  for (const [cid, people] of Object.entries(d.mood || {}))
+    for (const [pid, days] of Object.entries(people || {})) for (const [s, v] of Object.entries(days || {})) if (v?.m) m.set(`mood:${cid}:${pid}.${s}`, v);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -1217,6 +1344,7 @@ function unflatten(m, prefs){
     else if (kind === 'note') (d.notes[a] ||= {})[b] = v;
     else if (kind === 'ledger') (d.ledger[a] ||= {})[b] = v;
     else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
+    else if (kind === 'mood'){ const [pid, s] = b.split('.'); ((d.mood[a] ||= {})[pid] ||= {})[s] = v; }
     else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
       const sh = (d.shop[a] ||= {lists:{}, items:{}, reps:{}});
       sh[{shoplist:'lists', shopitem:'items', shoprep:'reps'}[kind]][b] = v;
@@ -1318,7 +1446,11 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; return d; }
+// 가족 구성원 이름·프로필 (다른 가족의 기분 보기에 사용)
+async function loadMembers(){
+  try { const { data, error } = await cloud.sb.rpc('family_members'); if (!error && Array.isArray(data)){ cloud.members = data; renderSummary(); } } catch {}
+}
 async function enterFamily(me){
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
@@ -1332,7 +1464,8 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
+  loadMembers();
   if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
@@ -1487,7 +1620,7 @@ document.addEventListener('keydown', e => { // 숫자 키보드로도 입력
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.me) refreshFromServer(); });
 const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null,
-  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '' };
+  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set() };
 const catById = id => db.cats.find(c => c.id === id);
 const visibleCats = () => db.activeTab === 'all' ? db.cats : db.cats.filter(c => c.id === db.activeTab);
 
@@ -1515,6 +1648,7 @@ function monthRange(){
 
 function renderSummary(){
   const acS = catById(db.activeTab); if (acS?.kind === 'shop') return renderShopSummary(acS);
+  if (acS?.kind === 'mood') return renderMoodSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
   const out = [];
   for (const c of visibleCats()){
@@ -1606,6 +1740,12 @@ function cellItems(s, dow, opt = {}){
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
       else { const chip = cyChip(c.id, s, dow, opt); if (chip) html.push(chip); }
+    } else if (c.kind === 'mood'){
+      if (isAll){ const v = moodOf(c.id, myPid(), s); if (v && MOOD_BY[v.m]) html.push(`<div class="chip soft mood-chip">${moodSvg(v.m, 14)}<span class="cname">${esc(c.name)} </span>${MOOD_BY[v.m].label}</div>`); }
+      else {
+        const shown = moodShown(c.id); const ps = shown.map(p => [p, moodOf(c.id, p.id, s)]).filter(([, v]) => v && MOOD_BY[v.m]);
+        if (ps.length) html.push(`<div class="mood-cell ${shown.length > 1 ? 'multi' : ''}">${ps.map(([p, v]) => `<span class="mf" title="${esc(p.name)} · ${MOOD_BY[v.m].label}${v.note ? ' · ' + esc(v.note) : ''}">${moodSvg(v.m, 40)}<i>${shown.length > 1 ? esc(p.name) : MOOD_BY[v.m].label}</i></span>`).join('')}</div>`);
+      }
     } else if (c.kind === 'shop'){
       const sh = shopOf(c.id);
       const n = Object.values(sh.items).filter(it => it.status !== 'bought' && it.date === s).length;
@@ -1678,6 +1818,10 @@ function renderPanel(){
       html += `<button class="link" data-act="openCy" data-cat="${c.id}">기록하기</button></div>`;
       const d = cycleDay(c.id, s);
       html += d.type ? `<div class="cy-status"><span class="cy-dot cy-${d.type}"></span>${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + cyNote(s)}</div>` : `<div class="empty">기록 없음</div>`;
+    } else if (c.kind === 'mood'){
+      html += `<button class="link" data-act="openMood" data-cat="${c.id}">기록하기</button></div>`;
+      html += moodMembers(c.id).map(p => [p, moodOf(c.id, p.id, s)]).filter(([p, v]) => v || p.me).map(([p, v]) => { const m = v && MOOD_BY[v.m];
+        return `<div class="mood-fam-row">${m ? moodSvg(v.m, 32) : '<span class="mood-empty sm"></span>'}<div><b>${esc(p.name)}</b> ${m ? '· ' + m.label : '<span class="faint">· 기록 없음</span>'}${v?.note ? `<div class="n">${esc(v.note)}</div>` : ''}</div></div>`; }).join('');
     } else if (c.kind === 'shop'){
       html += `<button class="link" data-act="shAddOn" data-cat="${c.id}">＋ 추가</button></div>`;
       const xs = shItems(c.id).filter(it => it.status === 'bought' ? it.buy?.date === s : it.date === s).sort(shSort);
@@ -1725,6 +1869,16 @@ function renderTime(){
   }).join('')}</div>`;
 
   if (ac?.kind === 'shop') return renderShopTime(days, head, cols);
+  if (ac?.kind === 'mood'){ // 날짜별 카드: 나 + '기분 보기'를 켠 가족
+    const ps = moodShown(ac.id);
+    const cards = days.map(d => {
+      const s = ymd(d);
+      return `<div class="tv-card mood-card" data-moodnew="${s}" style="${s === TODAY ? 'background:var(--today);' : ''}cursor:pointer">${ps.map(p => { const v = moodOf(ac.id, p.id, s); const m = v && MOOD_BY[v.m];
+        return `<div class="mood-line">${m ? moodSvg(v.m, 40) : '<span class="mood-empty"></span>'}<div class="t"><b>${esc(p.name)}</b><span>${m ? m.label : p.me && s <= TODAY ? '눌러서 기록' : '기록 없음'}</span>${v?.note ? `<em>${esc(v.note)}</em>` : ''}</div></div>`; }).join('')}</div>`;
+    }).join('');
+    $('timeView').innerHTML = head + `<div class="tv-cards" style="grid-template-columns:${cols}"><div></div>${cards}</div>`;
+    return;
+  }
   // 체크형·기록형 탭: 시간표 대신 날짜별 카드
   if (ac && ac.kind !== 'schedule'){
     const cards = days.map(d => {
@@ -1927,6 +2081,7 @@ function catDay(c, s, evMap){
   }
   if (c.kind === 'ledger'){ const n = ledgerOn(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
+  if (c.kind === 'mood'){ const v = moodOf(c.id, myPid(), s); const m = v && MOOD_BY[v.m]; return {has:!!m, v:m ? m.score / 8 : 0, n:m ? 1 : 0, total:1, mood:m ? v.m : null}; }
   if (c.kind === 'shop'){ const n = shItems(c.id).filter(it => it.status === 'bought' && it.buy?.date === s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   const v = (db.notes[c.id] || {})[s] || {}; const items = noteItems(c);
   const n = items.filter(it => v[it.id] && v[it.id].trim()).length;
@@ -1996,6 +2151,13 @@ function kpisFor(Y){
       k('올해 저축', won(t.save), '원', `${all.filter(x => x.type === 'save').length}건`),
       k('고정 입출금', all.filter(x => x.fixed).length, '건', `기록한 날 ${recDays}일`)].join('');
   }
+  if (kind === 'mood'){
+    const all = Object.entries(db.mood?.[single.id]?.[myPid()] || {}).filter(([s, v]) => s.startsWith(String(Y.Y)) && MOOD_BY[v?.m]);
+    const cnt = {}; for (const [, v] of all) cnt[v.m] = (cnt[v.m] || 0) + 1;
+    const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0]; const good = all.filter(([, v]) => MOOD_BY[v.m].score >= 6).length;
+    return [k('기분 기록한 날', all.length, '일', `올해 지난 ${pastAll.length}일 중`), k('가장 많았던 기분', top ? MOOD_BY[top[0]].label : '–', '', top ? `${top[1]}일` : ''),
+      k('좋은 날', all.length ? Math.round(good / all.length * 100) : '–', all.length ? '%' : '', '좋아요 이상인 날'), k('최장 연속 기록', streak.best, '일', `지금 ${streak.cur}일째 연속`)].join('');
+  }
   if (kind === 'shop'){
     const xs = shItems(single.id); const b = xs.filter(it => it.status === 'bought' && String(it.buy?.date).startsWith(String(Y.Y)));
     const spent = b.reduce((a, x) => a + (+x.buy.amount || 0), 0), planned = b.reduce((a, x) => a + (+x.budget || 0), 0), diff = spent - planned;
@@ -2052,6 +2214,12 @@ function timelineFor(Y){
         const title = Object.entries(LG_TYPES).filter(([k]) => t[k]).map(([k, [l]]) => `${l} ${won(t[k])}원`).join(' · ');
         out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MUTED_DOT, title, text:`${x.m+1}월 내역 ${list.length}건${list.some(e => e.fixed) ? ` (고정 ${list.filter(e => e.fixed).length}건)` : ''}`, gomonth:x.m});
       }
+    } else if (c.kind === 'mood' && single){
+      for (const x of months){
+        const vs = x.mDays.map(s => moodOf(c.id, myPid(), s)).filter(v => v && MOOD_BY[v.m]); if (!vs.length) continue;
+        const cnt = {}; for (const v of vs) cnt[v.m] = (cnt[v.m] || 0) + 1; const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+        out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MOOD_BY[top[0]].color, title:`가장 많았던 기분: ${MOOD_BY[top[0]].label} (${top[1]}일)`, text:`기분을 기록한 날 ${vs.length}일`, gomonth:x.m});
+      }
     } else if (c.kind === 'shop' && single){
       for (const x of months){
         const b = shItems(c.id).filter(it => it.status === 'bought' && x.mDays.includes(it.buy?.date)); if (!b.length) continue;
@@ -2081,7 +2249,7 @@ function renderYear(){
   const base = textOn(base0) === '#ffffff' ? base0 : shade(base0, -0.35);
   const ramp = [0.72, 0.48, 0.24, 0].map(p => shade(base, p));
   const tipFor = (s, inf) => {
-    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'shop' ? `구매 ${inf.n}건` :single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
+    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'shop' ? `구매 ${inf.n}건` : single.kind === 'mood' ? (inf.mood ? MOOD_BY[inf.mood].label : '기록 없음') : single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
     const names = inf.per.filter(x => x.has).map(x => x.c.name);
     return `${dLabel(s)} · ${names.length ? names.join(', ') : '기록 없음'}`;
   };
@@ -2095,15 +2263,16 @@ function renderYear(){
       if (dt.getMonth() !== m){ heat += `<div class="hc none"></div>`; continue; }
       const s = ymd(dt); const inf = info[s]; const lvl = inf.has ? Math.max(1, Math.ceil(inf.v * 4)) : 0;
       const cls = ['hc', s > TODAY && 'future', s === TODAY && 'today', ui.panelOpen && s === ui.selected && 'sel'].filter(Boolean).join(' ');
-      heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${lvl ? ` style="background:${ramp[lvl-1]}"` : ''}></div>`;
+      const bgc = kind === 'mood' && inf.mood ? MOOD_BY[inf.mood].color : lvl ? ramp[lvl-1] : '';
+      heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${bgc ? ` style="background:${bgc}"` : ''}></div>`;
     }
   }
-  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
+  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', mood:'그날 내 기분의 색으로 표시돼요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
 
   // 월별 막대
   const max = unit === '%' ? 100 : Math.max(1, ...months.map(x => x.val || 0));
   const maxIdx = months.reduce((a, x) => (x.val ?? -1) > (months[a].val ?? -1) ? x.m : a, 0);
-  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', all:'월별 기록한 날'}[kind];
+  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', mood:'월별 기분 기록한 날', all:'월별 기록한 날'}[kind];
   const bars = months.map(x => `<div class="bcol ${x.m === curM ? 'cur' : ''} ${x.m === maxIdx && x.val ? 'max' : ''}" data-gomonth="${x.m}" data-tip="${x.m+1}월 · ${x.val === null ? '아직 기록 전' : x.val + unit}">
       <span class="bv">${x.val === null ? '' : x.val + unit}</span>${x.val === null ? '' : `<div class="b" style="height:${x.val / max * 100}%;background:${base}"></div>`}</div>`).join('');
   const blabels = months.map(x => `<span class="${x.m === curM ? 'cur' : x.val === null ? 'fut' : ''}">${x.m+1}</span>`).join('');
@@ -2221,23 +2390,23 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${!['habit', 'ledger', 'cycle', 'shop'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${!['habit', 'ledger', 'cycle', 'shop', 'mood'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[]};
-  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (['ledger', 'cycle', 'shop'].includes(kind)) c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (['ledger', 'cycle', 'shop', 'mood'].includes(kind)) c.timeline = false;
   if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:{}, items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -2285,6 +2454,52 @@ function deleteLg(){
   const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
   if (list.length) store[ui.lg.date] = list; else delete store[ui.lg.date];
   save(); closeModals(); renderAll();
+}
+
+/* ---------- 기분 ---------- */
+const miniAv = p => `<span class="av mini">${avatarHtml(p.avatar, p.name)}</span>`;
+function renderMoodSummary(c){
+  const ms = moodMembers(c.id); const {first, last} = monthRange();
+  const mine = Object.entries(db.mood?.[c.id]?.[myPid()] || {}).filter(([s, v]) => s >= first && s <= last && MOOD_BY[v?.m]);
+  const cnt = {}; for (const [, v] of mine) cnt[v.m] = (cnt[v.m] || 0) + 1; const top = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0];
+  let out = ms.map(p => p.me ? `<span class="pill mood-who on" title="내 기분은 항상 보여요">${miniAv(p)}${esc(p.name)} <small>나</small></span>`
+    : `<button class="pill mood-who ${ui.moodShow.has(p.id) ? 'on' : ''}" data-moodwho="${p.id}">${miniAv(p)}${esc(p.name)}의 기분 보기</button>`).join('');
+  if (ms.length === 1) out += `<span class="pill">${cloud.me ? '가족이 로그인해 기분을 남기면 여기서 함께 볼 수 있어요' : '가족 캘린더에 로그인하면 서로의 기분을 볼 수 있어요'}</span>`;
+  if (top) out += `<span class="pill">${moodSvg(top[0], 16)}${ui.cursor.getMonth()+1}월 내 기분 <b>${MOOD_BY[top[0]].label} ${top[1]}일</b></span>`;
+  $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">함께 보기</span>` + out;
+}
+function openMoodModal(cid, s){
+  const c = catById(cid)?.kind === 'mood' ? catById(cid) : db.cats.find(x => x.kind === 'mood');
+  if (!c){ alert('기분 탭이 없어요. 탭 편집에서 기분형 탭을 먼저 추가해 주세요.'); return; }
+  const mine = moodOf(c.id, myPid(), s);
+  ui.mood = {cat:c.id, date:s, sel:mine?.m || null, note:mine?.note || ''};
+  renderMoodModal(); $('moodModal').hidden = false;
+}
+function renderMoodModal(){
+  const {cat, date, sel} = ui.mood; const d = parse(date); const future = date > TODAY;
+  $('moodTitle').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${date === TODAY ? '오늘의 ' : ''}기분`;
+  const ms = moodMembers(cat), me = ms[0], others = ms.slice(1);
+  let html = future ? '<div class="mood-future">아직 오지 않은 날이에요. 그날이 되면 기분을 남길 수 있어요.</div>'
+    : `<div class="mood-who-me">${miniAv(me)}<span><b>${esc(me.name)}</b>, ${date === TODAY ? '오늘' : '이날'} 기분은 어땠나요?</span></div>
+      <div class="mood-grid" id="moodGrid">${MOODS.map(m => `<button type="button" class="mood-opt ${sel === m.k ? 'on' : ''}" data-act="moodPick" data-k="${m.k}" style="--mc:${m.color}">${moodSvg(m.k, 56)}<span>${m.label}</span></button>`).join('')}</div>
+      <input type="text" id="moodNote" class="mood-note" maxlength="60" placeholder="한 줄 메모 (안 써도 돼요)" value="${esc(ui.mood.note)}" autocomplete="off">`;
+  if (others.length) html += `<div class="mood-fam"><div class="mood-fam-h">가족의 기분</div>${others.map(p => { const v = moodOf(cat, p.id, date); const m = v && MOOD_BY[v.m];
+    return `<div class="mood-fam-row">${m ? moodSvg(v.m, 36) : '<span class="mood-empty"></span>'}<div><b>${esc(p.name)}</b> ${m ? '· ' + m.label : '<span class="faint">· 아직 남기지 않았어요</span>'}${v?.note ? `<div class="n">${esc(v.note)}</div>` : ''}</div></div>`; }).join('')}</div>`;
+  $('moodBody').innerHTML = html;
+  $('moodDelete').style.visibility = !future && moodOf(cat, myPid(), date) ? 'visible' : 'hidden';
+  $('moodSaveBtn').style.display = future ? 'none' : '';
+}
+function saveMood(){
+  const {cat, date, sel} = ui.mood;
+  if (!sel){ const g = $('moodGrid'); if (g){ g.classList.remove('need'); void g.offsetWidth; g.classList.add('need'); } return; }
+  const note = ($('moodNote')?.value || '').trim();
+  (((db.mood ||= {})[cat] ||= {})[myPid()] ||= {})[date] = {m:sel, note, name:myName(), at:Date.now()};
+  save(); closeModals(); renderAll();
+}
+function deleteMood(){
+  const {cat, date} = ui.mood; const store = db.mood?.[cat]?.[myPid()];
+  if (!store?.[date] || !confirm('이날 남긴 기분을 지울까요?')) return;
+  delete store[date]; save(); closeModals(); renderAll();
 }
 
 /* ---------- 구매 목록: 항목 · 목록 · 구매 결정 창 ---------- */
@@ -2524,6 +2739,7 @@ function startNew(c){
   if (c.kind === 'schedule') openEvModal(null, ui.selected, c.id);
   else if (c.kind === 'ledger') openLgModal(c.id, ui.selected);
   else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
+  else if (c.kind === 'mood') openMoodModal(c.id, ui.selected);
   else if (c.kind === 'shop') openShItem(c.id, null, {date:db.activeTab === c.id && db.view === 'month' ? null : ui.selected});
   else openPanel(ui.selected, c.id);
 }
@@ -2567,6 +2783,10 @@ document.addEventListener('click', e => {
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
+    case 'openMood': openMoodModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
+    case 'moodPick': ui.mood.note = $('moodNote')?.value ?? ui.mood.note; ui.mood.sel = t.closest('[data-k]').dataset.k; renderMoodModal(); return;
+    case 'moodSave': saveMood(); return;
+    case 'moodDel': deleteMood(); return;
     case 'shNewList': openShList(db.activeTab); return;
     case 'shEditList': openShList(db.activeTab, t.closest('[data-list]').dataset.list); return;
     case 'shListType': ui.shList.type = t.closest('[data-v]').dataset.v; syncShListType(); return;
@@ -2600,11 +2820,16 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
 
+  // 기분
+  const mw = t.closest('[data-moodwho]');
+  if (mw){ const id = mw.dataset.moodwho; ui.moodShow.has(id) ? ui.moodShow.delete(id) : ui.moodShow.add(id); renderSummary(); renderGrid(); return; }
+  const mn = t.closest('[data-moodnew]');
+  if (mn){ ui.selected = mn.dataset.moodnew; openMoodModal(db.activeTab, mn.dataset.moodnew); return; }
   // 구매 목록
   if (t.closest('.sh-ck, .sh-quick')) return; // 체크박스·빠른 추가 칸은 기본 동작만
   const shf = t.closest('[data-shfolder]');
@@ -2653,6 +2878,7 @@ document.addEventListener('click', e => {
     if (ac?.kind === 'schedule'){ ui.selected = s; openEvModal(null, s, ac.id); }
     else if (ac?.kind === 'ledger'){ ui.selected = s; openLgModal(ac.id, s); }
     else if (ac?.kind === 'cycle'){ ui.selected = s; openCyModal(ac.id, s); }
+    else if (ac?.kind === 'mood'){ ui.selected = s; openMoodModal(ac.id, s); }
     else openPanel(s);
   }
 });
@@ -2700,7 +2926,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
-    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
+    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
   if (e.key === 'Enter' && !$('evModal').hidden && e.target.tagName === 'INPUT') saveEv();
@@ -2710,6 +2936,7 @@ document.addEventListener('keydown', e => {
     if (q){ e.preventDefault(); shQuickAdd(q); }
     else if (!$('shItemModal').hidden){ e.preventDefault(); saveShItem(); }
     else if (!$('shListModal').hidden){ e.preventDefault(); saveShList(); }
+    else if (!$('moodModal').hidden && e.target.id === 'moodNote'){ e.preventDefault(); saveMood(); }
   }
 });
 
