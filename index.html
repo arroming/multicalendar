@@ -177,6 +177,111 @@ input,textarea,select{font:inherit;color:inherit}
 .cy-wait{line-height:1.6}
 .cy-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .cy-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 0}
+/* 구매 목록: 월간 보드 */
+.shopview{display:none;flex:1;min-height:0;background:var(--bg-soft)}
+.app[data-shop][data-view=month] .weekdays,.app[data-shop][data-view=month] .grid{display:none}
+.app[data-shop][data-view=month] .shopview{display:flex}
+.sh-side{width:232px;flex:none;border-right:1px solid var(--line);background:#fff;overflow-y:auto;padding:12px 10px 20px;display:flex;flex-direction:column;gap:2px}
+.sh-side .sec{font-size:11.5px;font-weight:700;color:var(--text-sub);padding:14px 10px 4px}
+.sh-none{font-size:12px;color:var(--text-faint);padding:4px 10px}
+.sh-f{display:flex;align-items:center;gap:8px;min-height:38px;padding:0 10px;border-radius:8px;text-align:left;font-weight:600;color:#444;width:100%;background:none;border:0}
+.sh-f:hover{background:var(--bg-soft)}
+.sh-f.on{background:var(--accent);color:#fff}
+.sh-f .ico{width:16px;height:16px;flex:none}
+.sh-f .lbl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-f .dd{font-size:11px;font-weight:600;color:var(--sun);white-space:nowrap}
+.sh-f .n{margin-left:auto;font-size:12px;color:var(--text-sub);font-weight:600}
+.sh-f.on .n,.sh-f.on .dd{color:#fff}
+.sh-f.add{color:var(--text-sub);font-weight:500;margin-top:8px}
+.sh-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.sh-scroll{flex:1;overflow-y:auto;padding:18px 22px 28px}
+.sh-head{display:flex;align-items:flex-end;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
+.sh-head h2{margin:0;font-size:19px;letter-spacing:-.3px}
+.sh-head .sub{font-size:12.5px;color:var(--text-sub);margin-top:3px}
+.sh-head .sub .link{margin-left:6px;font-size:12.5px}
+.sh-tot{font-size:13px;color:var(--text-sub);white-space:nowrap}
+.sh-tot b{color:var(--text)}
+.sh-note{background:#e8f6f1;color:#187a6e;border-radius:8px;padding:9px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+.sh-group{background:#fff;border:1px solid var(--line);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.sh-gh{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+.sh-gh[data-shfolder]{cursor:pointer}
+.sh-gh[data-shfolder]:hover{background:#fafbfc}
+.sh-gh small{font-weight:500;color:var(--text-sub);font-size:12px}
+.sh-item{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);min-width:0}
+.sh-group .sh-item:last-of-type{border-bottom:0}
+.sh-ck{display:grid;place-items:center;flex:none;cursor:pointer;padding:2px}
+.sh-ck input{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0}
+.sh-done{width:18px;height:18px;margin:2px;border-radius:50%;background:#14a88a;display:grid;place-items:center;flex:none}
+.sh-dot{width:8px;height:8px;margin:0 5px;border-radius:50%;background:var(--line-strong);flex:none}
+.sh-t{flex:1;min-width:0;cursor:pointer}
+.sh-t .n{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-t .n small{font-weight:500;color:var(--text-sub)}
+.sh-t .m{font-size:11.5px;color:var(--text-sub);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-t:hover .n{text-decoration:underline}
+.sh-tag{display:inline-block;font-size:11px;line-height:16px;padding:0 6px;border-radius:8px;background:#f0f1f3;color:#555}
+.sh-a{text-align:right;flex:none;font-weight:700;font-size:13.5px;white-space:nowrap}
+.sh-a small{display:block;font-weight:500;font-size:11px;color:var(--text-sub)}
+.sh-item.bought .n{color:var(--text-sub);text-decoration:line-through}
+.sh-item.bought .sh-a{color:#14a88a}
+.sh-x{font-size:12px;color:var(--text-sub);text-decoration:underline;flex:none;background:none;border:0}
+.sh-empty{padding:16px 14px;color:var(--text-faint);font-size:13px}
+.sh-quick{display:flex;gap:8px;padding:8px 14px;background:#fafbfc;border-top:1px solid var(--line)}
+.sh-quick input{height:34px;border:1px solid var(--line-strong);border-radius:6px;padding:0 10px;min-width:0;background:#fff}
+.sh-quick .qn{flex:1}
+.sh-quick .qb{width:120px;text-align:right}
+.sh-bar{flex:none;display:flex;align-items:center;gap:8px;padding:10px 22px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06);font-size:13.5px}
+.sh-bar[hidden]{display:none}
+.sh-bought-info{background:#e8f6f1;color:#187a6e;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.5}
+.sh-bought-info .link{margin-left:6px;color:var(--sun)}
+.sh-buy-head,.sh-buy-row{display:grid;grid-template-columns:minmax(0,1fr) 130px 140px;gap:8px;align-items:center}
+.sh-buy-head{font-size:12px;color:var(--text-sub);font-weight:600;padding:6px 0;border-bottom:1px solid var(--line);margin-top:4px}
+.sh-buy-row{padding:8px 0;border-bottom:1px solid var(--line)}
+.sh-buy-row input,.sh-buy-row select{width:100%;height:34px;border:1px solid var(--line-strong);border-radius:6px;padding:0 10px;background:#fff}
+.sh-buy-row .nm small{display:block;font-size:11px;color:var(--text-sub);margin-top:2px}
+.sh-buy-row .amt-wrap input{padding:0 34px 0 10px;text-align:right;font-weight:600}
+.sh-buy-row .amt-wrap span{right:11px}
+.sh-buy-total{text-align:right;padding:10px 0 0;font-size:14px}
+/* 구매 목록: 주간·일간 */
+.pill.sh-fchip{cursor:pointer;font-size:12.5px;color:#555}
+.pill.sh-fchip .pico{color:currentColor}
+.pill.sh-fchip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.pill.sh-fchip.on b{color:#fff}
+.pill.sh-fchip .dd{color:var(--sun);font-weight:600}
+.pill.sh-fchip.on .dd{color:#fff}
+.sh-undated{background:#fff}
+.sh-ud{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border-left:1px solid var(--line);max-height:24vh;overflow-y:auto;align-content:flex-start}
+.sh-ud .hint2{font-size:12px;color:var(--text-faint);padding:4px 2px}
+.sh-ud .sh-item{border:1px solid var(--line-strong);border-radius:8px;padding:4px 10px 4px 6px;background:#fff;gap:6px;max-width:260px}
+.sh-card .sh-item{padding:5px 0;border:0;gap:6px;align-items:flex-start;font-size:12.5px}
+.sh-card .sh-ck,.sh-card .sh-done{margin-top:1px}
+.sh-card .sh-t .n,.sh-card .sh-t .m{white-space:normal;word-break:keep-all}
+.app[data-view=day] .sh-ud{flex-direction:column;flex-wrap:nowrap}
+.app[data-view=day] .sh-ud .sh-item{max-width:none}
+.app[data-view=day] .sh-card .sh-item,.app[data-view=day] .sh-ud .sh-item{padding:10px 12px;font-size:15px;gap:12px;align-items:center}
+.app[data-view=day] .sh-ck input{width:22px;height:22px}
+.app[data-view=day] .sh-card .sh-item{border-bottom:1px solid var(--line)}
+@media (max-width:820px){
+  .shopview{flex-direction:column}
+  .sh-side{width:auto;flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;gap:6px;scrollbar-width:none}
+  .sh-side::-webkit-scrollbar{display:none}
+  .sh-side .sec,.sh-none{display:none}
+  .sh-f{width:auto;flex:none;min-height:32px;height:32px;border:1px solid var(--line-strong);border-radius:16px;white-space:nowrap;padding:0 12px}
+  .sh-f.add{margin:0}
+  .sh-f .n{margin-left:2px}
+  .sh-scroll{padding:12px 12px 24px}
+  .sh-gh .gsub{display:none}
+  .sh-gh .gname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh-item{padding:9px 10px}
+  .sh-quick{padding:8px 10px}
+  .sh-quick .qb{width:88px}
+  .sh-bar{padding:10px 12px calc(10px + env(safe-area-inset-bottom));flex-wrap:wrap}
+  .sh-buy-head{display:none}
+  .sh-buy-row{grid-template-columns:1fr 1fr}
+  .sh-buy-row .nm{grid-column:1/-1}
+  .sh-ud{max-height:20vh}
+  .sh-card .sh-item{font-size:11px}
+  .sh-card .sh-t .m{display:none}
+}
 .more{font-size:11.5px;color:var(--text-sub);padding:0 8px}
 .habit-row{display:flex;align-items:center;gap:3px;padding:2px 8px 0;flex-wrap:wrap}
 .hd{width:10px;height:10px;border-radius:50%;border:1.5px solid}
@@ -490,6 +595,7 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="grid" id="grid"></div>
       <div class="timeview" id="timeView"></div>
       <div class="yearview" id="yearView"></div>
+      <div class="shopview" id="shopView"></div>
     </section>
   </main>
 </div>
@@ -568,6 +674,69 @@ input,textarea,select{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- 구매 목록: 항목 -->
+<div class="overlay" id="shItemModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
+    <div class="modal-head"><h3 id="shItemTitle">항목 추가</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>목록</label><select id="shItemList"></select></div>
+      <div class="field"><label>제품명</label><input type="text" id="shItemName" placeholder="예: 세탁세제" maxlength="40" autocomplete="off"></div>
+      <div class="field"><label>수량</label><input type="text" id="shItemQty" inputmode="numeric" maxlength="3" style="width:90px" autocomplete="off"></div>
+      <div class="field"><label>예산</label><div class="amt-wrap"><input type="text" id="shItemBudget" class="money" inputmode="numeric" placeholder="0" autocomplete="off"><span>원</span></div></div>
+      <div class="field"><label>예정일</label><div class="row" style="align-items:center"><input type="date" id="shItemDate"><span class="hint" style="margin:0;white-space:nowrap">비우면 날짜 미정</span></div></div>
+      <div class="field" id="shItemRepeatRow"><label>반복</label><label class="toggle"><input type="checkbox" id="shItemRepeat"> 매달 반복 (새 달이 되면 그달 목록에 자동으로 다시 넣기)</label></div>
+      <div class="field"><label>메모</label><input type="text" id="shItemMemo" placeholder="예: 아이 선물, 쇼핑몰 링크 (안 써도 돼요)" maxlength="80" autocomplete="off"></div>
+      <div class="sh-bought-info" id="shItemBought" hidden></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" data-act="shDelItem" id="shItemDelete">삭제</button>
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="shSaveItem">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 구매 목록: 목록(폴더) -->
+<div class="overlay" id="shListModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:460px">
+    <div class="modal-head"><h3 id="shListTitle">목록 추가</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>이름</label><input type="text" id="shListName" placeholder="예: 장보기, 크리스마스 선물" maxlength="20" autocomplete="off"></div>
+      <div class="field" style="align-items:start"><label style="padding-top:7px">종류</label><div><div class="opts" id="shListType"></div><div class="hint" id="shListTypeHint" style="margin:6px 0 0"></div></div></div>
+      <div class="field" id="shListDueRow"><label>목표일</label><input type="date" id="shListDue"></div>
+      <div class="field" style="align-items:start"><label style="padding-top:7px">가계부 분류</label><div><select id="shListCat"></select><div class="hint" style="margin:6px 0 0">구매 결정하면 이 분류로 가계부 지출에 기록돼요. (구매할 때 항목마다 바꿀 수 있어요)</div></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" data-act="shDelList" id="shListDelete">삭제</button>
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="shSaveList">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 구매 목록: 구매 결정 → 가계부 -->
+<div class="overlay" id="shBuyModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:600px">
+    <div class="modal-head"><h3>구매 결정</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>구매일</label><input type="date" id="shBuyDate"></div>
+      <div class="field"><label>결제수단</label><div class="opts" id="shBuyMethod"></div></div>
+      <div class="field" id="shBuyLedgerRow"><label>가계부</label><select id="shBuyLedger"></select></div>
+      <div class="sh-buy-head"><span>제품명</span><span>가계부 분류</span><span>구매 금액</span></div>
+      <div id="shBuyRows"></div>
+      <div class="sh-buy-total" id="shBuyTotal"></div>
+      <p class="hint" style="margin:8px 0 0">항목마다 가계부에 <b>출금 · 비정기</b> 내역으로 한 건씩 기록돼요. 가계부에서 내역을 지우면 이 항목은 다시 '구매 전'으로 돌아가요.</p>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="shBuySave" id="shBuySaveBtn">✓ 구매 결정</button>
+    </div>
+  </div>
+</div>
+
 <!-- 여성: 생리 기록 -->
 <div class="overlay" id="cyModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
@@ -582,10 +751,10 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결)입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -626,10 +795,18 @@ input,textarea,select{font:inherit;color:inherit}
    notes   : {catId:{'YYYY-MM-DD':{itemId:text}}}                             (note)
    ledger  : {catId:{'YYYY-MM-DD':[{id,type:'in'|'out'|'save',amount,method:'cash'|'card'|'etc',fixed,memo}]}} (ledger)
    cycle   : {catId:{'YYYY-MM-DD':1}}  생리일로 기록한 날                     (cycle)
+   shop    : {catId:{lists:{id:{id,name,type:'monthly'|'deadline',due,lgCategory,order,created}},
+                     items:{id:{id,listId,name,qty,budget,month:'YYYY-MM',date,memo,series,created,by,
+                                status:'todo'|'bought', buy:{date,amount,method,lgCat,lgId,category}, carriedFrom}},
+                     reps:{seriesId:{on,last:'YYYY-MM',listId,name,qty,budget,memo}}}}  (shop, 구매 목록)
+   ※ 가계부 내역의 확장 필드 (가계부 분류 고도화 대비)
+      category : 지출 분류 (LG_CATEGORIES 중 하나, 없으면 미분류)
+      fixed    : 반복 구분 (true = 고정, false = 비정기)
+      src      : {kind:'shop', cat, item} 구매 목록에서 넘어온 내역 → 양쪽 연결 (삭제·수정 시 함께 반영)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -701,6 +878,39 @@ function cyChip(cid, s, dow, opt = {}){ // 달력 칸 표시 (이어진 날은 �
   const text = first ? (d.type === 'period' ? (d.n === 1 ? '생리 시작' : `생리 ${d.n}일차`) : CY_LABEL[d.type]) : '&nbsp;';
   return `<div class="chip bar cy cy-${d.type} ${first ? 'first' : ''} ${last ? 'last' : ''}">${text}</div>`;
 }
+/* 구매 목록
+   - 매달 목록: 달마다 새로 채우는 목록 (장보기·생필품). 상단 ‹ 월 › 로 그달 항목을 봄
+   - 기한 목록: 목표일이 있는 목록 (크리스마스 선물 등). 달과 상관없이 모든 항목을 보여 주고 D-day 표시
+   - 구매 결정 → 가계부에 '출금 · 비정기 · 분류(목록의 가계부 분류)'로 항목마다 한 건씩 기록 */
+const LG_CATEGORIES = ['식비', '생필품', '주거·통신', '교통', '의료·건강', '교육', '의류·미용', '문화·여가', '선물·경조사', '기타'];
+const SH_TYPES = {monthly:'매달 목록', deadline:'기한 목록'};
+const shopOf = cid => ((db.shop ||= {})[cid] ||= {lists:{}, items:{}, reps:{}});
+const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
+const curMonth = () => TODAY.slice(0, 7);
+const nextMonthOf = m => { const [y, mm] = m.split('-').map(Number); return monthKey(new Date(y, mm, 1)); };
+const monthName = m => (m.slice(0, 4) === TODAY.slice(0, 4) ? '' : m.slice(0, 4) + '년 ') + +m.slice(5) + '월';
+const shLists = cid => Object.values(shopOf(cid).lists).sort((a, b) => (a.type === b.type ? 0 : a.type === 'monthly' ? -1 : 1) || (a.order ?? 0) - (b.order ?? 0) || String(a.created).localeCompare(String(b.created)));
+const shItems = cid => Object.values(shopOf(cid).items);
+const shRepOn = (cid, it) => !!(it.series && shopOf(cid).reps[it.series]?.on);
+const guessLgCategory = name => /장보기|식재료|마트|반찬|과일|간식|식/.test(name) ? '식비' : /생필|생활|세제|욕실|청소/.test(name) ? '생필품' : /선물|생일|크리스마스|기념|경조/.test(name) ? '선물·경조사' : /옷|의류|미용|화장/.test(name) ? '의류·미용' : '기타';
+const shDefaultLists = () => {
+  const Y = TODAY.slice(0, 4), mk = (id, name, type, lgCategory, order, due = null) => ({id, name, type, due, lgCategory, order, created:TODAY});
+  return {'l-groc':mk('l-groc', '장보기', 'monthly', '식비', 0), 'l-daily':mk('l-daily', '생필품', 'monthly', '생필품', 1), 'l-xmas':mk('l-xmas', '크리스마스 선물', 'deadline', '선물·경조사', 2, `${Y}-12-24`)};
+};
+// 매달 반복: 이번 달에 아직 없으면 지난 항목을 복사해 넣음 (가족 기기끼리 같은 id를 쓰므로 중복되지 않음)
+function ensureRepeats(){
+  let changed = false; const M = curMonth();
+  for (const c of db.cats.filter(c => c.kind === 'shop')){
+    const sh = shopOf(c.id);
+    for (const [sid, r] of Object.entries(sh.reps || {})){
+      if (!r.on || !r.last || r.last >= M || !sh.lists[r.listId]) continue;
+      const id = `${sid}-${M}`;
+      if (!sh.items[id]) sh.items[id] = {id, listId:r.listId, name:r.name, qty:r.qty || 1, budget:r.budget || 0, month:M, date:null, memo:r.memo || '', series:sid, created:TODAY, by:'매달 반복', status:'todo'};
+      r.last = M; changed = true;
+    }
+  }
+  return changed;
+}
 const PALETTE = [
   ['#d32f53','#e9506f','#ff7f9c','#ffc4d2','#fbe1e8'],
   ['#c5481a','#e8693f','#ff9166','#ffcfb3','#ffe6cf'],
@@ -727,6 +937,9 @@ const ICONS = {
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
+  cart:'<path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.3a1.5 1.5 0 0 0 1.5-1.1L21 8H6.3"/><circle cx="9.5" cy="19.5" r="1.3"/><circle cx="17.5" cy="19.5" r="1.3"/>',
+  flag:'<path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   flower:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(288 12 12)"/>',
   briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12.5h18"/>',
 };
@@ -748,6 +961,7 @@ const YEAR_HOLIDAYS = {
 const uid = () => Math.random().toString(36).slice(2, 9);
 const pad = n => String(n).padStart(2, '0');
 const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const TODAY = ymd(new Date());
 const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate()+n);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -852,6 +1066,7 @@ function seed(){
     {id:'c-rev', name:'회고', kind:'note', icon:'pen', items:review, timeline:true},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
     {id:'c-cycle', name:'여성', kind:'cycle', icon:'flower', items:[], timeline:false},
+    {id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false},
   ];
   const cycle = {'c-cycle':{}}; // 샘플: 최근 3번의 생리 (주기 28·29일, 5일씩)
   for (const back of [80, 52, 23]) for (let i = 0; i < 5; i++) cycle['c-cycle'][ymd(addDays(now, -back + i))] = 1;
@@ -898,7 +1113,32 @@ function seed(){
   }
   notes['c-rev'][day(Math.max(1,lastDay-2))] = {[review[0].id]:'수영대회 무사히 끝! 생각보다 기록이 좋았다.', [review[1].id]:'응원 와준 가족'};
   notes['c-rev'][day(Math.max(1,lastDay-8))] = {[review[0].id]:'마라톤 10km 완주. 다음엔 하프 도전.'};
-  return {cats, events, habits, notes, ledger, cycle, activeTab:'all', view:'month'};
+  // 구매 목록 샘플
+  const M0 = monthKey(now), Mp = monthKey(new Date(Y, M - 1, 1));
+  const SI = (id, listId, name, budget, extra = {}) => ({id, listId, name, qty:1, budget, month:M0, date:null, memo:'', created:day(1), by:'', status:'todo', ...extra});
+  const lgBuy = {id:uid(), type:'out', amount:12800, method:'card', fixed:false, memo:'세탁세제', category:'생필품', src:{kind:'shop', cat:'c-shop', item:'s-soap'}};
+  (ledger['c-ledger'][day(2)] ||= []).push(lgBuy);
+  const shop = {'c-shop':{lists:shDefaultLists(), items:{}, reps:{
+    's-soap':{on:true, last:M0, listId:'l-daily', name:'세탁세제', qty:1, budget:13000, memo:''},
+    's-tissue':{on:true, last:M0, listId:'l-daily', name:'두루마리 휴지 30롤', qty:1, budget:18900, memo:''}}}};
+  for (const it of [
+    SI('s-milk', 'l-groc', '우유', 6000, {qty:2}), SI('s-egg', 'l-groc', '계란 30구', 9000), SI('s-beef', 'l-groc', '소고기 국거리', 24000, {qty:2}),
+    SI('s-soap', 'l-daily', '세탁세제', 13000, {series:'s-soap', status:'bought', buy:{date:day(2), amount:12800, method:'card', lgCat:'c-ledger', lgId:lgBuy.id, category:'생필품'}}),
+    SI('s-tissue', 'l-daily', '두루마리 휴지 30롤', 18900, {series:'s-tissue'}),
+    SI('s-sponge', 'l-daily', '수세미', 3500, {month:Mp, created:ymd(new Date(Y, M - 1, 12))}),
+    SI('s-lego', 'l-xmas', '레고 세트', 59000, {memo:'아이 선물'}), SI('s-scarf', 'l-xmas', '목도리', 35000, {memo:'엄마 선물'}),
+  ]) shop['c-shop'].items[it.id] = it;
+  return {cats, events, habits, notes, ledger, cycle, shop, activeTab:'all', view:'month'};
+}
+// 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (기본 목록 3개 포함)
+function ensureShopTab(d, where = ''){
+  const flag = 'multicalendar.shopTab' + where;
+  let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
+  d.shop ||= {};
+  if (done || d.cats.some(c => c.kind === 'shop')) return false;
+  d.cats.push({id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false});
+  d.shop['c-shop'] = {lists:shDefaultLists(), items:{}, reps:{}};
+  return true;
 }
 // 여성 탭이 생기기 전의 기록에 여성 탭을 한 번만 넣어 줌 (지운 뒤에는 다시 넣지 않음)
 function ensureCycleTab(d, where = ''){
@@ -922,7 +1162,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db)) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -954,10 +1194,15 @@ function flatten(d){
     for (const [s, arr] of Object.entries(days)) if (arr && arr.length) m.set(`ledger:${cid}:${s}`, arr);
   for (const [cid, days] of Object.entries(d.cycle || {}))
     for (const [s, v] of Object.entries(days)) if (v) m.set(`cycle:${cid}:${s}`, 1);
+  for (const [cid, sh] of Object.entries(d.shop || {})){
+    for (const [id, v] of Object.entries(sh.lists || {})) m.set(`shoplist:${cid}:${id}`, v);
+    for (const [id, v] of Object.entries(sh.items || {})) m.set(`shopitem:${cid}:${id}`, v);
+    for (const [id, v] of Object.entries(sh.reps || {})) m.set(`shoprep:${cid}:${id}`, v);
+  }
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -966,6 +1211,10 @@ function unflatten(m, prefs){
     else if (kind === 'note') (d.notes[a] ||= {})[b] = v;
     else if (kind === 'ledger') (d.ledger[a] ||= {})[b] = v;
     else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
+    else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
+      const sh = (d.shop[a] ||= {lists:{}, items:{}, reps:{}});
+      sh[{shoplist:'lists', shopitem:'items', shoprep:'reps'}[kind]][b] = v;
+    }
   }
   d.cats.sort((x, y) => (x.order ?? 0) - (y.order ?? 0)).forEach(c => delete c.order);
   return d;
@@ -1016,6 +1265,7 @@ function applyServer(map){
 }
 function rerenderSoft(){ // 입력 중인 칸은 건드리지 않고 다시 그리기
   const a = document.activeElement;
+  if (a && a.closest && a.closest('#shopView') && a.matches('input')){ renderTabs(); renderSummary(); return; } // 빠른 추가 입력 중
   if (a && a.closest && a.closest('#panel') && a.matches('textarea, input')){ renderTabs(); renderSummary(); renderGrid(); }
   else renderAll();
 }
@@ -1062,7 +1312,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:shDefaultLists(), items:{}, reps:{}}}; return d; }
 async function enterFamily(me){
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
@@ -1076,7 +1326,8 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family')) save();
+  if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
 }
@@ -1229,8 +1480,8 @@ document.addEventListener('keydown', e => { // 숫자 키보드로도 입력
   if (/^[0-9]$/.test(e.key) || e.key === 'Backspace'){ e.preventDefault(); document.querySelector(`.keypad [data-key="${e.key === 'Backspace' ? 'del' : e.key}"]`)?.click(); }
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.me) refreshFromServer(); });
-const TODAY = ymd(new Date());
-const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null };
+const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null,
+  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '' };
 const catById = id => db.cats.find(c => c.id === id);
 const visibleCats = () => db.activeTab === 'all' ? db.cats : db.cats.filter(c => c.id === db.activeTab);
 
@@ -1257,6 +1508,7 @@ function monthRange(){
 }
 
 function renderSummary(){
+  const acS = catById(db.activeTab); if (acS?.kind === 'shop') return renderShopSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
   const out = [];
   for (const c of visibleCats()){
@@ -1285,6 +1537,9 @@ function renderSummary(){
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${info.ready
         ? `평균 주기 <b>${info.cycle}일</b> · 다음 생리 <b>${fmtShort(np.start)}</b> (${dDay(np.start)})`
         : `생리 기록 <b>${info.periods.length}/${CY_MIN_PERIODS}회</b> · ${CY_MIN_PERIODS}회 이상 기록하면 예측해 드려요`}</span>`);
+    } else if (c.kind === 'shop'){
+      const xs = shItems(c.id).filter(it => it.month === first.slice(0, 7) && it.status !== 'bought');
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 남은 <b>${xs.length}개</b> · 예산 <b>${won(xs.reduce((a, x) => a + (+x.budget || 0), 0))}</b></span>`);
     } else {
       const n = Object.entries(db.notes[c.id] || {}).filter(([d, v]) => d >= first && d <= last && Object.values(v).some(t => t && t.trim())).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${n}/${daysInMonth}일</b> 기록</span>`);
@@ -1345,6 +1600,11 @@ function cellItems(s, dow, opt = {}){
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
       else { const chip = cyChip(c.id, s, dow, opt); if (chip) html.push(chip); }
+    } else if (c.kind === 'shop'){
+      const sh = shopOf(c.id);
+      const n = Object.values(sh.items).filter(it => it.status !== 'bought' && it.date === s).length;
+      if (n) html.push(`<div class="chip soft" data-day="${s}">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>${n}개</div>`);
+      for (const l of Object.values(sh.lists)) if (l.type === 'deadline' && l.due === s) html.push(`<div class="chip soft" title="${esc(l.name)} 목표일">${svgIcon('flag', 'currentColor', 'cico')}${esc(l.name)}</div>`);
     }
   }
   return html;
@@ -1354,6 +1614,7 @@ function renderGrid(){
   const Y = ui.cursor.getFullYear(), M = ui.cursor.getMonth();
   if (db.view === 'year'){ $('monthLabel').textContent = `${Y}년`; return renderYear(); }
   if (db.view === 'day' || db.view === 'week') return renderTime();
+  if (catById(db.activeTab)?.kind === 'shop') return renderShop();
   $('monthLabel').textContent = `${Y}. ${M+1}`;
   const first = new Date(Y, M, 1); const start = addDays(first, -first.getDay());
   const weeks = Math.ceil((first.getDay() + new Date(Y, M+1, 0).getDate()) / 7);
@@ -1405,12 +1666,16 @@ function renderPanel(){
       html += list.length ? `<div class="lg-sum">${Object.entries(LG_TYPES).filter(([k]) => t[k]).map(([k, [l, col]]) => `<span>${l} <b style="color:${col}">${won(t[k])}원</b></span>`).join('')}</div>`
         + list.map(x => {
           const [l, col] = LG_TYPES[x.type] || LG_TYPES.out;
-          return `<div class="lg-row" data-lg="${x.id}" data-lgcat="${c.id}" data-lgdate="${s}"><span class="lg-type" style="background:${col}">${l}</span><div class="lg-main"><div class="n">${esc(x.memo || l)}</div><div class="t">${LG_METHODS[x.method] || '기타'}${x.fixed ? ' · 고정' : ''}</div></div><span class="lg-amt" style="color:${col}">${LG_SIGN[x.type] || ''}${won(x.amount)}원</span></div>`;
+          return `<div class="lg-row" data-lg="${x.id}" data-lgcat="${c.id}" data-lgdate="${s}"><span class="lg-type" style="background:${col}">${l}</span><div class="lg-main"><div class="n">${esc(x.memo || l)}</div><div class="t">${LG_METHODS[x.method] || '기타'}${x.fixed ? ' · 고정' : ''}${x.category ? ' · ' + esc(x.category) : ''}${x.src?.kind === 'shop' ? ' · 구매 목록' : ''}</div></div><span class="lg-amt" style="color:${col}">${LG_SIGN[x.type] || ''}${won(x.amount)}원</span></div>`;
         }).join('') : `<div class="empty">기록된 내역이 없어요</div>`;
     } else if (c.kind === 'cycle'){
       html += `<button class="link" data-act="openCy" data-cat="${c.id}">기록하기</button></div>`;
       const d = cycleDay(c.id, s);
       html += d.type ? `<div class="cy-status"><span class="cy-dot cy-${d.type}"></span>${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + cyNote(s)}</div>` : `<div class="empty">기록 없음</div>`;
+    } else if (c.kind === 'shop'){
+      html += `<button class="link" data-act="shAddOn" data-cat="${c.id}">＋ 추가</button></div>`;
+      const xs = shItems(c.id).filter(it => it.status === 'bought' ? it.buy?.date === s : it.date === s).sort(shSort);
+      html += xs.length ? xs.map(it => shRow(c.id, it, {list:true, nock:true})).join('') : `<div class="empty">이 날 구매 예정인 항목이 없어요</div>`;
     } else {
       html += `</div>`;
       const v = (db.notes[c.id] || {})[s] || {};
@@ -1453,6 +1718,7 @@ function renderTime(){
     return `<div class="tv-day ${dw === 0 ? 'sun' : ''} ${dw === 6 ? 'sat' : ''} ${hol ? 'holiday' : ''} ${s === TODAY ? 'today' : ''}" data-day="${s}"><span class="num">${d.getDate()}</span>${WD[dw]}${hol ? `<span class="hname">${hol}</span>` : ''}</div>`;
   }).join('')}</div>`;
 
+  if (ac?.kind === 'shop') return renderShopTime(days, head, cols);
   // 체크형·기록형 탭: 시간표 대신 날짜별 카드
   if (ac && ac.kind !== 'schedule'){
     const cards = days.map(d => {
@@ -1514,6 +1780,134 @@ function renderTime(){
   ui.tvScroll = true;
 }
 
+/* ---------- 렌더: 구매 목록 ---------- */
+const fmtMD = s => { const x = parse(s); return `${x.getMonth()+1}월 ${x.getDate()}일`; };
+const fmtReg = s => s ? (s.slice(0, 4) !== TODAY.slice(0, 4) ? s.slice(2, 4) + '.' : '') + fmtShort(s) : '';
+const CHECK_SM = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+function shSort(a, b){
+  const ab = a.status === 'bought', bb = b.status === 'bought';
+  if (ab !== bb) return ab ? 1 : -1;
+  if (ab) return String(a.buy?.date).localeCompare(String(b.buy?.date));
+  return String(a.date || '9').localeCompare(String(b.date || '9')) || String(a.created).localeCompare(String(b.created));
+}
+// 항목 한 줄. o: {list:목록 이름 표시, reg:등록일·몇 월 목록 표시, compact:좁은 칸용, nock:체크박스 없이}
+function shRow(cid, it, o = {}){
+  const l = shopOf(cid).lists[it.listId]; const bought = it.status === 'bought';
+  const meta = [];
+  if (o.list && l) meta.push(`<span class="sh-tag">${esc(l.name)}</span>`);
+  if (bought) meta.push(`${fmtShort(it.buy.date)} 구매 · ${LG_METHODS[it.buy.method] || '기타'}${it.buy.category && !o.compact ? ' · ' + esc(it.buy.category) : ''}`);
+  else {
+    if (it.date && !o.compact) meta.push(`예정 ${fmtShort(it.date)}`);
+    if (o.reg) meta.push(`등록 ${fmtReg(it.created)} · ${monthName(it.month)} 목록`);
+    if (it.carriedFrom) meta.push(`${monthName(it.carriedFrom)}에서 이월`);
+  }
+  if (shRepOn(cid, it) && !o.compact) meta.push('↻ 매달 반복');
+  if (!o.compact){ if (it.by && !o.reg) meta.push(esc(it.by)); if (it.memo) meta.push(esc(it.memo)); }
+  const price = bought ? `${won(it.buy.amount)}원` : it.budget ? `${won(it.budget)}원` : '';
+  if (o.compact && price) meta.push(price);
+  const amt = bought ? `${price}${it.budget && it.buy.amount !== it.budget ? `<small>예산 ${won(it.budget)}원</small>` : ''}` : (price || '<small>예산 없음</small>');
+  const mark = bought ? `<span class="sh-done" title="구매 완료">${CHECK_SM}</span>`
+    : o.nock ? '<span class="sh-dot"></span>'
+    : `<label class="sh-ck"><input type="checkbox" data-shsel="${it.id}" ${ui.shopSel.has(it.id) ? 'checked' : ''} aria-label="${esc(it.name)} 선택"></label>`;
+  return `<div class="sh-item ${bought ? 'bought' : ''}" data-shcat="${cid}">${mark}
+    <div class="sh-t" data-shitem="${it.id}" title="눌러서 수정"><div class="n">${esc(it.name)}${it.qty > 1 ? ` <small>×${it.qty}</small>` : ''}</div>${meta.length ? `<div class="m">${meta.join(' · ')}</div>` : ''}</div>
+    ${o.compact ? '' : `<div class="sh-a">${amt}</div>`}
+    ${bought && !o.compact ? `<button class="sh-x" data-shcancel="${it.id}">구매 취소</button>` : ''}</div>`;
+}
+const shQuick = l => `<div class="sh-quick" data-shlist="${l.id}"><input class="qn" placeholder="제품명 입력 후 Enter" maxlength="40" autocomplete="off"><input class="qb money" inputmode="numeric" placeholder="예산(원)" autocomplete="off"><button class="btn" data-act="shQuick">추가</button></div>`;
+function shBarHtml(carry){
+  const sh = shopOf(db.activeTab);
+  const sel = [...ui.shopSel].map(id => sh.items[id]).filter(it => it && it.status !== 'bought');
+  return `<div class="sh-bar" ${sel.length ? '' : 'hidden'}><span><b>${sel.length}개</b> 선택 · 예산 ${won(sel.reduce((a, x) => a + (+x.budget || 0), 0))}원</span><span class="spacer"></span>
+    <button class="btn" data-act="shClearSel">선택 해제</button>
+    ${carry ? `<button class="btn" data-act="shCarry">${monthName(nextMonthOf(curMonth()))} 구매 목록에 등록</button>` : ''}
+    <button class="btn primary" data-act="shBuy">구매 결정</button></div>`;
+}
+function updateShBar(){
+  const box = db.view === 'month' ? $('shopView') : $('timeView'); const bar = box.querySelector('.sh-bar');
+  if (bar) bar.outerHTML = shBarHtml(db.view === 'month' && ui.shopFolder === 'undecided');
+}
+const shTotals = xs => `<div class="sh-tot">예산 <b>${won(xs.reduce((a, x) => a + (+x.budget || 0), 0))}원</b> · 구매 <b>${won(xs.filter(x => x.status === 'bought').reduce((a, x) => a + (+x.buy?.amount || 0), 0))}원</b> · 남은 항목 <b>${xs.filter(x => x.status !== 'bought').length}개</b></div>`;
+
+// 월간: 왼쪽 폴더 + 오른쪽 목록 보드
+function renderShop(){
+  const ac = catById(db.activeTab); const sh = shopOf(ac.id); const M = monthKey(ui.cursor);
+  $('monthLabel').textContent = `${ui.cursor.getFullYear()}. ${ui.cursor.getMonth()+1}`;
+  const lists = shLists(ac.id), items = shItems(ac.id);
+  if (!['all', 'undecided'].includes(ui.shopFolder) && !sh.lists[ui.shopFolder]) ui.shopFolder = 'all';
+  const F = ui.shopFolder;
+  const inM = items.filter(it => it.month === M), todoAll = items.filter(it => it.status !== 'bought');
+  const listItems = l => items.filter(it => it.listId === l.id && (l.type === 'deadline' || it.month === M));
+  const todoN = xs => xs.filter(x => x.status !== 'bought').length;
+  const typeIco = l => l.type === 'monthly' ? 'calendar' : 'flag';
+  const fBtn = (key, icon, label, n, extra = '') => `<button class="sh-f ${F === key ? 'on' : ''}" data-shfolder="${key}">${icon}<span class="lbl">${label}</span>${extra}<span class="n">${n}</span></button>`;
+  let side = fBtn('all', `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ALL_ICON}</svg>`, `${monthName(M)} 전체`, todoN(inM))
+    + fBtn('undecided', svgIcon('clock', 'currentColor'), '구매 전 모아보기', todoAll.length);
+  for (const type of ['monthly', 'deadline']){
+    const ls = lists.filter(l => l.type === type);
+    side += `<div class="sec">${SH_TYPES[type]}</div>` + (ls.map(l => fBtn(l.id, svgIcon(typeIco(l), 'currentColor'), esc(l.name), todoN(listItems(l)),
+      l.type === 'deadline' && l.due ? `<span class="dd">${dDay(l.due)}</span>` : '')).join('') || '<div class="sh-none">없음</div>');
+  }
+  side += `<button class="sh-f add" data-act="shNewList">＋ 목록 추가</button>`;
+
+  const listSub = l => `${SH_TYPES[l.type]}${l.type === 'deadline' ? (l.due ? ` · ${fmtMD(l.due)}까지 (${dDay(l.due)})` : ' · 목표일 없음') : ''} · 가계부 분류 ${esc(l.lgCategory || '기타')}`;
+  const group = (l, xs, link) => `<section class="sh-group"><div class="sh-gh" ${link ? `data-shfolder="${l.id}" title="이 목록만 보기"` : ''}>${svgIcon(typeIco(l), '#666', 'sico')}<span class="gname">${esc(l.name)}</span><small class="gsub">${listSub(l)}</small><span class="spacer"></span><small>${xs.length - todoN(xs)}/${xs.length} 구매</small></div>
+    ${xs.sort(shSort).map(it => shRow(ac.id, it)).join('') || '<div class="sh-empty">아직 항목이 없어요</div>'}${shQuick(l)}</section>`;
+  let head, body;
+  if (F === 'all'){
+    head = `<div><h2>${monthName(M)} 구매 목록</h2><div class="sub">매달 목록은 이 달 항목, 기한 목록은 이 달에 넣은 항목이 보여요</div></div>` + shTotals(inM);
+    body = lists.map(l => [l, inM.filter(it => it.listId === l.id)]).filter(([l, xs]) => l.type === 'monthly' || xs.length).map(([l, xs]) => group(l, xs, true)).join('')
+      || '<div class="sh-empty">왼쪽 아래 [＋ 목록 추가]로 목록을 먼저 만들어 주세요</div>';
+  } else if (F === 'undecided'){
+    const xs = todoAll.sort((a, b) => String(a.created).localeCompare(String(b.created)));
+    head = `<div><h2>구매 전 모아보기</h2><div class="sub">달과 상관없이 아직 구매 결정하지 않은 모든 항목이에요 (등록한 날짜 순)</div></div>` + shTotals(xs);
+    body = `<section class="sh-group">${xs.map(it => shRow(ac.id, it, {list:true, reg:true})).join('') || '<div class="sh-empty">구매 전인 항목이 없어요</div>'}</section>`;
+  } else {
+    const l = sh.lists[F]; const xs = listItems(l);
+    head = `<div><h2>${esc(l.name)}${l.type === 'monthly' ? ` <small style="font-size:14px;color:var(--text-sub);font-weight:600">${monthName(M)}</small>` : ''}</h2><div class="sub">${listSub(l)}<button class="link" data-act="shEditList" data-list="${l.id}">목록 편집</button></div></div>` + shTotals(xs);
+    body = group(l, xs, false);
+  }
+  const note = ui.shopNote ? `<div class="sh-note">${esc(ui.shopNote)}</div>` : ''; ui.shopNote = '';
+  const prev = $('shopView').querySelector('.sh-scroll'); const keep = prev && ui.shopLast === F + M ? prev.scrollTop : 0; ui.shopLast = F + M;
+  $('shopView').innerHTML = `<aside class="sh-side">${side}</aside><div class="sh-main"><div class="sh-scroll"><div class="sh-head">${head}</div>${note}${body}</div>${shBarHtml(F === 'undecided')}</div>`;
+  $('shopView').querySelector('.sh-scroll').scrollTop = keep;
+}
+
+// 주간·일간: 맨 위 '날짜 미정' 줄 + 날짜별 카드 (위쪽 요약 줄의 목록 칩으로 거르기)
+function renderShopTime(days, head, cols){
+  const ac = catById(db.activeTab); const sh = shopOf(ac.id);
+  const f = ui.shopFilter && sh.lists[ui.shopFilter] ? ui.shopFilter : null;
+  const items = shItems(ac.id).filter(it => !f || it.listId === f);
+  const months = [...new Set(days.map(monthKey))];
+  const undated = items.filter(it => it.status !== 'bought' && !it.date && months.includes(it.month)).sort(shSort);
+  const ud = `<div class="tv-row sh-undated" style="grid-template-columns:${cols}"><div class="tv-label">날짜<br>미정</div><div class="sh-ud">${undated.map(it => shRow(ac.id, it, {compact:true, list:!f})).join('') || '<span class="hint2">날짜를 정하지 않은 항목이 없어요. 항목을 누르면 예정일을 정할 수 있어요.</span>'}</div></div>`;
+  const cards = days.map(d => {
+    const s = ymd(d); const xs = items.filter(it => it.status === 'bought' ? it.buy?.date === s : it.date === s).sort(shSort);
+    return `<div class="tv-card sh-card" data-shnew="${s}" style="${s === TODAY ? 'background:var(--today);' : ''}cursor:pointer">${xs.map(it => shRow(ac.id, it, {compact:true, list:!f})).join('') || '<div class="hint2">눌러서 항목 추가</div>'}</div>`;
+  }).join('');
+  $('timeView').innerHTML = head + ud + `<div class="tv-cards" style="grid-template-columns:${cols}"><div></div>${cards}</div>` + shBarHtml(false);
+}
+
+// 위쪽 요약 줄: 월간 = 예산 요약, 주간·일간 = 목록별 칩 (눌러서 그 목록만 보기)
+function renderShopSummary(ac){
+  const items = shItems(ac.id); const lists = shLists(ac.id); let label, out;
+  if (db.view === 'month'){
+    const M = monthKey(ui.cursor); const xs = items.filter(it => it.month === M);
+    label = `${monthName(M)} 요약`;
+    const budget = xs.reduce((a, x) => a + (+x.budget || 0), 0), spent = xs.filter(x => x.status === 'bought').reduce((a, x) => a + (+x.buy?.amount || 0), 0);
+    out = `<span class="pill">${svgIcon('cart', 'currentColor', 'pico')}예산 <b>${won(budget)}원</b></span><span class="pill">구매 <b>${won(spent)}원</b></span>`
+      + `<span class="pill">남은 항목 <b>${xs.filter(x => x.status !== 'bought').length}개</b></span><span class="pill">구매 전 전체 <b>${items.filter(x => x.status !== 'bought').length}개</b></span>`;
+  } else {
+    const days = db.view === 'day' ? [ui.cursor] : weekDays(); const months = [...new Set(days.map(monthKey))];
+    const todo = items.filter(it => it.status !== 'bought' && months.includes(it.month));
+    label = `${months.map(m => +m.slice(5) + '월').join('·')} 목록`;
+    const chip = (id, icon, name, xs, extra = '') => `<button class="pill sh-fchip ${(ui.shopFilter || '') === id ? 'on' : ''}" data-shfilter="${id}" title="${esc(xs.map(x => x.name).join(', ') || '남은 항목 없음')}">${icon}${name} <b>${xs.length}</b>${extra}</button>`;
+    out = chip('', `<svg class="pico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ALL_ICON}</svg>`, '전체', todo)
+      + lists.map(l => chip(l.id, svgIcon(l.type === 'monthly' ? 'calendar' : 'flag', 'currentColor', 'pico'), esc(l.name), todo.filter(x => x.listId === l.id), l.type === 'deadline' && l.due ? ` <span class="dd">${dDay(l.due)}</span>` : '')).join('');
+  }
+  $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">${label}</span>` + out;
+}
+
 /* ---------- 렌더: 연표·통계 ---------- */
 const noteItems = c => c.items.length ? c.items : [{id:'_memo', name:'메모'}];
 const dLabel = s => { const d = parse(s); return `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`; };
@@ -1527,6 +1921,7 @@ function catDay(c, s, evMap){
   }
   if (c.kind === 'ledger'){ const n = ledgerOn(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
+  if (c.kind === 'shop'){ const n = shItems(c.id).filter(it => it.status === 'bought' && it.buy?.date === s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   const v = (db.notes[c.id] || {})[s] || {}; const items = noteItems(c);
   const n = items.filter(it => v[it.id] && v[it.id].trim()).length;
   return {has:n > 0, v:n / items.length, n, total:items.length};
@@ -1595,6 +1990,13 @@ function kpisFor(Y){
       k('올해 저축', won(t.save), '원', `${all.filter(x => x.type === 'save').length}건`),
       k('고정 입출금', all.filter(x => x.fixed).length, '건', `기록한 날 ${recDays}일`)].join('');
   }
+  if (kind === 'shop'){
+    const xs = shItems(single.id); const b = xs.filter(it => it.status === 'bought' && String(it.buy?.date).startsWith(String(Y.Y)));
+    const spent = b.reduce((a, x) => a + (+x.buy.amount || 0), 0), planned = b.reduce((a, x) => a + (+x.budget || 0), 0), diff = spent - planned;
+    return [k('올해 구매', b.length, '건', `구매한 날 ${recDays}일`), k('구매 금액', won(spent), '원', '가계부에 기록된 금액'),
+      k('예산 대비', (diff > 0 ? '+' : '') + won(diff), '원', `구매한 항목 예산 ${won(planned)}원`),
+      k('구매 전 항목', xs.filter(it => it.status !== 'bought').length, '개', '구매 전 모아보기 기준')].join('');
+  }
   if (kind === 'cycle'){
     const info = cycleInfo(single.id); const np = info.ready ? nextPred(info) : null;
     const ps = info.periods.filter(p => p.start.startsWith(String(Y.Y)));
@@ -1644,6 +2046,11 @@ function timelineFor(Y){
         const title = Object.entries(LG_TYPES).filter(([k]) => t[k]).map(([k, [l]]) => `${l} ${won(t[k])}원`).join(' · ');
         out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MUTED_DOT, title, text:`${x.m+1}월 내역 ${list.length}건${list.some(e => e.fixed) ? ` (고정 ${list.filter(e => e.fixed).length}건)` : ''}`, gomonth:x.m});
       }
+    } else if (c.kind === 'shop' && single){
+      for (const x of months){
+        const b = shItems(c.id).filter(it => it.status === 'bought' && x.mDays.includes(it.buy?.date)); if (!b.length) continue;
+        out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MUTED_DOT, title:`구매 ${b.length}건 · ${won(b.reduce((a, it) => a + (+it.buy.amount || 0), 0))}원`, text:b.slice(0, 5).map(it => it.name).join(', ') + (b.length > 5 ? ` 외 ${b.length - 5}개` : ''), gomonth:x.m});
+      }
     } else if (c.kind === 'cycle' && single){
       for (const p of cycleInfo(c.id).periods) if (p.start.startsWith(yr))
         out[+p.start.slice(5, 7) - 1].push({date:p.start, c, color:'#e9506f', title:`생리 ${p.len}일`, sub:`~ ${fmtShort(p.end)}`, day:p.start});
@@ -1668,7 +2075,7 @@ function renderYear(){
   const base = textOn(base0) === '#ffffff' ? base0 : shade(base0, -0.35);
   const ramp = [0.72, 0.48, 0.24, 0].map(p => shade(base, p));
   const tipFor = (s, inf) => {
-    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
+    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'shop' ? `구매 ${inf.n}건` :single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
     const names = inf.per.filter(x => x.has).map(x => x.c.name);
     return `${dLabel(s)} · ${names.length ? names.join(', ') : '기록 없음'}`;
   };
@@ -1685,12 +2092,12 @@ function renderYear(){
       heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${lvl ? ` style="background:${ramp[lvl-1]}"` : ''}></div>`;
     }
   }
-  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
+  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
 
   // 월별 막대
   const max = unit === '%' ? 100 : Math.max(1, ...months.map(x => x.val || 0));
   const maxIdx = months.reduce((a, x) => (x.val ?? -1) > (months[a].val ?? -1) ? x.m : a, 0);
-  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', all:'월별 기록한 날'}[kind];
+  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', all:'월별 기록한 날'}[kind];
   const bars = months.map(x => `<div class="bcol ${x.m === curM ? 'cur' : ''} ${x.m === maxIdx && x.val ? 'max' : ''}" data-gomonth="${x.m}" data-tip="${x.m+1}월 · ${x.val === null ? '아직 기록 전' : x.val + unit}">
       <span class="bv">${x.val === null ? '' : x.val + unit}</span>${x.val === null ? '' : `<div class="b" style="height:${x.val / max * 100}%;background:${base}"></div>`}</div>`).join('');
   const blabels = months.map(x => `<span class="${x.m === curM ? 'cur' : x.val === null ? 'fut' : ''}">${x.m+1}</span>`).join('');
@@ -1738,6 +2145,8 @@ function renderAll(){
   if (!['day','week','month','year'].includes(db.view)) db.view = 'month';
   document.querySelector('.yearbtn').classList.toggle('on', db.view === 'year');
   document.querySelector('.app').dataset.view = db.view;
+  document.querySelector('.app').toggleAttribute('data-shop', catById(db.activeTab)?.kind === 'shop');
+  if (ensureRepeats()) save(); // 앱을 켜 둔 채 달이 바뀐 경우
   document.querySelectorAll('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === db.view));
   renderTabs(); renderSummary(); renderGrid(); renderPanel();
 }
@@ -1806,22 +2215,23 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${c.kind !== 'habit' && c.kind !== 'ledger' && c.kind !== 'cycle' ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${!['habit', 'ledger', 'cycle', 'shop'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[]};
-  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (kind === 'ledger' || kind === 'cycle') c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (['ledger', 'cycle', 'shop'].includes(kind)) c.timeline = false;
+  if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:shDefaultLists(), items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -1846,9 +2256,12 @@ function saveLg(){
   const amount = +$('lgAmount').value.replace(/[^0-9]/g, '');
   if (!amount){ $('lgAmount').focus(); $('lgAmount').style.borderColor = 'var(--sun)'; return; }
   const date = $('lgDate').value || ui.lg.date;
-  const entry = {id:ui.lg.id || uid(), type:ui.lg.type, amount, method:ui.lg.method, fixed:$('lgFixed').checked, memo:$('lgMemo').value.trim()};
   const store = ((db.ledger ||= {})[ui.lg.cat] ||= {});
   const old = store[ui.lg.date] || []; const i = ui.lg.id ? old.findIndex(e => e.id === ui.lg.id) : -1;
+  // 분류(category)·구매 목록 연결(src) 등 이 창에 없는 값은 그대로 유지
+  const entry = {...(i >= 0 ? old[i] : {}), id:ui.lg.id || uid(), type:ui.lg.type, amount, method:ui.lg.method, fixed:$('lgFixed').checked, memo:$('lgMemo').value.trim()};
+  const src = entry.src?.kind === 'shop' && db.shop?.[entry.src.cat]?.items?.[entry.src.item];
+  if (src?.buy) Object.assign(src.buy, {date, amount, method:entry.method}); // 구매 목록 쪽 금액·날짜도 함께 고침
   if (i >= 0 && date === ui.lg.date) old[i] = entry; // 같은 날짜면 그 자리에서 수정
   else {
     if (i >= 0){ old.splice(i, 1); if (!old.length) delete store[ui.lg.date]; }
@@ -1857,9 +2270,176 @@ function saveLg(){
   save(); closeModals(); ui.selected = date; renderAll();
 }
 function deleteLg(){
-  if (!ui.lg?.id || !confirm('이 내역을 삭제할까요?')) return;
-  const store = (db.ledger || {})[ui.lg.cat] || {}; const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
+  if (!ui.lg?.id) return;
+  const store = (db.ledger || {})[ui.lg.cat] || {};
+  const x = (store[ui.lg.date] || []).find(e => e.id === ui.lg.id);
+  const it = x?.src?.kind === 'shop' && db.shop?.[x.src.cat]?.items?.[x.src.item];
+  if (!confirm(it ? `이 내역을 삭제할까요?\n구매 목록의 '${it.name}' 항목은 다시 '구매 전'으로 돌아가요.` : '이 내역을 삭제할까요?')) return;
+  if (it){ it.status = 'todo'; delete it.buy; }
+  const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
   if (list.length) store[ui.lg.date] = list; else delete store[ui.lg.date];
+  save(); closeModals(); renderAll();
+}
+
+/* ---------- 구매 목록: 항목 · 목록 · 구매 결정 창 ---------- */
+const moneyOf = el => +String(el.value).replace(/[^0-9]/g, '') || 0;
+function openShItem(cid, id, o = {}){
+  const sh = shopOf(cid); const lists = shLists(cid);
+  if (!lists.length){ alert('목록을 먼저 만들어 주세요.'); return openShList(cid); }
+  const it = id ? sh.items[id] : null;
+  const defList = it?.listId || (o.listId && sh.lists[o.listId] ? o.listId : sh.lists[ui.shopFolder] ? ui.shopFolder : sh.lists[ui.shopFilter] ? ui.shopFilter : lists[0].id);
+  const inShopMonth = db.activeTab === cid && db.view === 'month';
+  ui.shItem = {cat:cid, id:it?.id || null, month:it?.month || (o.date ? o.date.slice(0, 7) : inShopMonth ? monthKey(ui.cursor) : curMonth())};
+  $('shItemTitle').textContent = it ? (it.status === 'bought' ? '구매한 항목' : '항목 수정') : '항목 추가';
+  $('shItemList').innerHTML = lists.map(l => `<option value="${l.id}">${esc(l.name)} (${SH_TYPES[l.type]})</option>`).join('');
+  $('shItemList').value = defList;
+  $('shItemName').value = it?.name || ''; $('shItemName').style.borderColor = '';
+  $('shItemQty').value = it?.qty || 1;
+  $('shItemBudget').value = it?.budget ? won(it.budget) : '';
+  $('shItemDate').value = it?.date || o.date || '';
+  $('shItemRepeat').checked = it ? shRepOn(cid, it) : false;
+  $('shItemMemo').value = it?.memo || '';
+  $('shItemDelete').style.visibility = it ? 'visible' : 'hidden';
+  const bi = $('shItemBought');
+  bi.hidden = it?.status !== 'bought';
+  if (!bi.hidden) bi.innerHTML = `${fmtMD(it.buy.date)}에 ${LG_METHODS[it.buy.method] || '기타'}로 <b>${won(it.buy.amount)}원</b> 구매했어요 · 가계부에 기록됨${it.buy.category ? ` (${esc(it.buy.category)})` : ''}<button class="link" data-shcancel="${it.id}">구매 취소</button>`;
+  syncShRepeatRow(); $('shItemModal').hidden = false;
+  setTimeout(() => $('shItemName').focus(), 30);
+}
+function syncShRepeatRow(){ const l = shopOf(ui.shItem.cat).lists[$('shItemList').value]; $('shItemRepeatRow').style.display = l?.type === 'monthly' ? '' : 'none'; }
+function saveShItem(){
+  const {cat, id} = ui.shItem; const sh = shopOf(cat);
+  const name = $('shItemName').value.trim();
+  if (!name){ $('shItemName').focus(); $('shItemName').style.borderColor = 'var(--sun)'; return; }
+  const listId = $('shItemList').value; const l = sh.lists[listId]; const date = $('shItemDate').value || null;
+  const data = {listId, name, qty:Math.max(1, Math.min(999, parseInt($('shItemQty').value, 10) || 1)), budget:moneyOf($('shItemBudget')), date, memo:$('shItemMemo').value.trim()};
+  let it = id ? sh.items[id] : null;
+  if (it) Object.assign(it, data);
+  else { it = {id:uid(), ...data, created:TODAY, by:cloud.me?.name || '', status:'todo'}; sh.items[it.id] = it; }
+  it.month = date ? date.slice(0, 7) : (it.month || ui.shItem.month); // 예정일을 정하면 그 달 목록으로
+  if (l.type === 'monthly' && $('shItemRepeat').checked){ // 매달 반복 켜기 / 내용 갱신
+    it.series ||= it.id; const r = sh.reps[it.series];
+    sh.reps[it.series] = {on:true, last:r?.last && r.last > it.month ? r.last : it.month, listId, name:it.name, qty:it.qty, budget:it.budget, memo:it.memo};
+  } else if (it.series && sh.reps[it.series]) sh.reps[it.series].on = false;
+  ensureRepeats(); save(); closeModals(); renderAll();
+}
+function removeLgOf(it){ // 구매 항목과 연결된 가계부 내역 지우기
+  const b = it.buy; if (!b) return; const store = (db.ledger || {})[b.lgCat] || {};
+  for (const [d, arr] of Object.entries(store)){ const i = arr.findIndex(e => e.id === b.lgId); if (i >= 0){ arr.splice(i, 1); if (!arr.length) delete store[d]; return; } }
+}
+function unlinkLgOf(it){ // 가계부 내역은 남기고 연결만 끊기
+  const b = it.buy; if (!b) return; for (const arr of Object.values((db.ledger || {})[b.lgCat] || {})){ const e = arr.find(e => e.id === b.lgId); if (e){ delete e.src; return; } }
+}
+function deleteShItem(){
+  const {cat, id} = ui.shItem; const sh = shopOf(cat); const it = sh.items[id]; if (!it) return;
+  if (!confirm(it.status === 'bought' ? `'${it.name}' 항목을 삭제할까요?\n가계부에 기록된 구매 내역도 함께 지워져요.` : `'${it.name}' 항목을 삭제할까요?`)) return;
+  if (it.status === 'bought') removeLgOf(it);
+  delete sh.items[id]; ui.shopSel.delete(id);
+  save(); closeModals(); renderAll();
+}
+function cancelBuy(cid, id){
+  const it = shopOf(cid).items[id];
+  if (!it || !confirm(`'${it.name}' 구매를 취소할까요?\n가계부에 기록된 내역도 함께 지워지고, 항목은 '구매 전'으로 돌아가요.`)) return;
+  removeLgOf(it); it.status = 'todo'; delete it.buy;
+  save(); closeModals(); renderAll();
+}
+function shQuickAdd(box){
+  const qn = box.querySelector('.qn'), name = qn.value.trim(); if (!name){ qn.focus(); return; }
+  const sh = shopOf(db.activeTab); const l = sh.lists[box.dataset.shlist]; if (!l) return;
+  const it = {id:uid(), listId:l.id, name, qty:1, budget:moneyOf(box.querySelector('.qb')), month:monthKey(ui.cursor), date:null, memo:'', created:TODAY, by:cloud.me?.name || '', status:'todo'};
+  sh.items[it.id] = it; save(); renderAll();
+  document.querySelector(`.sh-quick[data-shlist="${l.id}"] .qn`)?.focus(); // 이어서 입력
+}
+function carryNext(){ // 고른 항목을 다음 달 목록으로 옮김
+  const sh = shopOf(db.activeTab); const nm = nextMonthOf(curMonth()); let n = 0;
+  for (const id of ui.shopSel){
+    const it = sh.items[id]; if (!it || it.status === 'bought') continue;
+    if (it.month !== nm){ it.carriedFrom = it.month; it.month = nm; it.date = null; }
+    n++;
+  }
+  ui.shopSel.clear(); ui.shopNote = `${n}개를 ${monthName(nm)} 구매 목록에 등록했어요.`;
+  save(); renderAll();
+}
+function openShList(cid, id){
+  const l = id ? shopOf(cid).lists[id] : null;
+  ui.shList = {cat:cid, id:l?.id || null, type:l?.type || 'monthly', touched:!!l};
+  $('shListTitle').textContent = l ? '목록 편집' : '목록 추가';
+  $('shListName').value = l?.name || ''; $('shListName').style.borderColor = '';
+  $('shListDue').value = l?.due || '';
+  $('shListCat').innerHTML = LG_CATEGORIES.map(c => `<option>${c}</option>`).join('');
+  $('shListCat').value = l?.lgCategory || '식비';
+  $('shListDelete').style.visibility = l ? 'visible' : 'hidden';
+  syncShListType(); $('shListModal').hidden = false;
+  setTimeout(() => $('shListName').focus(), 30);
+}
+function syncShListType(){
+  $('shListType').innerHTML = Object.entries(SH_TYPES).map(([k, v]) => `<button type="button" class="${ui.shList.type === k ? 'on' : ''}" data-act="shListType" data-v="${k}">${v}</button>`).join('');
+  $('shListDueRow').style.display = ui.shList.type === 'deadline' ? '' : 'none';
+  $('shListTypeHint').textContent = ui.shList.type === 'monthly' ? '장보기·생필품처럼 달마다 새로 채우는 목록이에요. 달을 넘기면 그달 항목이 보여요.' : '선물·이사 준비처럼 목표일까지 모으는 목록이에요. 달과 상관없이 모든 항목이 보이고 D-day가 표시돼요.';
+}
+function saveShList(){
+  const {cat, id, type} = ui.shList; const sh = shopOf(cat);
+  const name = $('shListName').value.trim();
+  if (!name){ $('shListName').focus(); $('shListName').style.borderColor = 'var(--sun)'; return; }
+  const data = {name, type, due:type === 'deadline' ? ($('shListDue').value || null) : null, lgCategory:$('shListCat').value};
+  if (id){
+    Object.assign(sh.lists[id], data);
+    if (type !== 'monthly') for (const r of Object.values(sh.reps)) if (r.listId === id) r.on = false; // 기한 목록은 매달 반복 없음
+  } else {
+    const nid = 'l-' + uid(); sh.lists[nid] = {id:nid, ...data, order:Object.keys(sh.lists).length, created:TODAY}; ui.shopFolder = nid;
+  }
+  save(); closeModals(); renderAll();
+}
+function deleteShList(){
+  const {cat, id} = ui.shList; const sh = shopOf(cat); const l = sh.lists[id]; if (!l) return;
+  const xs = shItems(cat).filter(it => it.listId === id); const bought = xs.filter(it => it.status === 'bought');
+  if (!confirm(`'${l.name}' 목록과 항목 ${xs.length}개를 삭제할까요?${bought.length ? `\n이미 구매한 ${bought.length}개의 가계부 기록은 그대로 남아요.` : ''}`)) return;
+  for (const it of xs){ if (it.status === 'bought') unlinkLgOf(it); delete sh.items[it.id]; ui.shopSel.delete(it.id); }
+  for (const [sid, r] of Object.entries(sh.reps)) if (r.listId === id) delete sh.reps[sid];
+  delete sh.lists[id]; ui.shopFolder = 'all';
+  save(); closeModals(); renderAll();
+}
+function openShBuy(cid, ids, date){
+  const sh = shopOf(cid); const items = ids.map(id => sh.items[id]).filter(it => it && it.status !== 'bought');
+  if (!items.length) return;
+  const lgs = db.cats.filter(c => c.kind === 'ledger');
+  if (!lgs.length){ alert('가계부 탭이 없어요. 탭 편집에서 가계부형 탭을 먼저 추가해 주세요.'); return; }
+  ui.buy = {cat:cid, method:'card'};
+  const sameDate = items.every(it => it.date && it.date === items[0].date) ? items[0].date : null;
+  $('shBuyDate').value = date || (sameDate && sameDate <= TODAY ? sameDate : TODAY);
+  $('shBuyLedger').innerHTML = lgs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+  $('shBuyLedgerRow').style.display = lgs.length > 1 ? '' : 'none';
+  $('shBuyRows').innerHTML = items.map(it => {
+    const l = sh.lists[it.listId]; const cat0 = l?.lgCategory || '기타';
+    return `<div class="sh-buy-row" data-id="${it.id}"><div class="nm"><input type="text" class="bn" value="${esc(it.name)}" maxlength="40" aria-label="제품명"><small>${esc(l?.name || '')}${it.qty > 1 ? ` · ${it.qty}개` : ''}${it.budget ? ` · 예산 ${won(it.budget)}원` : ''}</small></div>
+      <select class="bc" aria-label="가계부 분류">${LG_CATEGORIES.map(c => `<option ${c === cat0 ? 'selected' : ''}>${c}</option>`).join('')}</select>
+      <div class="amt-wrap"><input type="text" class="ba money" inputmode="numeric" value="${it.budget ? won(it.budget) : ''}" placeholder="0" aria-label="구매 금액" autocomplete="off"><span>원</span></div></div>`;
+  }).join('');
+  syncShBuy(); $('shBuyModal').hidden = false;
+}
+function syncShBuy(){
+  $('shBuyMethod').innerHTML = Object.entries(LG_METHODS).map(([k, l]) => `<button type="button" class="${ui.buy.method === k ? 'on' : ''}" data-act="shBuyMethod" data-v="${k}">${l}</button>`).join('');
+  const rows = [...document.querySelectorAll('#shBuyRows .sh-buy-row')];
+  $('shBuyTotal').innerHTML = `합계 <b>${won(rows.reduce((a, r) => a + moneyOf(r.querySelector('.ba')), 0))}원</b>`;
+  $('shBuySaveBtn').textContent = `✓ ${rows.length}개 구매 결정`;
+}
+function saveShBuy(){
+  const rows = [...document.querySelectorAll('#shBuyRows .sh-buy-row')];
+  const bad = rows.map(r => r.querySelector('.ba')).find(i => !moneyOf(i));
+  if (bad){ bad.focus(); bad.style.borderColor = 'var(--sun)'; return; }
+  const date = $('shBuyDate').value || TODAY, lgCat = $('shBuyLedger').value, cid = ui.buy.cat, sh = shopOf(cid), method = ui.buy.method;
+  const store = ((db.ledger ||= {})[lgCat] ||= {}); let n = 0;
+  for (const r of rows){
+    const it = sh.items[r.dataset.id]; if (!it || it.status === 'bought') continue;
+    const amount = moneyOf(r.querySelector('.ba')), name = r.querySelector('.bn').value.trim() || it.name, category = r.querySelector('.bc').value;
+    // 가계부: 구분 출금 · 분류 · 반복 비정기 · 이름
+    const e = {id:uid(), type:'out', amount, method, fixed:false, memo:name, category, src:{kind:'shop', cat:cid, item:it.id}};
+    if (it.qty > 1) e.qty = it.qty;
+    (store[date] ||= []).push(e);
+    Object.assign(it, {name, status:'bought', buy:{date, amount, method, lgCat, lgId:e.id, category}});
+    ui.shopSel.delete(it.id); n++;
+  }
+  ui.shopNote = `${n}개를 구매 완료로 바꾸고 가계부에 지출로 기록했어요.`;
   save(); closeModals(); renderAll();
 }
 
@@ -1938,6 +2518,7 @@ function startNew(c){
   if (c.kind === 'schedule') openEvModal(null, ui.selected, c.id);
   else if (c.kind === 'ledger') openLgModal(c.id, ui.selected);
   else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
+  else if (c.kind === 'shop') openShItem(c.id, null, {date:db.activeTab === c.id && db.view === 'month' ? null : ui.selected});
   else openPanel(ui.selected, c.id);
 }
 
@@ -1976,6 +2557,20 @@ document.addEventListener('click', e => {
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
+    case 'shNewList': openShList(db.activeTab); return;
+    case 'shEditList': openShList(db.activeTab, t.closest('[data-list]').dataset.list); return;
+    case 'shListType': ui.shList.type = t.closest('[data-v]').dataset.v; syncShListType(); return;
+    case 'shSaveList': saveShList(); return;
+    case 'shDelList': deleteShList(); return;
+    case 'shSaveItem': saveShItem(); return;
+    case 'shDelItem': deleteShItem(); return;
+    case 'shQuick': shQuickAdd(t.closest('.sh-quick')); return;
+    case 'shClearSel': ui.shopSel.clear(); renderGrid(); return;
+    case 'shCarry': carryNext(); return;
+    case 'shBuy': openShBuy(db.activeTab, [...ui.shopSel], db.view === 'day' ? ymd(ui.cursor) : null); return;
+    case 'shBuyMethod': ui.buy.method = t.closest('[data-v]').dataset.v; syncShBuy(); return;
+    case 'shBuySave': saveShBuy(); return;
+    case 'shAddOn': openShItem(t.closest('[data-cat]').dataset.cat, null, {date:ui.selected}); return;
     case 'openCy': openCyModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'cyLen': case 'cyStart': case 'cyAddDay': case 'cyEndHere': case 'cyDelPeriod': cyAct(act, t.closest('[data-act]')); return;
     case 'deleteLg': deleteLg(); return;
@@ -1995,10 +2590,23 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
+
+  // 구매 목록
+  if (t.closest('.sh-ck, .sh-quick')) return; // 체크박스·빠른 추가 칸은 기본 동작만
+  const shf = t.closest('[data-shfolder]');
+  if (shf){ ui.shopFolder = shf.dataset.shfolder; ui.shopSel.clear(); renderGrid(); return; }
+  const shfc = t.closest('[data-shfilter]');
+  if (shfc){ ui.shopFilter = shfc.dataset.shfilter || null; renderSummary(); renderGrid(); return; }
+  const shc = t.closest('[data-shcancel]');
+  if (shc){ cancelBuy(shc.closest('[data-shcat]')?.dataset.shcat || ui.shItem?.cat || db.activeTab, shc.dataset.shcancel); return; }
+  const shi = t.closest('[data-shitem]');
+  if (shi){ e.stopPropagation(); openShItem(shi.closest('[data-shcat]')?.dataset.shcat || db.activeTab, shi.dataset.shitem); return; }
+  const shn = t.closest('[data-shnew]');
+  if (shn){ ui.selected = shn.dataset.shnew; openShItem(db.activeTab, null, {date:shn.dataset.shnew}); return; }
 
   const lgEl = t.closest('[data-lg]');
   if (lgEl){ openLgModal(lgEl.dataset.lgcat, lgEl.dataset.lgdate, lgEl.dataset.lg); return; }
@@ -2046,10 +2654,13 @@ document.addEventListener('dblclick', e => {
 
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.id === 'lgAmount'){ // 금액: 숫자만, 세 자리마다 쉼표
+  if (t.id === 'lgAmount' || t.classList.contains('money')){ // 금액: 숫자만, 세 자리마다 쉼표
     const n = t.value.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '').slice(0, 12);
-    t.value = n ? won(+n) : ''; t.style.borderColor = ''; return;
+    t.value = n ? won(+n) : ''; t.style.borderColor = '';
+    if (t.closest('#shBuyModal')) syncShBuy();
+    return;
   }
+  if (t.id === 'shListName' && !ui.shList?.touched){ $('shListCat').value = guessLgCategory(t.value); return; }
   if (t.dataset.note){ // 기록형 자동 저장
     const store = (db.notes[t.dataset.note] ||= {}); const day = (store[ui.selected] ||= {});
     day[t.dataset.item] = t.value; save(); renderGrid(); renderSummary(); return;
@@ -2062,6 +2673,9 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAllDay') return syncAllDay();
+  if (t.dataset.shsel){ t.checked ? ui.shopSel.add(t.dataset.shsel) : ui.shopSel.delete(t.dataset.shsel); updateShBar(); return; }
+  if (t.id === 'shItemList') return syncShRepeatRow();
+  if (t.id === 'shListCat'){ ui.shList.touched = true; return; }
   if (t.id === 'evStart' && $('evEnd').value < t.value) $('evEnd').value = t.value;
   const catEl = t.closest('.cat'); if (!catEl) return;
   const cat = catById(catEl.dataset.cat);
@@ -2076,11 +2690,17 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
-    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
+    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
   if (e.key === 'Enter' && !$('evModal').hidden && e.target.tagName === 'INPUT') saveEv();
   if (e.key === 'Enter' && !$('lgModal').hidden && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'){ e.preventDefault(); saveLg(); }
+  if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT' && e.target.type !== 'checkbox'){
+    const q = e.target.closest('.sh-quick');
+    if (q){ e.preventDefault(); shQuickAdd(q); }
+    else if (!$('shItemModal').hidden){ e.preventDefault(); saveShItem(); }
+    else if (!$('shListModal').hidden){ e.preventDefault(); saveShList(); }
+  }
 });
 
 // 모바일: 좌우 스와이프로 이전/다음 (월간·주간·일간)
