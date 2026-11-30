@@ -222,11 +222,37 @@ input,textarea,select{font:inherit;color:inherit}
 .mm-editor font[size="3"]{font-size:15px}
 .mm-editor font[size="5"]{font-size:20px}
 .mm-editor font[size="6"]{font-size:26px;line-height:1.4}
+.mm-save{height:30px;padding:0 16px;font-size:13px}
+/* 메모 보드: 저장한 메모를 메모지처럼 */
+.mm-main.mm-wall{background:transparent;border:0;margin:0;border-radius:0}
+.mm-board{flex:1;min-height:0;overflow-y:auto;padding:26px 26px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:34px 24px;align-content:start}
+.mm-board-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-sub);margin-bottom:-14px}
+.mm-board-head b{color:var(--text);font-size:14px}
+.pad{--pc:#fff27a;position:relative;aspect-ratio:1/1;border:0;border-radius:2px;text-align:left;padding:24px 16px 12px;background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.13),0 6px 14px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:transform .15s,box-shadow .15s;font:inherit;color:#2a2a2a;min-width:0}
+.pad:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 2px 4px rgba(0,0,0,.14),0 12px 22px rgba(0,0,0,.12)}
+.pad b{font-size:15.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.pad .pv{font-size:12.5px;line-height:1.6;color:rgba(0,0,0,.62);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line;word-break:break-all;flex:1;min-height:0}
+.pad .ph{height:42px;width:58px;object-fit:cover;border-radius:3px;box-shadow:0 1px 2px rgba(0,0,0,.2);flex:none}
+.pad small{font-size:11px;color:rgba(0,0,0,.45);flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad.lined{background:linear-gradient(90deg,transparent calc(100% - 22px),#ef8f8f calc(100% - 22px),#ef8f8f calc(100% - 21px),transparent calc(100% - 21px)),repeating-linear-gradient(var(--pc) 0 19px,#bcd3ec 19px 20px);padding-right:30px}
+.pad.lined .pv{line-height:20px}
+.pad.gridp{background-color:var(--pc);background-image:linear-gradient(rgba(70,110,170,.28) 1px,transparent 1px),linear-gradient(90deg,rgba(70,110,170,.28) 1px,transparent 1px);background-size:13px 13px}
+.pad.curl::after{content:'';position:absolute;right:0;bottom:0;width:30px;height:30px;background:linear-gradient(315deg,var(--bg-soft) 50%,color-mix(in srgb,var(--pc) 82%,#000) 50%,var(--pc) 85%);box-shadow:-2px -2px 4px rgba(0,0,0,.07);border-top-left-radius:4px}
+.pad .tape{position:absolute;width:58px;height:19px;background:var(--dc);opacity:.85;clip-path:polygon(0 0,82% 0,100% 50%,82% 100%,0 100%)}
+.pad .pin{position:absolute;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 32%,rgba(255,255,255,.75) 0 2px,var(--dc) 3.5px,color-mix(in srgb,var(--dc) 70%,#000) 100%);box-shadow:2px 3px 3px rgba(0,0,0,.3)}
+.pad .clip{position:absolute;width:14px;height:38px;color:var(--dc)}
+.pad.add{background:transparent;border:2px dashed var(--line-strong);box-shadow:none;align-items:center;justify-content:center;color:var(--text-sub);font-weight:600;font-size:14px;gap:8px}
+.pad.add:hover{border-color:var(--accent);color:var(--accent);transform:none;box-shadow:none}
+.pad.add span{font-size:30px;line-height:1;font-weight:300}
+.pad.just{animation:padIn .5s ease}
+@keyframes padIn{0%{transform:scale(.6) rotate(-6deg);opacity:0}60%{transform:scale(1.05) rotate(1deg);opacity:1}100%{transform:none}}
 @media (max-width:820px){
   .memoview{flex-direction:column}
   .mm-side{width:auto;flex:1;border-right:0}
   .memoview.editing .mm-side{display:none}
-  .memoview:not(.editing) .mm-main{display:none}
+  .memoview:not(.editing) .mm-side{flex:none;border-bottom:1px solid var(--line)}
+  .memoview:not(.editing) .mm-list{display:none}
+  .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;padding:22px 16px 30px}
   .mm-main{margin:0;border:0;border-radius:0}
   .mm-back{display:inline-flex}
   .mm-tools{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
@@ -2816,17 +2842,48 @@ function renderMemoList(){
   const q = (ui.memoQ || '').trim().toLowerCase();
   const ms = memoList(db.activeTab).filter(m => !q || memoText(m.html).toLowerCase().includes(q));
   box.innerHTML = ms.map(memoItemHtml).join('') || `<div class="mm-none">${q ? '찾는 메모가 없어요' : '아직 메모가 없어요'}</div>`;
+  renderMemoBoard(ms, q);
+}
+/* 메모지 모양: 메모 id 로 정해져서 늘 같은 모양 */
+const PAD_CLIP = '<svg class="clip" viewBox="0 0 14 38"><path d="M4.5 11v17a2.5 2.5 0 0 0 5 0V7a4.2 4.2 0 0 0-8.4 0v23a5.9 5.9 0 0 0 11.8 0V12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+const padDeco = (kind, col, pos) => kind === 'clip' ? PAD_CLIP.replace('class="clip"', `class="clip" style="--dc:${col};${pos}"`) : `<i class="${kind}" style="--dc:${col};${pos}"></i>`;
+const PADS = [
+  {pc:'#fff27a', cls:'curl', deco:[['tape', '#3a8fd8', 'left:4px;top:-4px;transform:rotate(-38deg)']]},
+  {pc:'#ffffff', cls:'lined', deco:[['clip', '#3f63c9', 'left:16px;top:-15px;transform:rotate(-12deg)'], ['clip', '#3f63c9', 'right:28px;top:-15px;transform:rotate(12deg)']]},
+  {pc:'#bfe9fb', cls:'curl', deco:[['clip', '#d8493f', 'right:20px;top:-14px;transform:rotate(18deg)']]},
+  {pc:'#ebebeb', cls:'', deco:[['tape', '#4fd67a', 'left:-4px;top:2px;transform:rotate(-30deg)']]},
+  {pc:'#f6f7df', cls:'gridp', deco:[['tape', '#f25fa8', 'left:-14px;top:-2px;transform:rotate(-32deg)'], ['tape', '#d9e84a', 'right:-14px;top:-2px;transform:rotate(32deg) scaleX(-1)']]},
+  {pc:'#ff8fc8', cls:'', deco:[['pin', '#3a9ed8', 'left:14px;top:8px'], ['pin', '#3a9ed8', 'right:14px;top:8px']]},
+  {pc:'#a3b4d4', cls:'curl', deco:[['pin', '#6fc0ea', 'left:calc(50% - 7px);top:6px']]},
+  {pc:'#d6f57a', cls:'curl', deco:[['clip', '#8c939a', 'right:22px;top:-15px;transform:rotate(-10deg)']]},
+  {pc:'#f2a7bf', cls:'curl', deco:[['pin', '#e03b3b', 'left:calc(50% - 7px);top:7px']]},
+  {pc:'#fbf3d4', cls:'lined', deco:[['pin', '#3fbf4f', 'left:12px;top:7px'], ['pin', '#e03b3b', 'right:12px;top:7px']]},
+  {pc:'#eebd84', cls:'', deco:[['tape', '#4fd67a', 'left:14px;top:-8px;transform:rotate(90deg);width:40px'], ['tape', '#4fd67a', 'right:14px;top:-8px;transform:rotate(90deg);width:40px']]},
+  {pc:'#fbefbd', cls:'curl', deco:[['pin', '#2f56b8', 'left:calc(50% - 7px);top:7px']]},
+  {pc:'#ffffff', cls:'gridp', deco:[['tape', '#f25fa8', 'right:-10px;top:-2px;transform:rotate(-40deg) scaleX(-1)']]}];
+const padOf = id => PADS[[...String(id)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % PADS.length];
+function padHtml(m){
+  const p = padOf(m.id); const lines = memoText(m.html).split('\n').map(x => x.trim()).filter(Boolean);
+  const img = /<img[^>]+src="([^"]+)"/i.exec(m.html)?.[1];
+  return `<button class="pad ${p.cls} ${ui.memoJust === m.id ? 'just' : ''}" style="--pc:${p.pc}" data-memoid="${m.id}" title="열어서 고치기">${p.deco.map(d => padDeco(...d)).join('')}
+    <b>${esc(lines[0] || (img ? '사진 메모' : '새 메모'))}</b><span class="pv">${esc(lines.slice(1, 6).join('\n'))}</span>
+    ${img ? `<img class="ph" src="${esc(img)}" alt="">` : ''}<small>${memoWhen(m.updated)}${m.by ? ' · ' + esc(m.by) : ''}</small></button>`;
+}
+function renderMemoBoard(ms, q){
+  const box = document.querySelector('#memoView .mm-board'); if (!box) return;
+  box.innerHTML = `<div class="mm-board-head"><b>메모 ${ms.length}개</b>${q ? `<span>· '${esc(q)}' 찾은 결과</span>` : '<span>· 메모지를 누르면 열려요</span>'}</div>`
+    + (q ? '' : `<button class="pad add" data-act="memoNew"><span>＋</span>새 메모</button>`) + ms.map(padHtml).join('');
+  ui.memoJust = null;
 }
 function renderMemo(){
   const cid = db.activeTab;
   for (const id of [...ui.memoNew]){ const m = db.memo?.[cid]?.[id]; if (m && id !== ui.memoSel && !memoText(m.html).trim() && !/<img/i.test(m.html)){ delete db.memo[cid][id]; ui.memoNew.delete(id); save(); } } // 비워 둔 새 메모 정리
   const ms = memoList(cid);
   if (ui.memoSel && !db.memo?.[cid]?.[ui.memoSel]) ui.memoSel = null;
-  if (!ui.memoSel && ms.length && !isMobile()) ui.memoSel = ms[0].id; // PC는 최근 메모를 바로 열기
   const m = ui.memoSel ? db.memo[cid][ui.memoSel] : null;
   const side = `<aside class="mm-side"><button class="sh-f add" data-act="memoNew">＋ 새 메모</button><input class="mm-search" type="search" placeholder="메모 검색" value="${esc(ui.memoQ || '')}" autocomplete="off"><div class="mm-list"></div></aside>`;
   const main = m ? `<section class="mm-main">
-      <div class="mm-head"><button class="mm-back" data-act="memoBack">‹ 목록</button><span>${memoWhen(m.updated)} 수정${m.by ? ' · ' + esc(m.by) : ''}</span><span class="spacer"></span><span class="mm-saved" id="mmSaved"></span><button class="sh-edit" data-act="memoDel" style="color:var(--sun)">삭제</button></div>
+      <div class="mm-head"><button class="mm-back" data-act="memoBack">‹ 목록</button><span>${memoWhen(m.updated)} 수정${m.by ? ' · ' + esc(m.by) : ''}</span><span class="spacer"></span><span class="mm-saved" id="mmSaved"></span><button class="sh-edit" data-act="memoDel" style="color:var(--sun)">삭제</button><button class="btn primary mm-save" data-act="memoSave">저장</button></div>
       <div class="mm-tools">
         <button data-mm="bold" title="굵게"><b>B</b></button><button data-mm="underline" title="밑줄"><u>U</u></button>
         <select data-mm="size" title="글자 크기"><option value="">크기</option><option value="2">작게</option><option value="3">보통</option><option value="5">크게</option><option value="6">아주 크게</option></select>
@@ -2835,6 +2892,7 @@ function renderMemo(){
         <span class="sep"></span><label title="사진 넣기">사진<input type="file" id="mmFile" accept="image/*" multiple hidden></label><button data-mm="clear" title="서식 지우기">서식 지우기</button>
       </div>
       <div class="mm-editor" contenteditable="true" data-ph="자유롭게 적어 보세요. 사진은 복사해서 붙여넣으면 들어가요." spellcheck="false"></div></section>`
+    : ms.length ? `<section class="mm-main mm-wall"><div class="mm-board"></div></section>`
     : `<section class="mm-main mm-blank"><div class="sh-start">${svgIcon('pen', 'currentColor', 'big')}<b>${ms.length ? '메모를 골라 주세요' : '아직 메모가 없어요'}</b><span>가족과 함께 보는 메모장이에요.<br>장보기 메모, 연락처, 아이디어 무엇이든 적어 두세요.</span><button class="btn primary" data-act="memoNew">＋ 새 메모</button></div></section>`;
   const view = $('memoView'); view.classList.toggle('editing', !!m);
   view.innerHTML = side + main; renderMemoList();
@@ -2853,6 +2911,13 @@ function deleteMemo(){
   if (!confirm(`'${title.slice(0, 20)}' 메모를 삭제할까요?\n가족 모두의 메모장에서 지워져요.`)) return;
   clearTimeout(ui.memoTimer); ui.memoPending = null;
   delete db.memo[cid][m.id]; ui.memoSel = null; save(); renderAll();
+}
+function saveMemo(){ // 저장 버튼: 바로 저장하고 메모지 보드로
+  const ed = document.querySelector('.mm-editor');
+  if (ed && ui.memoEdit) ui.memoPending = {...ui.memoEdit, html:ed.innerHTML};
+  const id = ui.memoSel; commitMemo();
+  ui.memoJust = id; ui.memoSel = null; ui.memoEdit = null; ui.memoQ = '';
+  renderGrid();
 }
 function memoInput(){ // 쓰는 동안 0.8초 쉬면 저장
   const ed = document.querySelector('.mm-editor'); if (!ed || !ui.memoEdit) return;
@@ -3368,6 +3433,7 @@ document.addEventListener('click', e => {
     case 'saveLg': saveLg(); return;
     case 'memoNew': newMemo(); return;
     case 'memoDel': deleteMemo(); return;
+    case 'memoSave': saveMemo(); return;
     case 'memoBack': commitMemo(); ui.memoSel = null; renderGrid(); return;
     case 'planNew': openPlanModal(db.cats.find(c => c.kind === 'plan')?.id, null, {owner:t.closest('[data-owner]')?.dataset.owner}); return;
     case 'planEdit': openPlanModal(db.activeTab, t.closest('[data-plan]').dataset.plan); return;
