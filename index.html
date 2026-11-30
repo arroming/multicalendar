@@ -185,6 +185,86 @@ input,textarea,select{font:inherit;color:inherit}
 .cy-wait{line-height:1.6}
 .cy-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
 .cy-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 0}
+/* 계획표 */
+.plan-pie{display:block;width:100%;height:auto;overflow:visible}
+.plan-pie [data-planblk]{cursor:pointer}
+.plan-pie [data-planblk]:hover path,.plan-pie [data-planblk]:hover circle{filter:brightness(.95)}
+.plan-day{flex:1;min-height:0;overflow:auto;display:flex;gap:16px;padding:16px 20px 40px;align-items:flex-start;background:var(--bg-soft)}
+.plan-card{flex:1 1 0;min-width:300px;max-width:520px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px 16px}
+.plan-day.multi .plan-card{margin:0}
+.plan-ch{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.plan-ch .av.mini{width:28px;height:28px;font-size:13px}
+.plan-ch b{font-size:15px}
+.plan-ch small{display:block;color:var(--text-sub);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-pie-wrap{max-width:340px;margin:2px auto 10px}
+.plan-now{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.plan-now>div{background:var(--bg-soft);border-radius:10px;padding:8px 10px;min-width:0}
+.plan-now>div.cur{background:#fff0f3}
+.plan-now small{display:block;font-size:11px;color:var(--text-sub)}
+.plan-now .cur small{color:#e9506f;font-weight:700}
+.plan-now b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-now span{font-size:11.5px;color:var(--text-sub)}
+.plan-rh{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:var(--text-sub);margin:4px 0}
+.plan-rh .link{margin-left:auto}
+.plan-list{list-style:none;margin:0;padding:0;font-size:13px}
+.plan-list li{display:flex;align-items:center;gap:8px;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+.plan-list li:last-child{border-bottom:0}
+.plan-list li:hover .nm{text-decoration:underline}
+.plan-list li.cur{background:#fff0f3;font-weight:700;border-radius:6px}
+.plan-list li.faint{cursor:default}
+.plan-list i{width:10px;height:10px;border-radius:3px;flex:none}
+.plan-list .tm{width:96px;color:var(--text-sub);font-size:12px;flex:none;font-variant-numeric:tabular-nums}
+.plan-list .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan-list small{color:var(--text-faint);font-size:11px;flex:none}
+.plan-empty{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:36px 10px;color:var(--text-sub);font-size:13.5px}
+.plan-empty .big{width:36px;height:36px;color:var(--text-faint)}
+.plan-week{flex:1;min-height:0;overflow-y:auto}
+.plan-wrow .tv-label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 4px;text-align:center}
+.plan-wrow .tv-label .av.mini{width:26px;height:26px;font-size:12px}
+.plan-wcell{border-left:1px solid var(--line);padding:8px;cursor:pointer;display:grid;place-items:center;min-width:0}
+.plan-wcell .plan-pie{max-width:120px}
+.plan-wcell.today{background:var(--today)}
+.plan-wcell:hover .plan-pie{transform:scale(1.04)}
+.plan-wcell .none{font-size:11px;color:var(--text-faint)}
+.plan-legend{display:flex;flex-wrap:wrap;gap:6px 14px;padding:12px 16px;font-size:12px;color:var(--text-sub)}
+.plan-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1.5px solid;margin-right:4px;vertical-align:-1px}
+.chip.plan-ev{background:transparent;color:#444;font-weight:500}
+.chip.plan-ev::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:4px;vertical-align:0}
+.plan-colors{display:flex;gap:10px}
+.plan-colors button{width:26px;height:26px;border-radius:50%;position:relative}
+.plan-colors button.on::after{content:"";position:absolute;inset:-4px;border:2px solid #333;border-radius:50%}
+.rt-keys{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;align-items:center}
+.rt-keys button{height:30px;min-width:38px;padding:0 12px;border:1px solid var(--line-strong);border-radius:15px;background:#fff;font-weight:600;font-size:13px;color:#555;position:relative}
+.rt-keys button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.rt-keys button.has::after{content:"";position:absolute;top:2px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--sun)}
+.rt-keys .sep{width:1px;height:20px;background:var(--line-strong);margin:0 4px}
+.rt-body{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;align-items:start}
+.rt-pie{position:sticky;top:0}
+.rt-row{display:grid;grid-template-columns:124px 10px 124px 92px minmax(70px,1fr) 28px;gap:5px;align-items:center;padding:4px;border-radius:8px}
+.rt-row input[type=time]{padding:0 4px;font-variant-numeric:tabular-nums}
+.rt-row input,.rt-row select,.rt-tpl{height:34px;border:1px solid var(--line-strong);border-radius:6px;padding:0 6px;background:#fff;min-width:0;width:100%}
+.rt-row .til{text-align:center;color:var(--text-sub)}
+.rt-row .del{width:30px;height:30px;border-radius:6px;color:var(--text-sub)}
+.rt-row .del:hover{background:var(--bg-soft);color:var(--sun)}
+.rt-row.focus{background:#fff6d8}
+.rt-tools{display:flex;gap:8px;margin-top:10px}
+.rt-tpl{width:auto;padding:0 10px}
+.rt-warn{color:var(--sun);font-size:12.5px;margin-top:10px}
+.rt-note{background:var(--bg-soft);border-radius:12px;padding:22px 16px;text-align:center;color:var(--text-sub);line-height:1.8}
+@media (max-width:820px){
+  .plan-day{padding:12px;gap:12px;scroll-snap-type:x mandatory}
+  .plan-card{min-width:min(88vw, 420px);scroll-snap-align:center}
+  .plan-day:not(.multi) .plan-card{min-width:0}
+  .plan-wcell{padding:3px}
+  .plan-wrow .tv-label span{font-size:10px}
+  .rt-body{grid-template-columns:1fr}
+  .rt-pie{position:static;max-width:240px;margin:0 auto}
+  .rt-row{grid-template-columns:1fr 12px 1fr 30px;border-bottom:1px solid var(--line);border-radius:0;padding:6px 0}
+  .rt-row .del{grid-column:4;grid-row:1}
+  .rt-row .ty{grid-row:2;grid-column:1}
+  .rt-row .ti{grid-row:2;grid-column:2/5}
+  .rt-keys button{min-width:34px;padding:0 9px}
+}
 /* 기분 */
 .mood-svg{display:block;flex:none}
 .mood-cell{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 0}
@@ -750,6 +830,35 @@ input,textarea,select{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- 계획표: 만들기 · 설정 -->
+<div class="overlay" id="planModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:480px">
+    <div class="modal-head"><h3 id="planTitle">계획표 만들기</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>이름</label><input type="text" id="planName" maxlength="20" placeholder="예: 여름방학 생활 계획표" autocomplete="off"></div>
+      <div class="field"><label>누구</label><select id="planOwner"></select></div>
+      <div class="field"><label>기간</label><div class="row" style="flex-wrap:nowrap"><input type="date" id="planFrom"><span>~</span><input type="date" id="planTo"></div></div>
+      <div class="field"><label>색</label><div class="plan-colors" id="planColors"></div></div>
+      <div class="field" id="planTplRow" style="align-items:start"><label style="padding-top:7px">견본</label><div><div class="opts" id="planTpl"></div><div class="hint" style="margin:6px 0 0">고른 견본으로 평일·주말 하루 틀을 채워요. 만든 뒤에 얼마든지 고칠 수 있어요.</div></div></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn danger" data-act="planDel" id="planDelete">삭제</button>
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="planSave">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 계획표: 하루 틀 편집 -->
+<div class="overlay" id="rtModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:800px">
+    <div class="modal-head"><h3 id="rtTitle">하루 틀 편집</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body" id="rtBody"></div>
+    <div class="modal-foot"><div class="spacer"></div><button class="btn" data-act="closeModal">취소</button><button class="btn primary" data-act="rtSave">✓ 저장</button></div>
+  </div>
+</div>
+
 <!-- 기분 기록 -->
 <div class="overlay" id="moodModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:500px">
@@ -841,10 +950,10 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분, <b>계획표형</b>은 사람별 24시간 생활 계획표입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option><option value="plan">계획표형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -895,8 +1004,8 @@ input,textarea,select{font:inherit;color:inherit}
       src      : {kind:'shop', cat, item} 구매 목록에서 넘어온 내역 → 양쪽 연결 (삭제·수정 시 함께 반영)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형', plan:'계획표형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile', plan:'clock'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -1024,6 +1133,81 @@ function moodMembers(cid){ // 나를 맨 앞에, 그다음 가족 (서버 목록
   return out;
 }
 const moodShown = cid => moodMembers(cid).filter(p => p.me || ui.moodShow?.has(p.id));
+/* 계획표 (생활 계획표)
+   plan : {catId:{planId:{id,name,owner(사람id),ownerName,from,to,color,created,
+                          routines:{weekday:[칸], weekend:[칸], d0~d6:[칸](그 요일만 따로)}}}}
+   칸   : {id, s:'HH:MM', e:'HH:MM'(s보다 작으면 다음 날까지), type, title}
+   날짜마다: 그 사람의 계획표 중 기간이 가장 짧은(구체적인) 것 → 요일 틀(d0~d6) 또는 평일/주말 틀 */
+const PLAN_TYPES = { // fill: 원 칸 색, color: 아이콘·점 색 ('free'는 나중에 '모두 비는 시간 찾기'에 사용)
+  sleep:{label:'잠', fill:'#cdd3f7', color:'#5563c9', icon:'moon'},
+  meal:{label:'식사', fill:'#ffd6c2', color:'#d9693a', icon:'meal'},
+  school:{label:'학교/업무', fill:'#dfe2e6', color:'#5d636b', icon:'briefcase'},
+  study:{label:'공부', fill:'#cfe0ff', color:'#2f62d0', icon:'book'},
+  academy:{label:'학원', fill:'#e3d6fc', color:'#6a34cf', icon:'pen'},
+  exercise:{label:'운동', fill:'#c4ecdd', color:'#138a72', icon:'fitness'},
+  free:{label:'놀이/자유', fill:'#fcebb0', color:'#b98500', icon:'smile'},
+  move:{label:'이동', fill:'#e9ebee', color:'#71777c', icon:'home'},
+  etc:{label:'기타', fill:'#f1ebe1', color:'#8a7a5c', icon:'star'},
+};
+const PLAN_TEMPLATES = {
+  vacation:{label:'방학 하루',
+    weekday:[['22:00','07:30','sleep','잠'],['07:30','08:30','meal','아침 · 씻기'],['08:30','10:00','study','방학 숙제'],['10:00','12:00','free','놀이 · 자유'],['12:00','13:00','meal','점심'],['13:00','14:00','study','독서'],['14:00','16:00','academy','학원'],['16:00','18:00','exercise','운동 · 바깥놀이'],['18:00','19:00','meal','저녁'],['19:00','21:00','free','가족 시간'],['21:00','22:00','etc','씻기 · 잘 준비']],
+    weekend:[['22:30','08:00','sleep','잠'],['08:00','09:00','meal','아침'],['09:00','10:00','study','독서'],['10:00','12:00','free','놀이 · 자유'],['12:00','13:00','meal','점심'],['13:00','18:00','free','가족 나들이'],['18:00','19:00','meal','저녁'],['19:00','21:30','free','가족 시간'],['21:30','22:30','etc','씻기 · 잘 준비']]},
+  normal:{label:'평소 하루',
+    weekday:[['23:00','06:30','sleep','잠'],['06:30','07:30','meal','아침 · 준비'],['07:30','08:30','move','출근'],['08:30','12:00','school','업무'],['12:00','13:00','meal','점심'],['13:00','18:00','school','업무'],['18:00','19:00','move','퇴근'],['19:00','20:00','meal','저녁'],['20:00','23:00','free','휴식 · 가족 시간']],
+    weekend:[['23:30','08:00','sleep','잠'],['08:00','09:00','meal','아침'],['09:00','12:00','free','자유'],['12:00','13:00','meal','점심'],['13:00','18:00','free','가족 나들이'],['18:00','19:00','meal','저녁'],['19:00','23:30','free','휴식']]},
+};
+const PLAN_COLORS = ['#3d72e3', '#14a88a', '#e8693f', '#7f43e5', '#e9506f', '#e19e00'];
+const tplBlocks = arr => arr.map(([s, e, type, title]) => ({id:uid(), s, e, type, title}));
+const planKeyLabel = k => k === 'weekday' ? '평일' : k === 'weekend' ? '주말' : WD[+k.slice(1)] + '요일';
+const planList = cid => Object.values(db.plan?.[cid] || {});
+const tMin = t => { const [h, m] = String(t || '0:0').split(':').map(Number); return (h || 0) * 60 + (m || 0); };
+const blkSpan = b => { const s = tMin(b.s), e = tMin(b.e); return s === e ? 0 : e > s ? e - s : e + 1440 - s; };
+const blkName = b => b.title || (PLAN_TYPES[b.type] || PLAN_TYPES.etc).label;
+function planFor(cid, pid, s){ return planList(cid).filter(p => p.owner === pid && p.from <= s && s <= p.to).sort((a, b) => dayDiff(a.from, a.to) - dayDiff(b.from, b.to))[0] || null; }
+function planKeyFor(p, s){ const w = parse(s).getDay(); return p.routines?.['d' + w] ? 'd' + w : (w === 0 || w === 6 ? 'weekend' : 'weekday'); }
+const planBlocks = (p, s) => [...(p.routines?.[planKeyFor(p, s)] || [])].sort((a, b) => tMin(a.s) - tMin(b.s));
+const nowMin = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+function blockAt(bs, m){ return bs.find(b => { const s = tMin(b.s), e = tMin(b.e); return blkSpan(b) && (e > s ? m >= s && m < e : (m >= s || m < e)); }) || null; }
+function blockNext(bs, m){ let best = null, bd = 1e9; for (const b of bs){ if (!blkSpan(b)) continue; let d = tMin(b.s) - m; if (d <= 0) d += 1440; if (d < bd){ bd = d; best = b; } } return best; }
+function famMembers(){ // 나 + 가족 (로그인 전에는 나만)
+  const me = {id:myPid(), name:myName(), avatar:cloud.me?.avatar, me:true}; const out = [me];
+  for (const p of cloud.members || []) if (p.id !== me.id) out.push({id:p.id, name:p.name, avatar:p.avatar});
+  return out;
+}
+function planPeople(cid){ const ms = famMembers(); for (const p of planList(cid)) if (!ms.some(m => m.id === p.owner)) ms.push({id:p.owner, name:p.ownerName || '가족', avatar:null}); return ms; }
+function planShown(cid){
+  if (!ui.planShow){ ui.planShow = new Set(planList(cid).filter(p => p.to >= TODAY).map(p => p.owner)); if (!ui.planShow.size) ui.planShow.add(myPid()); }
+  return planPeople(cid).filter(p => ui.planShow.has(p.id));
+}
+// 24시간 원형 계획표 (0시가 위, 시계 방향). o: {labels, now(분), click:'planId|key'}
+function planPie(blocks, o = {}){
+  const R = 92, pt = (m, r) => { const a = m / 1440 * Math.PI * 2 - Math.PI / 2; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; };
+  const f = n => n.toFixed(1);
+  let g = `<circle cx="100" cy="100" r="${R}" fill="#f1f2f4"/>`;
+  for (const b of blocks){
+    const s0 = tMin(b.s), span = blkSpan(b); if (!span) continue;
+    const t = PLAN_TYPES[b.type] || PLAN_TYPES.etc;
+    let shape;
+    if (span >= 1440) shape = `<circle cx="100" cy="100" r="${R}" fill="${t.fill}"/>`;
+    else { const [x1, y1] = pt(s0, R), [x2, y2] = pt(s0 + span, R); shape = `<path d="M100 100L${f(x1)} ${f(y1)}A${R} ${R} 0 ${span > 720 ? 1 : 0} 1 ${f(x2)} ${f(y2)}Z" fill="${t.fill}" stroke="#fff" stroke-width="1.6"/>`; }
+    let lab = '';
+    if (o.labels && span >= 45){ // 넓은 칸: 아이콘 + 이름, 좁은 칸: 아이콘만 (이름은 아래 목록에)
+      const wide = span >= 100; const [x, y] = pt(s0 + span / 2, span >= 150 ? 58 : 70); const nm = blkName(b); const short = nm.length > 5 ? nm.slice(0, 4) + '…' : nm;
+      lab = `<g transform="translate(${f(x - 6.5)} ${f(y - (wide ? 15 : 6.5))}) scale(.54)" fill="none" stroke="${t.color}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${ICONS[t.icon]}</g>`
+        + (wide ? `<text x="${f(x)}" y="${f(y + 8)}" text-anchor="middle" font-size="8.6" font-weight="600" fill="#333">${esc(short)}</text>` : '');
+    }
+    g += `<g${o.click ? ` data-planblk="${o.click}|${b.id}"` : ''}><title>${esc(`${b.s}~${b.e} ${blkName(b)}`)}</title>${shape}${lab}</g>`;
+  }
+  g += `<circle cx="100" cy="100" r="${o.labels ? 20 : 15}" fill="#fff"/>`;
+  if (o.labels) for (let h = 0; h < 24; h++){
+    const [x1, y1] = pt(h * 60, R + 2), [x2, y2] = pt(h * 60, R + (h % 3 ? 5 : 7));
+    g += `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="#b8bec4" stroke-width="${h % 3 ? 1 : 1.6}"/>`;
+    if (h % 3 === 0){ const [x, y] = pt(h * 60, R + 16); g += `<text x="${f(x)}" y="${f(y)}" text-anchor="middle" dominant-baseline="central" font-size="10" font-weight="600" fill="#8a9097">${h}</text>`; }
+  }
+  if (o.now != null){ const [x, y] = pt(o.now, R - 4); g += `<line x1="100" y1="100" x2="${f(x)}" y2="${f(y)}" stroke="#e9506f" stroke-width="${o.labels ? 3 : 5}" stroke-linecap="round"/><circle cx="100" cy="100" r="${o.labels ? 5 : 8}" fill="#e9506f"/>`; }
+  return `<svg class="plan-pie" viewBox="${o.labels ? '-22 -22 244 244' : '0 0 200 200'}" role="img" aria-label="24시간 계획표">${g}</svg>`;
+}
 // 매달 반복: 이번 달에 아직 없으면 지난 항목을 복사해 넣음 (가족 기기끼리 같은 id를 쓰므로 중복되지 않음)
 function ensureRepeats(){
   let changed = false; const M = curMonth();
@@ -1188,6 +1372,7 @@ function seed(){
   const cats = [
     {id:'c-mood', name:'기분', kind:'mood', icon:'smile', items:[], timeline:false},
     {id:'c-sch', name:'일정', kind:'schedule', icon:'calendar', items:[], timeline:true},
+    {id:'c-plan', name:'계획표', kind:'plan', icon:'clock', items:[], timeline:false},
     {id:'c-hab', name:'습관', kind:'habit', icon:'check', items:habitItems},
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
@@ -1238,7 +1423,9 @@ function seed(){
   const shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; // 구매 목록은 빈 화면에서 시작
   const mood = {'c-mood':{me:{}}}; // 샘플: 최근 열흘의 내 기분
   MOODS.forEach((m, i) => { if (i < 6) mood['c-mood'].me[ymd(addDays(now, -[1, 2, 4, 5, 7, 9][i]))] = {m:['good', 'happy', 'soso', 'best', 'meh', 'good'][i], note:'', name:'나'}; });
-  return {cats, events, habits, notes, ledger, cycle, shop, mood, activeTab:'all', view:'month'};
+  const plan = {'c-plan':{'p-sample':{id:'p-sample', name:'겨울방학 계획표', owner:'me', ownerName:'나', from:ymd(addDays(now, -5)), to:ymd(addDays(now, 40)), color:'#3d72e3', created:ymd(now),
+    routines:{weekday:tplBlocks(PLAN_TEMPLATES.vacation.weekday), weekend:tplBlocks(PLAN_TEMPLATES.vacation.weekend)}}}};
+  return {cats, events, habits, notes, ledger, cycle, shop, mood, plan, activeTab:'all', view:'month'};
 }
 // 구매 목록 탭이 생기기 전의 기록에 탭을 한 번만 넣어 줌 (빈 목록으로 시작)
 function ensureShopTab(d, where = ''){
@@ -1257,6 +1444,16 @@ function ensureMoodTab(d, where = ''){
   d.mood ||= {};
   if (done || d.cats.some(c => c.kind === 'mood')) return false;
   d.cats.unshift({id:'c-mood', name:'기분', kind:'mood', icon:'smile', items:[], timeline:false});
+  return true;
+}
+// 계획표 탭이 생기기 전의 기록에 계획표 탭을 한 번만 일정 탭 바로 뒤에 넣어 줌
+function ensurePlanTab(d, where = ''){
+  const flag = 'multicalendar.planTab' + where;
+  let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
+  d.plan ||= {};
+  if (done || d.cats.some(c => c.kind === 'plan')) return false;
+  const i = d.cats.findIndex(c => c.kind === 'schedule');
+  d.cats.splice(i >= 0 ? i + 1 : d.cats.length, 0, {id:'c-plan', name:'계획표', kind:'plan', icon:'clock', items:[], timeline:false});
   return true;
 }
 // 예전 버전이 넣어 둔 기본 목록(장보기·생필품·크리스마스 선물) 중 아무 항목도 없는 것은 한 번만 지워 빈 화면으로
@@ -1293,7 +1490,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | ensurePlanTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -1332,10 +1529,11 @@ function flatten(d){
   }
   for (const [cid, people] of Object.entries(d.mood || {}))
     for (const [pid, days] of Object.entries(people || {})) for (const [s, v] of Object.entries(days || {})) if (v?.m) m.set(`mood:${cid}:${pid}.${s}`, v);
+  for (const [cid, plans] of Object.entries(d.plan || {})) for (const [id, v] of Object.entries(plans || {})) m.set(`plan:${cid}:${id}`, v);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, plan:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -1344,6 +1542,7 @@ function unflatten(m, prefs){
     else if (kind === 'note') (d.notes[a] ||= {})[b] = v;
     else if (kind === 'ledger') (d.ledger[a] ||= {})[b] = v;
     else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
+    else if (kind === 'plan') (d.plan[a] ||= {})[b] = v;
     else if (kind === 'mood'){ const [pid, s] = b.split('.'); ((d.mood[a] ||= {})[pid] ||= {})[s] = v; }
     else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
       const sh = (d.shop[a] ||= {lists:{}, items:{}, reps:{}});
@@ -1446,7 +1645,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; d.plan = {}; return d; }
 // 가족 구성원 이름·프로필 (다른 가족의 기분 보기에 사용)
 async function loadMembers(){
   try { const { data, error } = await cloud.sb.rpc('family_members'); if (!error && Array.isArray(data)){ cloud.members = data; renderSummary(); } } catch {}
@@ -1464,7 +1663,7 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | ensurePlanTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
   loadMembers();
   if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
@@ -1620,7 +1819,7 @@ document.addEventListener('keydown', e => { // 숫자 키보드로도 입력
 });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.me) refreshFromServer(); });
 const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null,
-  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set() };
+  shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set(), planShow: null };
 const catById = id => db.cats.find(c => c.id === id);
 const visibleCats = () => db.activeTab === 'all' ? db.cats : db.cats.filter(c => c.id === db.activeTab);
 
@@ -1649,6 +1848,7 @@ function monthRange(){
 function renderSummary(){
   const acS = catById(db.activeTab); if (acS?.kind === 'shop') return renderShopSummary(acS);
   if (acS?.kind === 'mood') return renderMoodSummary(acS);
+  if (acS?.kind === 'plan') return renderPlanSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
   const out = [];
   for (const c of visibleCats()){
@@ -1677,6 +1877,9 @@ function renderSummary(){
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${info.ready
         ? `평균 주기 <b>${info.cycle}일</b> · 다음 생리 <b>${fmtShort(np.start)}</b> (${dDay(np.start)})`
         : `생리 기록 <b>${info.periods.length}/${CY_MIN_PERIODS}회</b> · ${CY_MIN_PERIODS}회 이상 기록하면 예측해 드려요`}</span>`);
+    } else if (c.kind === 'plan'){
+      const act = planPeople(c.id).map(p => [p, planFor(c.id, p.id, TODAY)]).filter(([, pl]) => pl);
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${act.length ? act.map(([p, pl]) => { const cur = blockAt(planBlocks(pl, TODAY), nowMin()); return `${esc(p.name)} <b>${cur ? esc(blkName(cur)) : '빈 시간'}</b>`; }).join(' · ') : '진행 중인 계획표 없음'}</span>`);
     } else if (c.kind === 'shop'){
       const xs = shItems(c.id).filter(it => it.month === first.slice(0, 7) && it.status !== 'bought');
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 남은 <b>${xs.length}개</b> · 예산 <b>${won(xs.reduce((a, x) => a + (+x.budget || 0), 0))}</b></span>`);
@@ -1740,6 +1943,16 @@ function cellItems(s, dow, opt = {}){
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
       else { const chip = cyChip(c.id, s, dow, opt); if (chip) html.push(chip); }
+    } else if (c.kind === 'plan'){
+      if (isAll){ for (const pl of planList(c.id)){ if (pl.from === s || pl.to === s) html.push(`<div class="chip soft" title="${esc(pl.ownerName + ' · ' + pl.name)}">${svgIcon('clock', 'currentColor', 'cico')}<span class="cname">${esc(pl.name)} </span>${pl.from === s ? '시작' : '끝'}</div>`); } }
+      else {
+        for (const p of planShown(c.id)){
+          const pl = planFor(c.id, p.id, s); if (!pl) continue;
+          const first = s === pl.from || dow === 0 || opt.single, last = s === pl.to || dow === 6 || opt.single;
+          html.push(`<div class="chip bar plan-band ${first ? 'first' : ''} ${last ? 'last' : ''}" style="background:${shade(pl.color, 0.8)};color:${shade(pl.color, -0.4)}" title="${esc(p.name + ' · ' + pl.name)}">${first ? esc(p.name + ' · ' + pl.name) : '&nbsp;'}</div>`);
+        }
+        for (const e of eventsOn(s, db.cats.filter(x => x.kind === 'schedule').map(x => x.id))) html.push(`<div class="chip plan-ev" data-ev="${e.id}" style="--c:${evColor(e)}" title="${esc(e.title)}">${esc(e.title)}</div>`);
+      }
     } else if (c.kind === 'mood'){
       if (isAll){ const v = moodOf(c.id, myPid(), s); if (v && MOOD_BY[v.m]) html.push(`<div class="chip soft mood-chip">${moodSvg(v.m, 14)}<span class="cname">${esc(c.name)} </span>${MOOD_BY[v.m].label}</div>`); }
       else {
@@ -1818,6 +2031,11 @@ function renderPanel(){
       html += `<button class="link" data-act="openCy" data-cat="${c.id}">기록하기</button></div>`;
       const d = cycleDay(c.id, s);
       html += d.type ? `<div class="cy-status"><span class="cy-dot cy-${d.type}"></span>${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + cyNote(s)}</div>` : `<div class="empty">기록 없음</div>`;
+    } else if (c.kind === 'plan'){
+      html += `<button class="link" data-act="planGoDay" data-cat="${c.id}" data-date="${s}">계획표 보기</button></div>`;
+      const rows = planPeople(c.id).map(p => [p, planFor(c.id, p.id, s)]).filter(([, pl]) => pl);
+      html += rows.length ? rows.map(([p, pl]) => { const bs = planBlocks(pl, s); const cur = s === TODAY ? blockAt(bs, nowMin()) : null;
+        return `<div class="mood-fam-row">${miniAv(p)}<div><b>${esc(p.name)}</b> · ${esc(pl.name)}<div class="n">${planKeyLabel(planKeyFor(pl, s))} 하루 틀 ${bs.length}칸${cur ? ` · 지금 ${esc(blkName(cur))}` : ''}</div></div></div>`; }).join('') : '<div class="empty">이날은 계획표가 없어요</div>';
     } else if (c.kind === 'mood'){
       html += `<button class="link" data-act="openMood" data-cat="${c.id}">기록하기</button></div>`;
       html += moodMembers(c.id).map(p => [p, moodOf(c.id, p.id, s)]).filter(([p, v]) => v || p.me).map(([p, v]) => { const m = v && MOOD_BY[v.m];
@@ -1869,6 +2087,7 @@ function renderTime(){
   }).join('')}</div>`;
 
   if (ac?.kind === 'shop') return renderShopTime(days, head, cols);
+  if (ac?.kind === 'plan') return renderPlanTime(days, head, cols, isDay);
   if (ac?.kind === 'mood'){ // 날짜별 카드: 나 + '기분 보기'를 켠 가족
     const ps = moodShown(ac.id);
     const cards = days.map(d => {
@@ -2081,6 +2300,7 @@ function catDay(c, s, evMap){
   }
   if (c.kind === 'ledger'){ const n = ledgerOn(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
+  if (c.kind === 'plan'){ const on = planList(c.id).some(p => p.from <= s && s <= p.to); return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
   if (c.kind === 'mood'){ const v = moodOf(c.id, myPid(), s); const m = v && MOOD_BY[v.m]; return {has:!!m, v:m ? m.score / 8 : 0, n:m ? 1 : 0, total:1, mood:m ? v.m : null}; }
   if (c.kind === 'shop'){ const n = shItems(c.id).filter(it => it.status === 'bought' && it.buy?.date === s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
   const v = (db.notes[c.id] || {})[s] || {}; const items = noteItems(c);
@@ -2151,6 +2371,12 @@ function kpisFor(Y){
       k('올해 저축', won(t.save), '원', `${all.filter(x => x.type === 'save').length}건`),
       k('고정 입출금', all.filter(x => x.fixed).length, '건', `기록한 날 ${recDays}일`)].join('');
   }
+  if (kind === 'plan'){
+    const ps = planList(single.id); const act = ps.filter(p => p.from <= TODAY && TODAY <= p.to); const p0 = act[0] || ps[0];
+    const hrs = types => p0 ? Math.round((p0.routines?.weekday || []).filter(b => types.includes(b.type)).reduce((a, b) => a + blkSpan(b), 0) / 6) / 10 : '–';
+    return [k('계획표', ps.length, '개', `진행 중 ${act.length}개`), k('평일 잠', hrs(['sleep']), p0 ? '시간' : '', p0 ? esc(p0.name) : ''),
+      k('평일 공부·학원', hrs(['study', 'academy']), p0 ? '시간' : '', '하루 틀 기준'), k('평일 놀이·자유', hrs(['free']), p0 ? '시간' : '', '하루 틀 기준')].join('');
+  }
   if (kind === 'mood'){
     const all = Object.entries(db.mood?.[single.id]?.[myPid()] || {}).filter(([s, v]) => s.startsWith(String(Y.Y)) && MOOD_BY[v?.m]);
     const cnt = {}; for (const [, v] of all) cnt[v.m] = (cnt[v.m] || 0) + 1;
@@ -2214,6 +2440,8 @@ function timelineFor(Y){
         const title = Object.entries(LG_TYPES).filter(([k]) => t[k]).map(([k, [l]]) => `${l} ${won(t[k])}원`).join(' · ');
         out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MUTED_DOT, title, text:`${x.m+1}월 내역 ${list.length}건${list.some(e => e.fixed) ? ` (고정 ${list.filter(e => e.fixed).length}건)` : ''}`, gomonth:x.m});
       }
+    } else if (c.kind === 'plan' && single){
+      for (const p of planList(c.id)) if (p.from.startsWith(yr)) out[+p.from.slice(5, 7) - 1].push({date:p.from, c, color:p.color, title:p.name, sub:`~ ${fmtShort(p.to)}`, text:p.ownerName || '', gomonth:+p.from.slice(5, 7) - 1});
     } else if (c.kind === 'mood' && single){
       for (const x of months){
         const vs = x.mDays.map(s => moodOf(c.id, myPid(), s)).filter(v => v && MOOD_BY[v.m]); if (!vs.length) continue;
@@ -2249,7 +2477,7 @@ function renderYear(){
   const base = textOn(base0) === '#ffffff' ? base0 : shade(base0, -0.35);
   const ramp = [0.72, 0.48, 0.24, 0].map(p => shade(base, p));
   const tipFor = (s, inf) => {
-    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'shop' ? `구매 ${inf.n}건` : single.kind === 'mood' ? (inf.mood ? MOOD_BY[inf.mood].label : '기록 없음') : single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
+    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'shop' ? `구매 ${inf.n}건` : single.kind === 'mood' ? (inf.mood ? MOOD_BY[inf.mood].label : '기록 없음') : single.kind === 'plan' ? (inf.has ? '계획표 기간' : '계획표 없음') : single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
     const names = inf.per.filter(x => x.has).map(x => x.c.name);
     return `${dLabel(s)} · ${names.length ? names.join(', ') : '기록 없음'}`;
   };
@@ -2267,12 +2495,12 @@ function renderYear(){
       heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${bgc ? ` style="background:${bgc}"` : ''}></div>`;
     }
   }
-  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', mood:'그날 내 기분의 색으로 표시돼요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
+  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', shop:'구매한 항목이 많은 날일수록 진하게 표시돼요', mood:'그날 내 기분의 색으로 표시돼요', plan:'계획표 기간인 날을 표시해요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
 
   // 월별 막대
   const max = unit === '%' ? 100 : Math.max(1, ...months.map(x => x.val || 0));
   const maxIdx = months.reduce((a, x) => (x.val ?? -1) > (months[a].val ?? -1) ? x.m : a, 0);
-  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', mood:'월별 기분 기록한 날', all:'월별 기록한 날'}[kind];
+  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', shop:'월별 구매한 날', mood:'월별 기분 기록한 날', plan:'월별 계획표 기간', all:'월별 기록한 날'}[kind];
   const bars = months.map(x => `<div class="bcol ${x.m === curM ? 'cur' : ''} ${x.m === maxIdx && x.val ? 'max' : ''}" data-gomonth="${x.m}" data-tip="${x.m+1}월 · ${x.val === null ? '아직 기록 전' : x.val + unit}">
       <span class="bv">${x.val === null ? '' : x.val + unit}</span>${x.val === null ? '' : `<div class="b" style="height:${x.val / max * 100}%;background:${base}"></div>`}</div>`).join('');
   const blabels = months.map(x => `<span class="${x.m === curM ? 'cur' : x.val === null ? 'fut' : ''}">${x.m+1}</span>`).join('');
@@ -2390,23 +2618,23 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${!['habit', 'ledger', 'cycle', 'shop', 'mood'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[]};
-  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (['ledger', 'cycle', 'shop', 'mood'].includes(kind)) c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[], plan:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분', plan:'계획표'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (['ledger', 'cycle', 'shop', 'mood', 'plan'].includes(kind)) c.timeline = false;
   if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:{}, items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -2454,6 +2682,123 @@ function deleteLg(){
   const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
   if (list.length) store[ui.lg.date] = list; else delete store[ui.lg.date];
   save(); closeModals(); renderAll();
+}
+
+/* ---------- 계획표 ---------- */
+function renderPlanSummary(c){
+  const ps = planPeople(c.id); planShown(c.id); const s = db.view === 'day' ? ymd(ui.cursor) : TODAY;
+  let out = ps.map(p => { const pl = planFor(c.id, p.id, s) || planList(c.id).filter(x => x.owner === p.id).sort((a, b) => b.to.localeCompare(a.to))[0];
+    return `<button class="pill mood-who ${ui.planShow.has(p.id) ? 'on' : ''}" data-planwho="${p.id}">${miniAv(p)}${esc(p.name)}${pl ? ` <small>${esc(pl.name)}</small>` : ''}</button>`; }).join('');
+  out += `<button class="pill mood-who" data-act="planNew">＋ 계획표 만들기</button>`;
+  $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">함께 보기</span>` + out;
+}
+function planCard(cid, p, s, now){
+  const pl = planFor(cid, p.id, s);
+  const head = `<div class="plan-ch">${miniAv(p)}<div style="min-width:0;flex:1"><b>${esc(p.name)}</b>${pl ? `<small>${esc(pl.name)} · ${fmtShort(pl.from)} ~ ${fmtShort(pl.to)}${pl.to > TODAY ? ` (끝까지 ${dDay(pl.to)})` : ''}</small>` : ''}</div>${pl ? `<button class="sh-edit" data-act="planEdit" data-plan="${pl.id}">계획표 설정</button>` : ''}</div>`;
+  if (!pl) return `<div class="plan-card">${head}<div class="plan-empty">${svgIcon('clock', 'currentColor', 'big')}<span>이날은 계획표가 없어요</span><button class="btn primary" data-act="planNew" data-owner="${p.id}">＋ 계획표 만들기</button></div></div>`;
+  const key = planKeyFor(pl, s), bs = planBlocks(pl, s);
+  const cur = now != null ? blockAt(bs, now) : null, nxt = now != null ? blockNext(bs, now) : null;
+  const nb = (b, lab, cls) => `<div class="${cls}"><small>${lab}</small><b>${b ? esc(blkName(b)) : '비어 있는 시간'}</b><span>${b ? `${b.s} ~ ${b.e}` : '&nbsp;'}</span></div>`;
+  return `<div class="plan-card">${head}<div class="plan-pie-wrap">${planPie(bs, {labels:true, now, click:`${pl.id}|${key}`})}</div>
+    ${now != null ? `<div class="plan-now">${nb(cur, '지금', 'cur')}${nb(nxt, '다음', '')}</div>` : ''}
+    <div class="plan-rh">${planKeyLabel(key)} 하루 틀 · ${bs.length}칸<button class="link" data-act="planRoutine" data-plan="${pl.id}" data-key="${key}">하루 틀 편집</button></div>
+    <ul class="plan-list">${bs.map(b => { const t = PLAN_TYPES[b.type] || PLAN_TYPES.etc;
+      return `<li class="${cur === b ? 'cur' : ''}" data-planblk="${pl.id}|${key}|${b.id}"><i style="background:${t.color}"></i><span class="tm">${b.s} ~ ${b.e}</span><span class="nm">${esc(blkName(b))}</span><small>${t.label}</small></li>`; }).join('') || '<li class="faint">아직 칸이 없어요. [하루 틀 편집]에서 채워 주세요</li>'}</ul></div>`;
+}
+function renderPlanTime(days, head, cols, isDay){
+  const ac = catById(db.activeTab); const ps = planShown(ac.id);
+  if (!ps.length){ $('timeView').innerHTML = '<div class="plan-day"><div class="plan-empty" style="margin:auto">위쪽 \'함께 보기\'에서 볼 사람을 골라 주세요</div></div>'; return; }
+  if (isDay){
+    const s = ymd(days[0]);
+    $('timeView').innerHTML = `<div class="plan-day ${ps.length > 1 ? 'multi' : ''}">${ps.map(p => planCard(ac.id, p, s, s === TODAY ? nowMin() : null)).join('')}</div>`;
+    return;
+  }
+  const rows = ps.map(p => `<div class="tv-row plan-wrow" style="grid-template-columns:${cols}"><div class="tv-label">${miniAv(p)}<span>${esc(p.name)}</span></div>${days.map(d => {
+    const s = ymd(d); const pl = planFor(ac.id, p.id, s);
+    return `<div class="plan-wcell ${s === TODAY ? 'today' : ''}" data-planday="${s}" title="${pl ? esc(pl.name) + ' · ' + planKeyLabel(planKeyFor(pl, s)) + ' 틀 · 눌러서 크게 보기' : '계획표 없음'}">${pl ? planPie(planBlocks(pl, s), {now:s === TODAY ? nowMin() : null}) : '<span class="none">계획표 없음</span>'}</div>`;
+  }).join('')}</div>`).join('');
+  $('timeView').innerHTML = head + `<div class="plan-week">${rows}<div class="plan-legend">${Object.values(PLAN_TYPES).map(t => `<span><i style="background:${t.fill};border-color:${t.color}"></i>${t.label}</span>`).join('')}</div></div>`;
+}
+function openPlanModal(cid, id, o = {}){
+  if (!cid){ alert('계획표 탭이 없어요. 탭 편집에서 계획표형 탭을 먼저 추가해 주세요.'); return; }
+  const p = id ? db.plan?.[cid]?.[id] : null;
+  ui.pl = {cat:cid, id:p?.id || null, color:p?.color || PLAN_COLORS[0], tpl:'vacation'};
+  $('planTitle').textContent = p ? '계획표 설정' : '계획표 만들기';
+  $('planName').value = p?.name || ''; $('planName').style.borderColor = '';
+  $('planOwner').innerHTML = planPeople(cid).map(m => `<option value="${m.id}">${esc(m.name)}${m.me ? ' (나)' : ''}</option>`).join('');
+  $('planOwner').value = p?.owner || o.owner || myPid();
+  $('planFrom').value = p?.from || TODAY; $('planTo').value = p?.to || shiftDay(TODAY, 30);
+  $('planTplRow').style.display = p ? 'none' : '';
+  $('planDelete').style.visibility = p ? 'visible' : 'hidden';
+  syncPlanModal(); $('planModal').hidden = false;
+  setTimeout(() => $('planName').focus(), 30);
+}
+function syncPlanModal(){
+  $('planColors').innerHTML = PLAN_COLORS.map(c => `<button type="button" class="${ui.pl.color === c ? 'on' : ''}" data-act="planColor" data-v="${c}" style="background:${c}" aria-label="계획표 색"></button>`).join('');
+  $('planTpl').innerHTML = [['vacation', '방학 하루'], ['normal', '평소 하루'], ['empty', '빈 계획표']].map(([k, l]) => `<button type="button" class="${ui.pl.tpl === k ? 'on' : ''}" data-act="planTpl" data-v="${k}">${l}</button>`).join('');
+}
+function savePlan(){
+  const name = $('planName').value.trim();
+  if (!name){ $('planName').focus(); $('planName').style.borderColor = 'var(--sun)'; return; }
+  let from = $('planFrom').value || TODAY, to = $('planTo').value || from; if (to < from) [from, to] = [to, from];
+  const owner = $('planOwner').value, om = planPeople(ui.pl.cat).find(m => m.id === owner);
+  const st = ((db.plan ||= {})[ui.pl.cat] ||= {}); const isNew = !ui.pl.id;
+  if (!isNew) Object.assign(st[ui.pl.id], {name, owner, ownerName:om?.name || '', from, to, color:ui.pl.color});
+  else {
+    const tp = PLAN_TEMPLATES[ui.pl.tpl]; const id = 'p-' + uid();
+    st[id] = {id, name, owner, ownerName:om?.name || '', from, to, color:ui.pl.color, created:TODAY,
+      routines:tp ? {weekday:tplBlocks(tp.weekday), weekend:tplBlocks(tp.weekend)} : {weekday:[], weekend:[]}};
+    planShown(ui.pl.cat); ui.planShow.add(owner);
+    db.activeTab = ui.pl.cat; db.view = 'day'; ui.cursor = parse(from <= TODAY && TODAY <= to ? TODAY : from); // 만든 뒤 바로 원형 계획표로
+  }
+  save(); closeModals(); renderAll();
+}
+function deletePlan(){
+  const p = db.plan?.[ui.pl.cat]?.[ui.pl.id]; if (!p) return;
+  if (!confirm(`'${p.name}' 계획표를 삭제할까요?\n하루 틀도 함께 지워져요.`)) return;
+  delete db.plan[ui.pl.cat][ui.pl.id]; save(); closeModals(); renderAll();
+}
+function openRoutine(cid, planId, key, focus){
+  const p = db.plan?.[cid]?.[planId]; if (!p) return;
+  const draft = JSON.parse(JSON.stringify(p.routines || {})); draft.weekday ||= []; draft.weekend ||= [];
+  ui.rt = {cat:cid, plan:planId, key, draft, focus:focus || null};
+  $('rtTitle').textContent = `${p.name} · 하루 틀 편집`; renderRt(); $('rtModal').hidden = false;
+}
+function rtRow(b, i){
+  return `<div class="rt-row" data-i="${i}" data-id="${b.id}"><input type="time" class="s" data-rt="s" value="${b.s}" aria-label="시작"><span class="til">~</span><input type="time" class="e" data-rt="e" value="${b.e}" aria-label="끝">
+    <select class="ty" data-rt="type" aria-label="종류">${Object.entries(PLAN_TYPES).map(([k, t]) => `<option value="${k}" ${b.type === k ? 'selected' : ''}>${t.label}</option>`).join('')}</select>
+    <input type="text" class="ti" data-rt="title" value="${esc(b.title)}" placeholder="${PLAN_TYPES[b.type]?.label || '이름'}" maxlength="20" aria-label="이름" autocomplete="off"><button type="button" class="del" data-act="rtDel" data-i="${i}" aria-label="칸 삭제">✕</button></div>`;
+}
+function renderRt(){
+  const {draft, key} = ui.rt; const isDayKey = key.startsWith('d');
+  const kb = k => `<button type="button" class="${key === k ? 'on' : ''} ${k.startsWith('d') && draft[k] ? 'has' : ''}" data-act="rtKey" data-key="${k}">${k.startsWith('d') ? WD[+k.slice(1)] : planKeyLabel(k)}</button>`;
+  let html = `<div class="rt-keys">${kb('weekday')}${kb('weekend')}<span class="sep"></span>${[1, 2, 3, 4, 5, 6, 0].map(i => kb('d' + i)).join('')}</div>`;
+  if (isDayKey && !draft[key]){
+    const base = [0, 6].includes(+key.slice(1)) ? '주말' : '평일';
+    html += `<div class="rt-note">${planKeyLabel(key)}은 <b>${base} 틀</b>을 그대로 따라요.<br><span class="hint">학원처럼 이 요일만 다르면 따로 만들어 고쳐요.</span><br><button class="btn" data-act="rtOverride" style="margin-top:6px">${planKeyLabel(key)}만 따로 만들기</button></div>`;
+  } else {
+    const bs = draft[key].sort((a, b) => tMin(a.s) - tMin(b.s));
+    html += `<div class="rt-body"><div class="rt-pie" id="rtPie"></div><div class="rt-side">
+      <div class="hint" style="margin:0 0 8px">${isDayKey ? `${planKeyLabel(key)}에만 쓰는 하루 틀이에요. <button class="link" data-act="rtDropOverride">따로 만들기 취소</button>` : `${key === 'weekday' ? '월~금' : '토·일'}에 쓰는 하루 틀이에요. 특정 요일만 다르면 위에서 요일을 골라 따로 만들어요.`}</div>
+      <div id="rtList">${bs.map((b, i) => rtRow(b, i)).join('') || '<div class="hint">아직 칸이 없어요. 칸을 추가하거나 견본으로 채워 보세요.</div>'}</div>
+      <div class="rt-tools"><button class="btn" data-act="rtAdd">＋ 칸 추가</button><select id="rtTpl" class="rt-tpl"><option value="">견본으로 채우기…</option><option value="vacation">방학 하루</option><option value="normal">평소 하루</option></select></div>
+      <div class="rt-warn" id="rtWarn"></div></div></div>`;
+  }
+  $('rtBody').innerHTML = html; rtRefresh();
+  if (ui.rt.focus){ const el = document.querySelector(`.rt-row[data-id="${ui.rt.focus}"]`); if (el){ el.classList.add('focus'); el.scrollIntoView({block:'nearest'}); } ui.rt.focus = null; }
+}
+function rtRefresh(){
+  const bs = ui.rt.draft[ui.rt.key]; if (!bs || !$('rtPie')) return;
+  $('rtPie').innerHTML = planPie(bs, {labels:true});
+  const segs = []; for (const b of bs){ const st = tMin(b.s), sp = blkSpan(b); if (!sp) continue; segs.push([st, st + sp, b], [st - 1440, st + sp - 1440, b]); }
+  let over = false; for (let i = 0; i < segs.length && !over; i++) for (let j = i + 1; j < segs.length; j++) if (segs[i][2] !== segs[j][2] && segs[i][0] < segs[j][1] && segs[j][0] < segs[i][1]){ over = true; break; }
+  const total = Math.min(1440, bs.reduce((a, b) => a + blkSpan(b), 0));
+  $('rtWarn').innerHTML = (over ? '⚠ 시간이 겹치는 칸이 있어요. ' : '') + `<span style="color:var(--text-sub)">채운 시간 ${Math.floor(total / 60)}시간${total % 60 ? ' ' + total % 60 + '분' : ''} / 24시간</span>`;
+}
+function saveRoutine(){
+  const p = db.plan?.[ui.rt.cat]?.[ui.rt.plan]; if (!p) return;
+  for (const k of Object.keys(ui.rt.draft)) ui.rt.draft[k] = ui.rt.draft[k].filter(b => blkSpan(b)).sort((a, b) => tMin(a.s) - tMin(b.s));
+  p.routines = ui.rt.draft; save(); closeModals(); renderAll();
 }
 
 /* ---------- 기분 ---------- */
@@ -2740,6 +3085,7 @@ function startNew(c){
   else if (c.kind === 'ledger') openLgModal(c.id, ui.selected);
   else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
   else if (c.kind === 'mood') openMoodModal(c.id, ui.selected);
+  else if (c.kind === 'plan') openPlanModal(c.id);
   else if (c.kind === 'shop') openShItem(c.id, null, {date:db.activeTab === c.id && db.view === 'month' ? null : ui.selected});
   else openPanel(ui.selected, c.id);
 }
@@ -2783,6 +3129,28 @@ document.addEventListener('click', e => {
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
+    case 'planNew': openPlanModal(db.cats.find(c => c.kind === 'plan')?.id, null, {owner:t.closest('[data-owner]')?.dataset.owner}); return;
+    case 'planEdit': openPlanModal(db.activeTab, t.closest('[data-plan]').dataset.plan); return;
+    case 'planColor': ui.pl.color = t.closest('[data-v]').dataset.v; syncPlanModal(); return;
+    case 'planTpl': ui.pl.tpl = t.closest('[data-v]').dataset.v; syncPlanModal(); return;
+    case 'planSave': savePlan(); return;
+    case 'planDel': deletePlan(); return;
+    case 'planRoutine': { const b = t.closest('[data-plan]'); openRoutine(db.activeTab, b.dataset.plan, b.dataset.key); return; }
+    case 'planGoDay': { const b = t.closest('[data-date]'); db.activeTab = b.dataset.cat; db.view = 'day'; ui.cursor = parse(b.dataset.date); ui.selected = b.dataset.date; ui.panelOpen = false; save(); renderAll(); return; }
+    case 'rtKey': ui.rt.key = t.closest('[data-key]').dataset.key; renderRt(); return;
+    case 'rtOverride': { const w = +ui.rt.key.slice(1); ui.rt.draft[ui.rt.key] = (ui.rt.draft[w === 0 || w === 6 ? 'weekend' : 'weekday'] || []).map(b => ({...b, id:uid()})); renderRt(); return; }
+    case 'rtDropOverride': delete ui.rt.draft[ui.rt.key]; renderRt(); return;
+    case 'rtAdd': { // 비어 있는 첫 시간에 1시간짜리 칸 (꽉 차 있으면 09:00)
+      const bs = ui.rt.draft[ui.rt.key]; const used = new Uint8Array(1440);
+      for (const b of bs){ const st = tMin(b.s), sp = blkSpan(b); for (let i = 0; i < sp; i++) used[(st + i) % 1440] = 1; }
+      let gs = -1; for (let k = 0; k < 1440; k++){ const m = (360 + k) % 1440; if (!used[m] && used[(m + 1439) % 1440]){ gs = m; break; } }
+      if (gs < 0 && !bs.length) gs = 540;
+      let len = 0; if (gs >= 0) while (len < 60 && !used[(gs + len) % 1440]) len++;
+      const hm = m => pad(Math.floor(m % 1440 / 60)) + ':' + pad(m % 60);
+      const st = gs >= 0 ? gs : 540; const nb = {id:uid(), s:hm(st), e:hm(st + (len || 60)), type:'free', title:''};
+      bs.push(nb); ui.rt.focus = nb.id; renderRt(); return; }
+    case 'rtDel': ui.rt.draft[ui.rt.key].splice(+t.closest('[data-i]').dataset.i, 1); renderRt(); return;
+    case 'rtSave': saveRoutine(); return;
     case 'openMood': openMoodModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'moodPick': ui.mood.note = $('moodNote')?.value ?? ui.mood.note; ui.mood.sel = t.closest('[data-k]').dataset.k; renderMoodModal(); return;
     case 'moodSave': saveMood(); return;
@@ -2820,11 +3188,18 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id]; if (db.plan) delete db.plan[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
 
+  // 계획표
+  const pw = t.closest('[data-planwho]');
+  if (pw){ planShown(db.activeTab); const id = pw.dataset.planwho; ui.planShow.has(id) ? ui.planShow.delete(id) : ui.planShow.add(id); renderSummary(); renderGrid(); return; }
+  const pb = t.closest('[data-planblk]');
+  if (pb){ const [pid, key, bid] = pb.dataset.planblk.split('|'); openRoutine(db.activeTab, pid, key, bid); return; }
+  const pd = t.closest('[data-planday]');
+  if (pd){ ui.cursor = parse(pd.dataset.planday); ui.selected = pd.dataset.planday; db.view = 'day'; save(); renderAll(); return; }
   // 기분
   const mw = t.closest('[data-moodwho]');
   if (mw){ const id = mw.dataset.moodwho; ui.moodShow.has(id) ? ui.moodShow.delete(id) : ui.moodShow.add(id); renderSummary(); renderGrid(); return; }
@@ -2879,6 +3254,7 @@ document.addEventListener('click', e => {
     else if (ac?.kind === 'ledger'){ ui.selected = s; openLgModal(ac.id, s); }
     else if (ac?.kind === 'cycle'){ ui.selected = s; openCyModal(ac.id, s); }
     else if (ac?.kind === 'mood'){ ui.selected = s; openMoodModal(ac.id, s); }
+    else if (ac?.kind === 'plan'){ ui.selected = s; ui.cursor = parse(s); db.view = 'day'; save(); renderAll(); } // 그날의 원형 계획표로
     else openPanel(s);
   }
 });
@@ -2896,6 +3272,9 @@ document.addEventListener('input', e => {
     if (t.closest('#shBuyModal')) syncShBuy();
     return;
   }
+  if (t.dataset.rt && t.closest('#rtModal')){ // 하루 틀 편집: 입력하면 원 미리보기 바로 갱신
+    const b = ui.rt.draft[ui.rt.key]?.[+t.closest('.rt-row').dataset.i]; if (b){ b[t.dataset.rt] = t.value; rtRefresh(); } return;
+  }
   if (t.id === 'shListName' && !ui.shList?.touched){ $('shListCat').value = guessLgCategory(t.value); return; }
   if (t.dataset.note){ // 기록형 자동 저장
     const store = (db.notes[t.dataset.note] ||= {}); const day = (store[ui.selected] ||= {});
@@ -2910,6 +3289,17 @@ document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAllDay') return syncAllDay();
   if (t.dataset.shsel){ t.checked ? ui.shopSel.add(t.dataset.shsel) : ui.shopSel.delete(t.dataset.shsel); updateShBar(); return; }
+  if (t.dataset.rt && t.closest('#rtModal')){
+    const row = t.closest('.rt-row'); const b = ui.rt.draft[ui.rt.key]?.[+row.dataset.i];
+    if (b){ b[t.dataset.rt] = t.value; if (t.dataset.rt === 'type') row.querySelector('.ti').placeholder = PLAN_TYPES[t.value]?.label || ''; rtRefresh(); } return;
+  }
+  if (t.id === 'rtTpl'){
+    const tp = PLAN_TEMPLATES[t.value]; if (!tp) return;
+    const bs = ui.rt.draft[ui.rt.key]; const w = ui.rt.key.startsWith('d') ? +ui.rt.key.slice(1) : null;
+    const which = ui.rt.key === 'weekend' || w === 0 || w === 6 ? 'weekend' : 'weekday';
+    if (bs.length && !confirm(`지금 칸을 지우고 '${tp.label}' 견본으로 채울까요?`)){ t.value = ''; return; }
+    ui.rt.draft[ui.rt.key] = tplBlocks(tp[which]); renderRt(); return;
+  }
   if (t.id === 'shItemList') return syncShRepeatRow();
   if (t.id === 'shListCat'){ ui.shList.touched = true; return; }
   if (t.id === 'evStart' && $('evEnd').value < t.value) $('evEnd').value = t.value;
@@ -2926,7 +3316,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
-    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
+    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
   if (e.key === 'Enter' && !$('evModal').hidden && e.target.tagName === 'INPUT') saveEv();
@@ -2937,6 +3327,7 @@ document.addEventListener('keydown', e => {
     else if (!$('shItemModal').hidden){ e.preventDefault(); saveShItem(); }
     else if (!$('shListModal').hidden){ e.preventDefault(); saveShList(); }
     else if (!$('moodModal').hidden && e.target.id === 'moodNote'){ e.preventDefault(); saveMood(); }
+    else if (!$('planModal').hidden){ e.preventDefault(); savePlan(); }
   }
 });
 
@@ -2968,11 +3359,18 @@ function dragScroll(el){
   edges();
 }
 dragScroll($('tabs')); dragScroll($('summary'));
+// 계획표: 1분마다 지금 시각 바늘 갱신
+setInterval(() => {
+  if (catById(db.activeTab)?.kind === 'plan' && (db.view === 'day' || db.view === 'week') && $('planModal').hidden && $('rtModal').hidden) renderGrid();
+}, 60000);
 
 // 모바일: 좌우 스와이프로 이전/다음 (월간·주간·일간)
 let tx = null, ty = null;
 for (const id of ['grid', 'timeView']){
-  $(id).addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, {passive:true});
+  $(id).addEventListener('touchstart', e => {
+    const sc = e.target.closest('.plan-day'); if (sc && sc.scrollWidth > sc.clientWidth + 2){ tx = null; return; } // 계획표 원을 옆으로 넘길 때는 날짜 이동 안 함
+    tx = e.touches[0].clientX; ty = e.touches[0].clientY;
+  }, {passive:true});
   $(id).addEventListener('touchend', e => {
     if (tx === null) return;
     const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
