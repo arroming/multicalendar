@@ -1072,12 +1072,10 @@ function seed(){
   const day = n => ymd(new Date(Y, M, n));
   const habitItems = ['운동','독서','물 2L','영양제'].map(name => ({id:uid(), name}));
   const meal = ['아침','점심','저녁'].map(name => ({id:uid(), name}));
-  const review = [{id:uid(), name:'한 줄 회고'}, {id:uid(), name:'감사한 일'}];
   const cats = [
     {id:'c-sch', name:'일정', kind:'schedule', icon:'calendar', items:[], timeline:true},
     {id:'c-hab', name:'습관', kind:'habit', icon:'check', items:habitItems},
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
-    {id:'c-rev', name:'회고', kind:'note', icon:'pen', items:review, timeline:true},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
     {id:'c-cycle', name:'여성', kind:'cycle', icon:'flower', items:[], timeline:false},
     {id:'c-shop', name:'구매 목록', kind:'shop', icon:'cart', items:[], timeline:false},
@@ -1100,7 +1098,7 @@ function seed(){
     {id:uid(), catId:'c-sch', color:'#71777c', title:'팀 미팅', start:day(23), end:day(23), allDay:false, startTime:'15:00', endTime:'16:00', place:'', memo:''},
     {id:uid(), catId:'c-sch', color:'#f5bb18', title:'새해준비박람회', start:day(27), end:day(28), allDay:true, place:'코엑스', memo:''},
   ];
-  const habits = {'c-hab':{}}, notes = {'c-meal':{}, 'c-rev':{}};
+  const habits = {'c-hab':{}}, notes = {'c-meal':{}};
   const lastDay = now.getDate();
   let rs = 20261123; const rnd = () => { rs = (rs * 1664525 + 1013904223) >>> 0; return rs / 4294967296; };
   // 올해 1월 1일부터 오늘까지 습관 체크 (뒤로 갈수록 조금씩 좋아지는 추세)
@@ -1113,8 +1111,6 @@ function seed(){
     if (i > 6 && rnd() < 0.25) continue;
     const m = meals[i % meals.length]; notes['c-meal'][ymd(addDays(now, -i))] = {[meal[0].id]:m[0], [meal[1].id]:m[1], [meal[2].id]:m[2]};
   }
-  const retroTexts = ['새해 목표: 매일 30분 운동하기, 한 달에 책 2권','설 연휴, 오랜만에 가족과 여유롭게 보냈다','봄맞이 대청소 끝! 집이 훨씬 넓어 보인다','벚꽃 보면서 첫 5km 러닝 완주','어린이날 여행, 아이들이 제일 즐거워했던 달','수영 강습 시작. 아직은 물이 무섭다','여름휴가 강릉, 바다 보고 머리 식히기','더위 때문에 운동을 많이 쉬었다. 반성','추석 연휴 동안 식단이 무너졌지만 즐거웠다','자격증 시험 합격! 꾸준함의 힘','',''];
-  for (let m = 0; m < M; m++) if (retroTexts[m]) notes['c-rev'][ymd(new Date(Y, m, 27))] = {[review[0].id]:retroTexts[m]};
   const past = [[0,1,'신년 가족모임',1],[0,20,'치과 정기검진','10:00'],[1,16,'설 연휴 귀성',3],[2,8,'봄맞이 대청소',1],[2,22,'하프 마라톤 접수','09:00'],
     [3,5,'벚꽃 나들이',1],[3,18,'건강검진','08:30'],[4,3,'어린이날 가족여행',3],[4,23,'친구 결혼식','12:00'],[5,13,'수영 강습 시작','07:00'],
     [6,25,'여름휴가 · 강릉',4],[7,15,'가족 바베큐',1],[8,24,'추석 연휴',3],[9,9,'한글날 캠핑',2],[9,26,'자격증 시험','10:00']];
@@ -1125,8 +1121,6 @@ function seed(){
       ? {id:uid(), catId:'c-sch', title, start:ymd(s), end:ymd(addDays(s, x-1)), allDay:true, place:'', memo:''}
       : {id:uid(), catId:'c-sch', title, start:ymd(s), end:ymd(s), allDay:false, startTime:x, endTime:pad(+x.slice(0,2)+1)+x.slice(2), place:'', memo:''});
   }
-  notes['c-rev'][day(Math.max(1,lastDay-2))] = {[review[0].id]:'수영대회 무사히 끝! 생각보다 기록이 좋았다.', [review[1].id]:'응원 와준 가족'};
-  notes['c-rev'][day(Math.max(1,lastDay-8))] = {[review[0].id]:'마라톤 10km 완주. 다음엔 하프 도전.'};
   const shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; // 구매 목록은 빈 화면에서 시작
   return {cats, events, habits, notes, ledger, cycle, shop, activeTab:'all', view:'month'};
 }
