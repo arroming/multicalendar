@@ -155,6 +155,28 @@ input,textarea,select{font:inherit;color:inherit}
 .chip.bar.first{margin-left:4px;border-top-left-radius:4px;border-bottom-left-radius:4px}
 .chip.bar.last{margin-right:4px;border-top-right-radius:4px;border-bottom-right-radius:4px}
 .chip.soft{font-weight:500;background:#f3f4f6;color:#555}
+/* 여성(생리 주기) */
+.chip.cy{font-weight:600}
+.cy-period{background:#e9506f;color:#fff}
+.cy-pred{background:#fff0f3;color:#d32f53;outline:1px dashed #ff7f9c;outline-offset:-1px}
+.cy-fertile{background:#ecdffd;color:#6417c4}
+.cy-ovul{background:#7f43e5;color:#fff}
+.cy-date{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:16px;font-weight:700;margin-bottom:14px}
+.cy-tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px}
+.cy-len{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:14px}
+.cy-len span{color:var(--text-sub);margin-right:auto}
+.cy-len button{width:32px;height:32px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;font-size:17px;line-height:1}
+.cy-len b{min-width:38px;text-align:center}
+.cy-acts{display:flex;flex-direction:column;gap:8px}
+.cy-acts .btn{justify-content:center;height:40px;white-space:normal}
+.cy-stats{margin-top:16px;padding:14px;border-radius:10px;background:var(--bg-soft);font-size:13.5px}
+.cy-stats dl{display:grid;grid-template-columns:auto 1fr;gap:7px 14px;margin:0}
+.cy-stats dt{color:var(--text-sub);display:flex;align-items:center;gap:6px}
+.cy-stats dd{margin:0;font-weight:600}
+.cy-stats small{font-weight:400;color:var(--text-sub)}
+.cy-wait{line-height:1.6}
+.cy-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}
+.cy-status{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;padding:4px 0}
 .more{font-size:11.5px;color:var(--text-sub);padding:0 8px}
 .habit-row{display:flex;align-items:center;gap:3px;padding:2px 8px 0;flex-wrap:wrap}
 .hd{width:10px;height:10px;border-radius:50%;border:1.5px solid}
@@ -546,15 +568,24 @@ input,textarea,select{font:inherit;color:inherit}
   </div>
 </div>
 
+<!-- 여성: 생리 기록 -->
+<div class="overlay" id="cyModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
+    <div class="modal-head"><h3 id="cyTitle">생리 기록</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body" id="cyBody"></div>
+    <div class="modal-foot"><div class="spacer"></div><button class="btn primary" data-act="closeModal">닫기</button></div>
+  </div>
+</div>
+
 <!-- 탭(카테고리) 관리 -->
 <div class="overlay" id="catModal" hidden>
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -594,10 +625,11 @@ input,textarea,select{font:inherit;color:inherit}
    habits  : {catId:{'YYYY-MM-DD':[itemId,...]}}                              (habit)
    notes   : {catId:{'YYYY-MM-DD':{itemId:text}}}                             (note)
    ledger  : {catId:{'YYYY-MM-DD':[{id,type:'in'|'out'|'save',amount,method:'cash'|'card'|'etc',fixed,memo}]}} (ledger)
+   cycle   : {catId:{'YYYY-MM-DD':1}}  생리일로 기록한 날                     (cycle)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -606,6 +638,62 @@ const won = n => Number(n || 0).toLocaleString('ko-KR');
 const ledgerOn = (cid, s) => ((db.ledger || {})[cid] || {})[s] || [];
 function ledgerTotals(list){ const t = {in:0, out:0, save:0}; for (const x of list) t[x.type] = (t[x.type] || 0) + (+x.amount || 0); return t; }
 const ledgerIn = (cid, from, to) => Object.entries((db.ledger || {})[cid] || {}).filter(([d]) => d >= from && d <= to).flatMap(([, v]) => v);
+/* 여성(생리 주기)
+   - 생리일로 기록한 날이 이어지면(하루 비어도) 한 번의 생리로 묶음
+   - 생리를 3회(약 3개월) 이상 기록하면 예측 시작
+   - 평균 주기 = 최근 생리 시작일 간격(최대 6회, 15~60일만)의 평균
+   - 다음 생리 예정일 = 마지막 생리 시작일 + 평균 주기
+   - 배란 예정일 = 다음 생리 예정일 14일 전 (황체기 14일, 달력법)
+   - 가임기 = 배란 예정일 5일 전 ~ 배란 예정일 다음 날 */
+const CY_LABEL = {period:'생리', pred:'생리 예정', fertile:'가임기', ovul:'배란 예정일'};
+const CY_MIN_PERIODS = 3;
+const cyDays = cid => (db.cycle || {})[cid] || {};
+const dayDiff = (a, b) => Math.round((parse(b) - parse(a)) / 86400000);
+const shiftDay = (s, n) => ymd(addDays(parse(s), n));
+const cyCache = new Map();
+function cycleInfo(cid){
+  const store = cyDays(cid); const days = Object.keys(store).filter(k => store[k]).sort();
+  const sig = days.join(',') + '|' + TODAY;
+  const hit = cyCache.get(cid); if (hit && hit.sig === sig) return hit.info;
+  const periods = [];
+  for (const s of days){
+    const p = periods[periods.length - 1];
+    if (p && dayDiff(p.end, s) <= 2) p.end = s; else periods.push({start:s, end:s});
+  }
+  periods.forEach(p => p.len = dayDiff(p.start, p.end) + 1);
+  const gaps = periods.slice(1).map((p, i) => dayDiff(periods[i].start, p.start)).filter(n => n >= 15 && n <= 60).slice(-6);
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  const info = {periods, gaps, ready:periods.length >= CY_MIN_PERIODS && gaps.length >= 2,
+    cycle:gaps.length ? Math.round(avg(gaps)) : null,
+    len:periods.length ? Math.min(10, Math.max(2, Math.round(avg(periods.slice(-6).map(p => p.len))))) : null,
+    preds:[], marks:{}};
+  if (info.ready){
+    const last = periods[periods.length - 1].start;
+    const horizon = shiftDay(TODAY > last ? TODAY : last, 120);
+    for (let k = 1; k <= 12; k++){
+      const start = shiftDay(last, info.cycle * k); if (k > 3 && start > horizon) break;
+      const ovul = shiftDay(start, -14);
+      info.preds.push({start, end:shiftDay(start, info.len - 1), ovul, fertileFrom:shiftDay(ovul, -5), fertileTo:shiftDay(ovul, 1)});
+    }
+    for (const p of info.preds) for (let i = -5; i <= 1; i++) info.marks[shiftDay(p.ovul, i)] = i === 0 ? 'ovul' : 'fertile';
+    for (const p of info.preds) for (let i = 0; i < info.len; i++) info.marks[shiftDay(p.start, i)] = 'pred';
+  }
+  cyCache.set(cid, {sig, info}); return info;
+}
+function cycleDay(cid, s){ // → {type:'period'|'pred'|'fertile'|'ovul'|null, n}
+  if (cyDays(cid)[s]){ const p = cycleInfo(cid).periods.find(p => s >= p.start && s <= p.end); return {type:'period', n:dayDiff(p.start, s) + 1, p}; }
+  return {type:cycleInfo(cid).marks[s] || null};
+}
+const nextPred = info => info.preds.find(p => p.end >= TODAY) || info.preds[0] || null;
+const dDay = s => { const n = dayDiff(TODAY, s); return n > 0 ? `D-${n}` : n === 0 ? '오늘' : `${-n}일 지남`; };
+function cyChip(cid, s, dow, opt = {}){ // 달력 칸 표시 (이어진 날은 막대로)
+  const d = cycleDay(cid, s); if (!d.type) return '';
+  if (d.type === 'ovul') return `<div class="chip cy cy-ovul">${CY_LABEL.ovul}</div>`;
+  const prev = cycleDay(cid, shiftDay(s, -1)).type, next = cycleDay(cid, shiftDay(s, 1)).type;
+  const first = prev !== d.type || dow === 0 || opt.single, last = next !== d.type || dow === 6 || opt.single;
+  const text = first ? (d.type === 'period' ? (d.n === 1 ? '생리 시작' : `생리 ${d.n}일차`) : CY_LABEL[d.type]) : '&nbsp;';
+  return `<div class="chip bar cy cy-${d.type} ${first ? 'first' : ''} ${last ? 'last' : ''}">${text}</div>`;
+}
 const PALETTE = [
   ['#d32f53','#e9506f','#ff7f9c','#ffc4d2','#fbe1e8'],
   ['#c5481a','#e8693f','#ff9166','#ffcfb3','#ffe6cf'],
@@ -632,6 +720,7 @@ const ICONS = {
   smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>',
   wallet:'<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
   home:'<path d="M4 11l8-7 8 7M6 9.5V20h12V9.5"/>',
+  flower:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(288 12 12)"/>',
   briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12.5h18"/>',
 };
 const svgIcon = (name, color, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.star}</svg>`;
@@ -755,7 +844,10 @@ function seed(){
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
     {id:'c-rev', name:'회고', kind:'note', icon:'pen', items:review, timeline:true},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
+    {id:'c-cycle', name:'여성', kind:'cycle', icon:'flower', items:[], timeline:false},
   ];
+  const cycle = {'c-cycle':{}}; // 샘플: 최근 3번의 생리 (주기 28·29일, 5일씩)
+  for (const back of [80, 52, 23]) for (let i = 0; i < 5; i++) cycle['c-cycle'][ymd(addDays(now, -back + i))] = 1;
   const L = (type, amount, method, memo, fixed = false) => ({id:uid(), type, amount, method, fixed, memo});
   const ledger = {'c-ledger':{
     [day(1)]:[L('in', 3200000, 'etc', '월급', true), L('save', 500000, 'etc', '적금', true)],
@@ -799,7 +891,16 @@ function seed(){
   }
   notes['c-rev'][day(Math.max(1,lastDay-2))] = {[review[0].id]:'수영대회 무사히 끝! 생각보다 기록이 좋았다.', [review[1].id]:'응원 와준 가족'};
   notes['c-rev'][day(Math.max(1,lastDay-8))] = {[review[0].id]:'마라톤 10km 완주. 다음엔 하프 도전.'};
-  return {cats, events, habits, notes, ledger, activeTab:'all', view:'month'};
+  return {cats, events, habits, notes, ledger, cycle, activeTab:'all', view:'month'};
+}
+// 여성 탭이 생기기 전의 기록에 여성 탭을 한 번만 넣어 줌 (지운 뒤에는 다시 넣지 않음)
+function ensureCycleTab(d, where = ''){
+  const flag = 'multicalendar.cycleTab' + where;
+  let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
+  d.cycle ||= {};
+  if (done || d.cats.some(c => c.kind === 'cycle')) return false;
+  d.cats.push({id:'c-cycle', name:'여성', kind:'cycle', icon:'flower', items:[], timeline:false});
+  return true;
 }
 // 가계부 탭이 생기기 전의 기록에 가계부 탭을 한 번만 넣어 줌 (지운 뒤에는 다시 넣지 않음)
 function ensureLedgerTab(d, where = ''){
@@ -814,7 +915,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db)) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db)) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -844,10 +945,12 @@ function flatten(d){
     for (const [s, v] of Object.entries(days)) if (v && Object.values(v).some(x => x && String(x).trim())) m.set(`note:${cid}:${s}`, v);
   for (const [cid, days] of Object.entries(d.ledger || {}))
     for (const [s, arr] of Object.entries(days)) if (arr && arr.length) m.set(`ledger:${cid}:${s}`, arr);
+  for (const [cid, days] of Object.entries(d.cycle || {}))
+    for (const [s, v] of Object.entries(days)) if (v) m.set(`cycle:${cid}:${s}`, 1);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -855,6 +958,7 @@ function unflatten(m, prefs){
     else if (kind === 'habit') (d.habits[a] ||= {})[b] = v;
     else if (kind === 'note') (d.notes[a] ||= {})[b] = v;
     else if (kind === 'ledger') (d.ledger[a] ||= {})[b] = v;
+    else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
   }
   d.cats.sort((x, y) => (x.order ?? 0) - (y.order ?? 0)).forEach(c => delete c.order);
   return d;
@@ -951,7 +1055,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; return d; }
 async function enterFamily(me){
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
@@ -965,7 +1069,7 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family')) save();
+  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family')) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
 }
@@ -1169,6 +1273,11 @@ function renderSummary(){
     } else if (c.kind === 'ledger'){
       const t = ledgerTotals(ledgerIn(c.id, first, last));
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${Object.entries(LG_TYPES).map(([k, [l]]) => `${l} <b>${won(t[k])}</b>`).join(' · ')}</span>`);
+    } else if (c.kind === 'cycle'){
+      const info = cycleInfo(c.id); const np = nextPred(info);
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${info.ready
+        ? `평균 주기 <b>${info.cycle}일</b> · 다음 생리 <b>${fmtShort(np.start)}</b> (${dDay(np.start)})`
+        : `생리 기록 <b>${info.periods.length}/${CY_MIN_PERIODS}회</b> · ${CY_MIN_PERIODS}회 이상 기록하면 예측해 드려요`}</span>`);
     } else {
       const n = Object.entries(db.notes[c.id] || {}).filter(([d, v]) => d >= first && d <= last && Object.values(v).some(t => t && t.trim())).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${n}/${daysInMonth}일</b> 기록</span>`);
@@ -1226,6 +1335,9 @@ function cellItems(s, dow, opt = {}){
         const t = ledgerTotals(list);
         for (const [k, [l, col]] of Object.entries(LG_TYPES)) if (t[k]) html.push(`<div class="lg-line" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원 · 눌러서 내역 보기">${LG_SIGN[k]}${won(t[k])}</div>`);
       }
+    } else if (c.kind === 'cycle'){
+      if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
+      else { const chip = cyChip(c.id, s, dow, opt); if (chip) html.push(chip); }
     }
   }
   return html;
@@ -1288,6 +1400,10 @@ function renderPanel(){
           const [l, col] = LG_TYPES[x.type] || LG_TYPES.out;
           return `<div class="lg-row" data-lg="${x.id}" data-lgcat="${c.id}" data-lgdate="${s}"><span class="lg-type" style="background:${col}">${l}</span><div class="lg-main"><div class="n">${esc(x.memo || l)}</div><div class="t">${LG_METHODS[x.method] || '기타'}${x.fixed ? ' · 고정' : ''}</div></div><span class="lg-amt" style="color:${col}">${LG_SIGN[x.type] || ''}${won(x.amount)}원</span></div>`;
         }).join('') : `<div class="empty">기록된 내역이 없어요</div>`;
+    } else if (c.kind === 'cycle'){
+      html += `<button class="link" data-act="openCy" data-cat="${c.id}">기록하기</button></div>`;
+      const d = cycleDay(c.id, s);
+      html += d.type ? `<div class="cy-status"><span class="cy-dot cy-${d.type}"></span>${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + ' (예상)'}</div>` : `<div class="empty">기록 없음</div>`;
     } else {
       html += `</div>`;
       const v = (db.notes[c.id] || {})[s] || {};
@@ -1347,6 +1463,9 @@ function renderTime(){
           return `<div class="slot-v" data-lg="${x.id}" data-lgcat="${ac.id}" data-lgdate="${s}"><span style="color:${col}">${l}${x.fixed ? ' · 고정' : ''}</span>${x.memo ? esc(x.memo) + ' ' : ''}${won(x.amount)}원</div>`;
         }).join('') || '<div class="hint2">눌러서 기록하기</div>'}</div>`;
       }
+      if (ac.kind === 'cycle'){
+        return `<div class="tv-card" data-cynew="${s}" style="${bg}cursor:pointer">${cyChip(ac.id, s, d.getDay(), {single:true}) || '<div class="hint2">눌러서 기록하기</div>'}</div>`;
+      }
       const v = (db.notes[ac.id] || {})[s] || {}; const filled = noteItems(ac).filter(it => v[it.id] && v[it.id].trim());
       return `<div class="tv-card" data-day="${s}" style="${bg}cursor:pointer">${filled.map(it => `<div class="slot-v"><span>${esc(it.name)}</span>${esc(v[it.id])}</div>`).join('') || '<div class="hint2">눌러서 기록하기</div>'}</div>`;
     }).join('');
@@ -1400,6 +1519,7 @@ function catDay(c, s, evMap){
     return {has:n > 0, v:c.items.length ? n / c.items.length : 0, n, total:c.items.length};
   }
   if (c.kind === 'ledger'){ const n = ledgerOn(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
+  if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
   const v = (db.notes[c.id] || {})[s] || {}; const items = noteItems(c);
   const n = items.filter(it => v[it.id] && v[it.id].trim()).length;
   return {has:n > 0, v:n / items.length, n, total:items.length};
@@ -1468,6 +1588,14 @@ function kpisFor(Y){
       k('올해 저축', won(t.save), '원', `${all.filter(x => x.type === 'save').length}건`),
       k('고정 입출금', all.filter(x => x.fixed).length, '건', `기록한 날 ${recDays}일`)].join('');
   }
+  if (kind === 'cycle'){
+    const info = cycleInfo(single.id); const np = info.ready ? nextPred(info) : null;
+    const ps = info.periods.filter(p => p.start.startsWith(String(Y.Y)));
+    return [k('올해 생리', ps.length, '회', `생리일 ${recDays}일`),
+      k('평균 주기', info.cycle ?? '–', info.cycle ? '일' : '', info.gaps.length ? `최근 ${info.gaps.length}번의 간격` : '2회 이상 기록하면 계산'),
+      k('평균 기간', info.len ?? '–', info.len ? '일' : '', '최근 기록 기준'),
+      k('다음 생리 예정', np ? fmtShort(np.start) : '–', '', np ? dDay(np.start) : `${CY_MIN_PERIODS}회 이상 기록하면 예측`)].join('');
+  }
   if (kind === 'note'){
     const bm = best(months); const thisM = months[new Date().getMonth()];
     return [k('기록한 날', recDays, '일', `올해 지난 ${pastAll.length}일 중`), k('최장 연속 기록', streak.best, '일', `지금 ${streak.cur}일째 연속`),
@@ -1509,6 +1637,9 @@ function timelineFor(Y){
         const title = Object.entries(LG_TYPES).filter(([k]) => t[k]).map(([k, [l]]) => `${l} ${won(t[k])}원`).join(' · ');
         out[x.m].push({date:x.mDays[x.mDays.length-1], c, color:MUTED_DOT, title, text:`${x.m+1}월 내역 ${list.length}건${list.some(e => e.fixed) ? ` (고정 ${list.filter(e => e.fixed).length}건)` : ''}`, gomonth:x.m});
       }
+    } else if (c.kind === 'cycle' && single){
+      for (const p of cycleInfo(c.id).periods) if (p.start.startsWith(yr))
+        out[+p.start.slice(5, 7) - 1].push({date:p.start, c, color:'#e9506f', title:`생리 ${p.len}일`, sub:`~ ${fmtShort(p.end)}`, day:p.start});
     } else if (c.kind === 'habit' && single){
       for (const x of months){
         if (!x.pastDays.length || !c.items.length) continue;
@@ -1530,7 +1661,7 @@ function renderYear(){
   const base = textOn(base0) === '#ffffff' ? base0 : shade(base0, -0.35);
   const ramp = [0.72, 0.48, 0.24, 0].map(p => shade(base, p));
   const tipFor = (s, inf) => {
-    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : `${single.name} ${inf.n}/${inf.total}`}`;
+    if (single) return `${dLabel(s)} · ${single.kind === 'schedule' ? `일정 ${inf.n}건` : single.kind === 'ledger' ? `${single.name} ${inf.n}건` : single.kind === 'cycle' ? (inf.has ? '생리일' : '기록 없음') :`${single.name} ${inf.n}/${inf.total}`}`;
     const names = inf.per.filter(x => x.has).map(x => x.c.name);
     return `${dLabel(s)} · ${names.length ? names.join(', ') : '기록 없음'}`;
   };
@@ -1547,12 +1678,12 @@ function renderYear(){
       heat += `<div class="${cls}" data-day="${s}" data-tip="${esc(tipFor(s, inf))}"${lvl ? ` style="background:${ramp[lvl-1]}"` : ''}></div>`;
     }
   }
-  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
+  const heatDesc = {schedule:'일정이 많은 날일수록 진하게 표시돼요', habit:'체크한 항목이 많을수록 진하게 표시돼요', note:'기록한 항목이 많을수록 진하게 표시돼요', ledger:'기록한 내역이 많을수록 진하게 표시돼요', cycle:'생리일로 기록한 날을 표시해요', all:'여러 탭에 기록한 날일수록 진하게 표시돼요'}[kind];
 
   // 월별 막대
   const max = unit === '%' ? 100 : Math.max(1, ...months.map(x => x.val || 0));
   const maxIdx = months.reduce((a, x) => (x.val ?? -1) > (months[a].val ?? -1) ? x.m : a, 0);
-  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', all:'월별 기록한 날'}[kind];
+  const barTitle = {schedule:'월별 일정 수', habit:'월별 평균 달성률', note:'월별 기록한 날', ledger:'월별 기록한 날', cycle:'월별 생리일', all:'월별 기록한 날'}[kind];
   const bars = months.map(x => `<div class="bcol ${x.m === curM ? 'cur' : ''} ${x.m === maxIdx && x.val ? 'max' : ''}" data-gomonth="${x.m}" data-tip="${x.m+1}월 · ${x.val === null ? '아직 기록 전' : x.val + unit}">
       <span class="bv">${x.val === null ? '' : x.val + unit}</span>${x.val === null ? '' : `<div class="b" style="height:${x.val / max * 100}%;background:${base}"></div>`}</div>`).join('');
   const blabels = months.map(x => `<span class="${x.m === curM ? 'cur' : x.val === null ? 'fut' : ''}">${x.m+1}</span>`).join('');
@@ -1668,22 +1799,22 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${c.kind !== 'habit' && c.kind !== 'ledger' ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${c.kind !== 'habit' && c.kind !== 'ledger' && c.kind !== 'cycle' ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[]};
-  const c = {id:'c-' + uid(), name:kind === 'ledger' ? '가계부' : '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (kind === 'ledger') c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (kind === 'ledger' || kind === 'cycle') c.timeline = false;
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -1725,6 +1856,52 @@ function deleteLg(){
   save(); closeModals(); renderAll();
 }
 
+/* ---------- 여성: 생리 기록 창 ---------- */
+function openCyModal(catId, date){
+  const c = catById(catId) || (catById(db.activeTab)?.kind === 'cycle' ? catById(db.activeTab) : db.cats.find(x => x.kind === 'cycle'));
+  if (!c){ alert('여성 탭이 없어요. 탭 편집에서 생리주기형 탭을 먼저 추가해 주세요.'); return; }
+  ui.cy = {cat:c.id, date, len:cycleInfo(c.id).len || 5};
+  renderCy(); $('cyModal').hidden = false;
+}
+function renderCy(){
+  const {cat, date, len} = ui.cy; const info = cycleInfo(cat); const d = cycleDay(cat, date); const dt = parse(date);
+  const fmtLong = s => { const x = parse(s); return `${x.getMonth()+1}월 ${x.getDate()}일`; };
+  $('cyTitle').textContent = `${catById(cat).name} · 생리 기록`;
+  let html = `<div class="cy-date">${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})${d.type ? `<span class="cy-tag cy-${d.type}">${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + ' (예상)'}</span>` : ''}</div>`;
+  if (d.type === 'period'){
+    const nextDay = shiftDay(date, 1);
+    html += `<div class="cy-acts">
+      ${d.p.end === date && !cyDays(cat)[nextDay] ? `<button class="btn" data-act="cyAddDay" data-date="${nextDay}">＋ 다음 날(${fmtShort(nextDay)})도 생리일로 추가</button>` : ''}
+      ${date !== d.p.start ? `<button class="btn" data-act="cyEndHere">이 날부터 기록 지우기 (전날 끝난 것으로)</button>` : ''}
+      <button class="btn danger" data-act="cyDelPeriod">이번 생리 기록 지우기 (${fmtShort(d.p.start)} ~ ${fmtShort(d.p.end)})</button></div>`;
+  } else {
+    html += `<div class="cy-len"><span>생리 기간</span><button type="button" data-act="cyLen" data-d="-1" aria-label="하루 줄이기">−</button><b>${len}일</b><button type="button" data-act="cyLen" data-d="1" aria-label="하루 늘리기">＋</button></div>
+      <div class="cy-acts"><button class="btn primary" data-act="cyStart">이 날부터 ${len}일 동안 생리로 기록</button>
+      <button class="btn" data-act="cyAddDay" data-date="${date}">이 날 하루만 생리일로 추가</button></div>`;
+  }
+  const np = info.ready ? nextPred(info) : null;
+  html += `<div class="cy-stats">${info.ready
+    ? `<dl><dt>평균 주기</dt><dd>${info.cycle}일 <small>(최근 ${info.gaps.length}번의 간격)</small></dd><dt>평균 기간</dt><dd>${info.len}일</dd>
+       <dt><span class="cy-dot cy-pred"></span>다음 생리</dt><dd>${fmtLong(np.start)} ~ ${fmtLong(np.end)} <small>(${dDay(np.start)})</small></dd>
+       <dt><span class="cy-dot cy-ovul"></span>배란 예정일</dt><dd>${fmtLong(np.ovul)}</dd>
+       <dt><span class="cy-dot cy-fertile"></span>가임기</dt><dd>${fmtLong(np.fertileFrom)} ~ ${fmtLong(np.fertileTo)}</dd></dl>`
+    : `<div class="cy-wait">생리를 <b>${CY_MIN_PERIODS}회(약 3개월)</b> 이상 기록하면 다음 생리일·배란일·가임기를 예측해 드려요. <b>지금 ${info.periods.length}회</b> 기록했어요.</div>`}</div>
+    <p class="hint" style="margin:10px 0 0">계산 방법(달력법): 평균 주기는 최근 생리 시작일 간격의 평균(최대 6회), 다음 생리일은 마지막 시작일 + 평균 주기, 배란 예정일은 다음 생리일 14일 전, 가임기는 배란 예정일 5일 전부터 다음 날까지예요. 주기가 불규칙하면 실제와 다를 수 있으니 참고용으로만 봐 주세요.</p>`;
+  $('cyBody').innerHTML = html;
+}
+function cyStore(){ return ((db.cycle ||= {})[ui.cy.cat] ||= {}); }
+function cyDone(){ save(); closeModals(); renderAll(); }
+function cyAct(act, el){
+  const st = cyStore(), {date} = ui.cy;
+  if (act === 'cyLen'){ ui.cy.len = Math.min(10, Math.max(1, ui.cy.len + +el.dataset.d)); return renderCy(); }
+  if (act === 'cyStart'){ for (let i = 0; i < ui.cy.len; i++) st[shiftDay(date, i)] = 1; return cyDone(); }
+  if (act === 'cyAddDay'){ st[el.dataset.date] = 1; return cyDone(); }
+  const p = cycleDay(ui.cy.cat, date).p; if (!p) return;
+  if (act === 'cyEndHere') for (let s = date; s <= p.end; s = shiftDay(s, 1)) delete st[s];
+  if (act === 'cyDelPeriod'){ if (!confirm('이번 생리 기록을 지울까요?')) return; for (let s = p.start; s <= p.end; s = shiftDay(s, 1)) delete st[s]; }
+  cyDone();
+}
+
 /* ---------- 내 프로필 (이미지 바꾸기 · 로그아웃) ---------- */
 function openProfile(msg = ''){
   const me = cloud.me; if (!me) return;
@@ -1753,6 +1930,7 @@ function startNew(c){
   if (!c) return;
   if (c.kind === 'schedule') openEvModal(null, ui.selected, c.id);
   else if (c.kind === 'ledger') openLgModal(c.id, ui.selected);
+  else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
   else openPanel(ui.selected, c.id);
 }
 
@@ -1791,6 +1969,8 @@ document.addEventListener('click', e => {
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
+    case 'openCy': openCyModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
+    case 'cyLen': case 'cyStart': case 'cyAddDay': case 'cyEndHere': case 'cyDelPeriod': cyAct(act, t.closest('[data-act]')); return;
     case 'deleteLg': deleteLg(); return;
     case 'newEv': openEvModal(null, ui.selected, t.closest('[data-cat]').dataset.cat); return;
     case 'saveEv': saveEv(); return;
@@ -1808,7 +1988,7 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
@@ -1817,6 +1997,8 @@ document.addEventListener('click', e => {
   if (lgEl){ openLgModal(lgEl.dataset.lgcat, lgEl.dataset.lgdate, lgEl.dataset.lg); return; }
   const lgNew = t.closest('[data-lgnew]'); // 가계부 탭 주간·일간: 빈 곳 클릭 → 바로 등록
   if (lgNew){ ui.selected = lgNew.dataset.lgnew; openLgModal(db.activeTab, lgNew.dataset.lgnew); return; }
+  const cyNew = t.closest('[data-cynew]'); // 여성 탭 주간·일간
+  if (cyNew){ ui.selected = cyNew.dataset.cynew; openCyModal(db.activeTab, cyNew.dataset.cynew); return; }
   const evEl = t.closest('[data-ev]');
   if (evEl){ e.stopPropagation(); openEvModal(db.events.find(x => x.id === evEl.dataset.ev)); return; }
 
@@ -1845,6 +2027,7 @@ document.addEventListener('click', e => {
     const ac = catById(db.activeTab), s = cell.dataset.date;
     if (ac?.kind === 'schedule'){ ui.selected = s; openEvModal(null, s, ac.id); }
     else if (ac?.kind === 'ledger'){ ui.selected = s; openLgModal(ac.id, s); }
+    else if (ac?.kind === 'cycle'){ ui.selected = s; openCyModal(ac.id, s); }
     else openPanel(s);
   }
 });
@@ -1886,7 +2069,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
-    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
+    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
   if (e.key === 'Enter' && !$('evModal').hidden && e.target.tagName === 'INPUT') saveEv();
