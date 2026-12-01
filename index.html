@@ -3420,7 +3420,8 @@ function readPick(i){
 async function readFetchCover(url){
   const tries = [];
   if (/kakaocdn\.net|daumcdn\.net/.test(url)){
-    const big = url.replace(/\/R\d+x\d+(\.q\d+)?\//, '/R240x348.q85/');
+    let big = url; // 썸네일(120x174) 대신 원본 표지를 받아 줄여서 저장
+    try { const f = new URL(url).searchParams.get('fname'); if (f && /^https?:\/\/[^/]*daumcdn\.net\//.test(f)) big = f.replace(/^http:/, 'https:'); } catch {}
     if (readKakao){ if (big !== url) tries.push(`${READ_FN}?img=${encodeURIComponent(big)}`); tries.push(`${READ_FN}?img=${encodeURIComponent(url)}`); }
   }
   tries.push(url);
