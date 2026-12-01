@@ -811,6 +811,18 @@ input,textarea,select{font:inherit;color:inherit}
 .profile-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 .profile-head .av{width:64px;height:64px;border-radius:50%;overflow:hidden;background:var(--accent);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
 .profile-head b{font-size:18px}
+.pf-main{flex:1;min-width:0}
+.pf-line{display:flex;align-items:baseline;gap:8px}
+.pf-link{border:0;background:none;padding:0;font-size:12px;color:var(--text-sub);text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:nowrap}
+.pf-link:hover{color:var(--text)}
+.pf-form{background:var(--bg-soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:-4px 0 16px}
+.pf-h{font-size:13px;font-weight:700;color:#444;margin-bottom:8px}
+.pf-h small{font-weight:500;color:var(--text-faint);margin-left:4px}
+.pf-row{display:flex;gap:6px}
+.pf-row input{flex:1;min-width:0;height:36px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;font-size:15px;background:#fff}
+.pf-row input[type=password]{letter-spacing:6px;font-size:18px}
+.pf-msg{font-size:12px;color:var(--text-sub);margin-top:6px}
+.pf-msg.err{color:var(--sun)}
 .auth h1{font-size:24px;margin:0 0 6px;letter-spacing:-.5px}
 .auth-sub{color:var(--text-sub);margin:0 0 26px;font-size:15px;min-height:20px}
 .who{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
@@ -3928,11 +3940,54 @@ function cyAct(act, el){
 /* ---------- 내 프로필 (이미지 바꾸기 · 로그아웃) ---------- */
 function openProfile(msg = ''){
   const me = cloud.me; if (!me) return;
-  $('profileBody').innerHTML = `<div class="profile-head"><span class="av">${avatarHtml(me.avatar, me.name)}</span><div><b>${esc(me.name)}</b><div class="hint" style="margin:2px 0 0">가족 캘린더에 로그인했어요</div></div></div>
+  if ($('profileModal').hidden) ui.pf = null; // 새로 열 때는 이름·비밀번호 칸 닫기
+  const pf = ui.pf; let form = '';
+  if (pf?.mode === 'name') form = `<div class="pf-form"><div class="pf-h">이름 바꾸기</div><div class="pf-row"><input type="text" id="pfName" maxlength="10" value="${esc(me.name)}" autocomplete="off"><button class="btn primary" data-act="pfSaveName">저장</button><button class="btn" data-act="pfCancel">취소</button></div>
+    <div class="pf-msg">${esc(pf.msg || '1~10자, 가족과 겹치지 않는 이름으로 정해 주세요.')}</div></div>`;
+  if (pf?.mode === 'pin'){
+    const st = [['지금 비밀번호', '지금 쓰는 숫자 4자리를 입력해 주세요.'], ['새 비밀번호', '새로 쓸 숫자 4자리를 입력해 주세요.'], ['새 비밀번호 확인', '새 비밀번호를 한 번 더 입력해 주세요.']][pf.step];
+    form = `<div class="pf-form"><div class="pf-h">비밀번호 변경 <small>${pf.step + 1}/3 · ${st[0]}</small></div>
+      <div class="pf-row"><input type="password" id="pfPin" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off"><button class="btn primary" data-act="pfPinNext">${pf.step < 2 ? '다음' : '변경'}</button><button class="btn" data-act="pfCancel">취소</button></div>
+      <div class="pf-msg ${pf.err ? 'err' : ''}">${esc(pf.msg || st[1])}</div></div>`;
+  }
+  $('profileBody').innerHTML = `<div class="profile-head"><span class="av">${avatarHtml(me.avatar, me.name)}</span><div class="pf-main"><div class="pf-line"><b>${esc(me.name)}</b><button class="pf-link" data-act="pfName">편집</button><span class="spacer"></span><button class="pf-link" data-act="pfPin">비밀번호 변경</button></div><div class="hint" style="margin:2px 0 0">가족 캘린더에 로그인했어요</div></div></div>
+    ${form}
     <div class="hint" style="margin-bottom:10px">프로필 이미지를 바꾸려면 아래에서 하나를 눌러 주세요.</div>
     <div class="avatars">${AVATARS.map(([k, label]) => `<button data-act="setMyAvatar" data-av="${k}" class="${me.avatar === k ? 'sel' : ''}" aria-label="${label}" title="${label}"><img src="images/avatar-${k}.webp" alt=""></button>`).join('')}</div>
     <div class="hint" style="color:var(--sun);min-height:18px;margin:8px 0 0">${esc(msg)}</div>`;
   $('profileModal').hidden = false;
+  setTimeout(() => { const i = $('pfName') || $('pfPin'); if (i){ i.focus(); if (i.id === 'pfName') i.select(); } }, 30);
+}
+const PF_NO_SQL = 'Supabase에 003 SQL(supabase/003_profile_name_pin.sql)을 먼저 실행해 주세요.';
+async function pfSaveName(){
+  const v = ($('pfName')?.value || '').trim(); const me = cloud.me;
+  if (!v || v.length > 10){ ui.pf.msg = '이름은 1~10자로 적어 주세요.'; return openProfile(); }
+  if (v === me.name){ ui.pf = null; return openProfile(); }
+  const { data, error } = await cloud.sb.rpc('set_name', {p_name:v});
+  if (error || data?.error){ console.warn(error || data); ui.pf.msg = data?.error === 'name_taken' ? '이미 가족 중에 같은 이름이 있어요.' : error ? PF_NO_SQL : '저장하지 못했어요.'; return openProfile(); }
+  const old = me.name; me.name = data.name;
+  try { localStorage.setItem(NAMES_KEY, JSON.stringify(knownNames().filter(x => x.name !== old))); } catch {}
+  rememberName(me.name, me.avatar); ui.pf = null;
+  try { await loadMembers(); } catch {}
+  renderUser(); renderAll(); openProfile();
+}
+async function pfPinNext(){
+  const pf = ui.pf, v = $('pfPin')?.value || '';
+  if (!/^\d{4}$/.test(v)){ Object.assign(pf, {msg:'숫자 4자리를 입력해 주세요.', err:true}); return openProfile(); }
+  if (pf.step === 0){
+    const { data, error } = await cloud.sb.rpc('change_pin', {p_old:v, p_new:null});
+    if (error){ console.warn(error); Object.assign(pf, {msg:PF_NO_SQL, err:true}); return openProfile(); }
+    if (data?.error){ Object.assign(pf, {msg:data.error === 'locked' ? '여러 번 틀려서 10분 동안 잠겼어요. 잠시 뒤에 다시 해 주세요.' : `비밀번호가 맞지 않아요.${data.left != null ? ` (${data.left}번 더 틀리면 10분 잠금)` : ''}`, err:true}); return openProfile(); }
+    Object.assign(pf, {step:1, old:v, msg:'', err:false}); return openProfile();
+  }
+  if (pf.step === 1){
+    if (v === pf.old){ Object.assign(pf, {msg:'지금 비밀번호와 다른 숫자로 정해 주세요.', err:true}); return openProfile(); }
+    Object.assign(pf, {step:2, nw:v, msg:'', err:false}); return openProfile();
+  }
+  if (v !== pf.nw){ Object.assign(pf, {step:1, nw:null, msg:'두 번 입력한 비밀번호가 달라요. 새 비밀번호를 다시 입력해 주세요.', err:true}); return openProfile(); }
+  const { data, error } = await cloud.sb.rpc('change_pin', {p_old:pf.old, p_new:v});
+  if (error || data?.error){ console.warn(error || data); Object.assign(pf, {step:0, old:null, nw:null, msg:error ? PF_NO_SQL : '바꾸지 못했어요. 처음부터 다시 해 주세요.', err:true}); return openProfile(); }
+  ui.pf = null; openProfile(); const m = $('profileBody').querySelector('.hint[style*="--sun"]'); if (m){ m.style.color = '#14a88a'; m.textContent = '비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.'; }
 }
 async function setMyAvatar(key){
   const { data, error } = await cloud.sb.rpc('set_avatar', {p_avatar:key});
@@ -3991,6 +4046,11 @@ document.addEventListener('click', e => {
       else { try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {} cloud.sb ? showAuth('who') : cloudInit(); }
       return;
     case 'setMyAvatar': setMyAvatar(t.closest('[data-av]').dataset.av); return;
+    case 'pfName': ui.pf = {mode:'name'}; openProfile(); return;
+    case 'pfPin': ui.pf = {mode:'pin', step:0}; openProfile(); return;
+    case 'pfCancel': ui.pf = null; openProfile(); return;
+    case 'pfSaveName': pfSaveName(); return;
+    case 'pfPinNext': pfPinNext(); return;
     case 'logoutNow': $('profileModal').hidden = true; logout(); return;
     case 'manage': ui.iconFor = null; renderCatList(); $('catModal').hidden = false; return;
     case 'closeModal': closeModals(); renderAll(); return;
@@ -4244,6 +4304,8 @@ document.addEventListener('keydown', e => {
     else if (!$('shListModal').hidden){ e.preventDefault(); saveShList(); }
     else if (!$('moodModal').hidden && e.target.id === 'moodNote'){ e.preventDefault(); saveMood(); }
     else if (!$('readModal').hidden && e.target.id === 'rdQ'){ e.preventDefault(); readSearch(); }
+    else if (e.target.id === 'pfName'){ e.preventDefault(); pfSaveName(); }
+    else if (e.target.id === 'pfPin'){ e.preventDefault(); pfPinNext(); }
     else if (!$('planModal').hidden){ e.preventDefault(); savePlan(); }
   }
 });
