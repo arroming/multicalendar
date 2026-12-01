@@ -29,3 +29,16 @@ Supabase 설정: `supabase/schema.sql`을 SQL Editor에서 실행하고, 익명 
 
 - 가족이 함께 쓰는 기록장(일기), 가계부, 식단표
 - Supabase 연동(로그인, 기기 간 동기화)
+
+## 독서 탭: 한국 책 검색 연결 (선택)
+
+독서 탭의 '찾기'는 기본으로 해외 도서 목록(Google Books · Open Library)에서 찾습니다. 한국 책을 잘 찾으려면 카카오 책 검색을 연결하세요.
+카카오 키는 `index.html`에 넣지 않고 Supabase 함수의 Secret에만 둡니다.
+
+1. [Kakao Developers](https://developers.kakao.com)에서 애플리케이션을 만들고 **REST API 키**를 복사합니다.
+2. Supabase 대시보드 → **Edge Functions** → **Secrets**에 `KAKAO_REST_KEY` = (REST API 키)를 추가합니다.
+3. **Edge Functions** → **Deploy a new function** → **Via Editor**, 이름을 `book-search`로 하고
+   `supabase/functions/book-search/index.ts` 내용을 붙여넣어 배포합니다.
+4. 함수 설정에서 **Verify JWT (Enforce JWT verification)** 를 끕니다. (로그인 없이 앱에서 바로 부를 수 있게)
+
+연결되면 앱이 자동으로 카카오 검색을 쓰고, 고른 책의 표지는 작게 줄여 기록과 함께 저장됩니다.
