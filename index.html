@@ -246,6 +246,37 @@ input,textarea,select{font:inherit;color:inherit}
 .pad.add span{font-size:30px;line-height:1;font-weight:300}
 .pad.just{animation:padIn .5s ease}
 @keyframes padIn{0%{transform:scale(.6) rotate(-6deg);opacity:0}60%{transform:scale(1.05) rotate(1deg);opacity:1}100%{transform:none}}
+/* 반복 일정 */
+.rep-box{min-width:0}
+.rep-tabs{display:flex;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.rep-tabs button{flex:1;height:34px;border:0;border-left:1px solid var(--line-strong);background:#f6f7f8;font-size:13px;color:#777;cursor:pointer;padding:0}
+.rep-tabs button:first-child{border-left:0}
+.rep-tabs button.on{background:#fff;color:var(--text);font-weight:700;box-shadow:inset 0 -2px 0 var(--accent)}
+.rep-detail{border:1px solid var(--line);border-top:0;border-radius:0 0 8px 8px;padding:10px 12px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.rep-box.has .rep-tabs{border-radius:8px 8px 0 0}
+.rep-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rep-row input[type=number]{width:58px;height:32px;text-align:center;border:1px solid var(--line-strong);border-radius:6px;background:#f7f8fa;padding:0 4px}
+.rep-row input[type=date]{height:32px}
+.rep-row .spacer{flex:1}
+.rep-wd{display:flex;gap:4px;justify-content:space-between}
+.rep-wd button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line-strong);background:#fff;font-size:13px;color:#666;cursor:pointer;padding:0}
+.rep-wd button.on{background:#ff7f9c;border-color:#ff7f9c;color:#fff;font-weight:700}
+.rep-pill{height:28px;padding:0 10px;border:1px solid var(--line-strong);border-radius:14px;background:#fff;font-size:12.5px;color:#555;cursor:pointer}
+.rep-opt{display:flex;align-items:center;justify-content:space-between;height:34px;padding:0 4px;border:0;background:none;font-size:14px;color:var(--text);cursor:pointer;width:100%;text-align:left;border-radius:6px}
+.rep-opt:hover{background:var(--bg-soft)}
+.rep-opt i{font-style:normal;color:var(--accent);font-weight:700;visibility:hidden}
+.rep-opt.on i{visibility:visible}
+.rep-opt.on{font-weight:700}
+.rep-end{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.rep-end-h{font-size:12.5px;font-weight:700;color:#555}
+.rep-seg{display:flex;gap:4px}
+.rep-seg button{height:30px;padding:0 12px;border:1px solid var(--line-strong);border-radius:15px;background:#fff;font-size:12.5px;color:#555;cursor:pointer}
+.rep-seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.rep-sum{font-size:12px;color:var(--text-sub)}
+.scope-q{margin:0 0 12px;font-size:14px;color:#444;line-height:1.5}
+.scope-list{display:flex;flex-direction:column;gap:8px}
+.scope-list .btn{height:42px;justify-content:center;font-size:14px}
+.rep-mark{font-size:10px;opacity:.75;margin-right:2px}
 /* 독서 */
 .rd-cover{display:block;width:100%;height:100%;object-fit:cover;border-radius:2px}
 .rd-nocover{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:2px;background:linear-gradient(135deg,#7d8fb3,#55658a);color:#fff;font-size:10px;font-weight:700;line-height:1.2;text-align:center;padding:2px;overflow:hidden;word-break:break-all}
@@ -963,6 +994,7 @@ input,textarea,select{font:inherit;color:inherit}
           <label class="toggle" style="margin-top:8px"><input type="checkbox" id="evAllDay"> 종일</label>
         </div>
       </div>
+      <div class="field" style="align-items:start"><label style="padding-top:7px">반복</label><div class="rep-box" id="repBox"></div></div>
       <div class="field"><label>장소</label><input type="text" id="evPlace" placeholder="장소"></div>
       <div class="field" style="align-items:start"><label style="padding-top:8px">설명</label><textarea id="evMemo" placeholder="일정에 필요한 설명을 남기세요"></textarea></div>
     </div>
@@ -1035,6 +1067,20 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="spacer"></div>
       <button class="btn" data-act="closeModal">취소</button>
       <button class="btn primary" data-act="moodSave" id="moodSaveBtn">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 반복 일정: 고치기·삭제 범위 -->
+<div class="overlay" id="scopeModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:360px">
+    <div class="modal-head"><h3 id="scopeTitle">반복 일정</h3><button class="x" data-act="scopeCancel">✕</button></div>
+    <div class="modal-body"><p class="scope-q" id="scopeQ"></p>
+      <div class="scope-list">
+        <button class="btn" data-act="scopePick" data-v="one">이 일정만</button>
+        <button class="btn" data-act="scopePick" data-v="after">이 일정과 이후 일정</button>
+        <button class="btn" data-act="scopePick" data-v="all">모든 반복 일정</button>
+      </div>
     </div>
   </div>
 </div>
@@ -2108,7 +2154,7 @@ function renderSummary(){
   const out = [];
   for (const c of visibleCats()){
     if (c.kind === 'schedule'){
-      const n = db.events.filter(e => e.catId === c.id && e.start <= last && e.end >= first).length;
+      const n = evIn(first, last, [c.id]).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${n}건</b></span>`);
     } else if (c.kind === 'habit'){
       const logs = db.habits[c.id] || {};
@@ -2153,8 +2199,58 @@ function renderSummary(){
 }
 
 /* ---------- 렌더: 달력 ---------- */
+/* 반복 일정: rep = {freq:'daily'|'weekly'|'monthly'|'yearly', interval, days:[요일 0~6](매주), mode:'date'|'nth'(매월·매년),
+                     end:{type:'none'|'date'|'count', date, count}},  exdates = [이 일정만 지운 날]
+   저장은 반복 규칙 하나만 하고, 화면에 그릴 때 날짜별로 펼침 (펼친 일정은 _occ = 그 회차의 시작일) */
+const dayN = x => Math.round(Date.UTC(+x.slice(0, 4), +x.slice(5, 7) - 1, +x.slice(8, 10)) / 864e5);
+const fromN = n => { const d = new Date(n * 864e5); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+const nthOf = x => Math.ceil(+x.slice(8, 10) / 7);
+const isLastWd = x => +x.slice(8, 10) + 7 > new Date(+x.slice(0, 4), +x.slice(5, 7), 0).getDate();
+function repHit(e, x){ // x 날이 반복 일정 e 의 한 회차 시작일인가 (종료 조건은 따로)
+  const r = e.rep, n = Math.max(1, +r.interval || 1), diff = dayN(x) - dayN(e.start); if (diff < 0) return false;
+  const a = parse(e.start), d = parse(x);
+  if (r.freq === 'daily') return diff % n === 0;
+  if (r.freq === 'weekly'){
+    const days = r.days?.length ? r.days : [a.getDay()]; if (!days.includes(d.getDay())) return false;
+    const wk = y => Math.floor((dayN(y) + 3) / 7); // 월요일부터 한 주
+    return (wk(x) - wk(e.start)) % n === 0;
+  }
+  if (r.freq === 'monthly' || r.freq === 'yearly'){
+    const months = (d.getFullYear() - a.getFullYear()) * 12 + d.getMonth() - a.getMonth();
+    if (r.freq === 'yearly' ? (months % 12 || (months / 12) % n) : months % n) return false;
+    if (r.mode === 'nth'){ if (d.getDay() !== a.getDay()) return false; const k = nthOf(e.start); return k >= 5 ? isLastWd(x) : nthOf(x) === k; }
+    return d.getDate() === a.getDate();
+  }
+  return false;
+}
+const repCache = new Map();
+function repLast(e){ // 마지막 회차가 시작할 수 있는 날 (끝이 없으면 null)
+  const r = e.rep, end = r.end || {};
+  if (end.type === 'date' && end.date) return end.date;
+  if (end.type !== 'count' || !(+end.count > 0)) return null;
+  const key = e.id + '|' + e.start + '|' + JSON.stringify(r) + '|' + (e.exdates || []).length;
+  if (repCache.has(key)) return repCache.get(key);
+  let n = dayN(e.start), k = 0, last = e.start; const stop = n + 366 * 60;
+  for (; n <= stop && k < +end.count; n++){ const x = fromN(n); if (repHit(e, x)){ k++; last = x; } }
+  repCache.set(key, last); return last;
+}
+function evIn(from, to, catIds = null){ // from~to 기간에 걸친 일정 (반복은 회차별로 펼침)
+  const out = [];
+  for (const e of db.events){
+    if (catIds && !catIds.includes(e.catId)) continue;
+    if (!e.rep?.freq){ if (e.start <= to && e.end >= from) out.push(e); continue; }
+    const D = Math.max(0, dayN(e.end) - dayN(e.start)), last = repLast(e), ex = new Set(e.exdates || []);
+    let hi = dayN(to); if (last) hi = Math.min(hi, dayN(last));
+    for (let n = Math.max(dayN(from) - D, dayN(e.start)); n <= hi; n++){
+      const x = fromN(n); if (!ex.has(x) && repHit(e, x)) out.push({...e, start:x, end:fromN(n + D), _occ:x});
+    }
+  }
+  return out;
+}
+const evAttr = e => `data-ev="${e.id}"${e._occ ? ` data-occ="${e._occ}"` : ''}`;
+const repMark = e => e.rep?.freq ? '<span class="rep-mark">↻</span>' : '';
 function eventsOn(s, catIds){
-  return db.events.filter(e => catIds.includes(e.catId) && e.start <= s && e.end >= s)
+  return evIn(s, s, catIds)
     .sort((a, b) => (b.allDay - a.allDay) || (a.start < b.start ? -1 : a.start > b.start ? 1 : 0) || ((b.end > a.end) - (b.end < a.end)) || String(a.startTime).localeCompare(String(b.startTime)));
 }
 
@@ -2167,9 +2263,9 @@ function cellItems(s, dow, opt = {}){
       const isFirst = e.start === s, isLast = e.end === s;
       const showTitle = isFirst || dow === 0 || opt.single;
       const cls = multi ? `bar ${isFirst || dow === 0 || opt.single ? 'first' : ''} ${isLast || dow === 6 || opt.single ? 'last' : ''}` : '';
-      html.push(`<div class="chip ${cls}" data-ev="${e.id}" style="background:${evColor(e)};color:${textOn(evColor(e))}" title="${esc(e.title)}">${showTitle ? esc(e.title) : '&nbsp;'}</div>`);
+      html.push(`<div class="chip ${cls}" ${evAttr(e)} style="background:${evColor(e)};color:${textOn(evColor(e))}" title="${esc(e.title)}">${showTitle ? repMark(e) + esc(e.title) : '&nbsp;'}</div>`);
     } else if (!opt.noTimed){
-      html.push(`<div class="chip timed" data-ev="${e.id}" style="color:${readable(evColor(e))};--tint:${evColor(e)}22" title="${esc(e.startTime+' '+e.title)}"><b>${esc(e.startTime)}</b>${esc(e.title)}</div>`);
+      html.push(`<div class="chip timed" ${evAttr(e)} style="color:${readable(evColor(e))};--tint:${evColor(e)}22" title="${esc(e.startTime+' '+e.title)}"><b>${esc(e.startTime)}</b>${repMark(e)}${esc(e.title)}</div>`);
     }
   }
   for (const c of cats){
@@ -2212,7 +2308,7 @@ function cellItems(s, dow, opt = {}){
           const first = s === pl.from || dow === 0 || opt.single, last = s === pl.to || dow === 6 || opt.single;
           html.push(`<div class="chip bar plan-band ${first ? 'first' : ''} ${last ? 'last' : ''}" style="background:${shade(pl.color, 0.8)};color:${shade(pl.color, -0.4)}" title="${esc(p.name + ' · ' + pl.name)}">${first ? esc(p.name + ' · ' + pl.name) : '&nbsp;'}</div>`);
         }
-        for (const e of eventsOn(s, db.cats.filter(x => x.kind === 'schedule').map(x => x.id))) html.push(`<div class="chip plan-ev" data-ev="${e.id}" style="--c:${evColor(e)}" title="${esc(e.title)}">${esc(e.title)}</div>`);
+        for (const e of eventsOn(s, db.cats.filter(x => x.kind === 'schedule').map(x => x.id))) html.push(`<div class="chip plan-ev" ${evAttr(e)} style="--c:${evColor(e)}" title="${esc(e.title)}">${esc(e.title)}</div>`);
       }
     } else if (c.kind === 'mood'){
       if (isAll){ const v = moodOf(c.id, myPid(), s); if (v && MOOD_BY[v.m]) html.push(`<div class="chip soft mood-chip">${moodSvg(v.m, 14)}<span class="cname">${esc(c.name)} </span>${MOOD_BY[v.m].label}</div>`); }
@@ -2286,7 +2382,7 @@ function renderPanel(){
       html += evs.length ? evs.map(e => {
         const when = e.allDay ? (e.start === e.end ? '종일' : `${fmtShort(e.start)} ~ ${fmtShort(e.end)} 종일`)
           : (e.start === e.end ? `${e.startTime} ~ ${e.endTime}` : `${fmtShort(e.start)} ${e.startTime} ~ ${fmtShort(e.end)} ${e.endTime}`);
-        return `<div class="ev" data-ev="${e.id}"><span class="stripe" style="background:${evColor(e)}"></span><div style="min-width:0"><div class="t">${when}${e.place ? ' · ' + esc(e.place) : ''}</div><div class="n">${esc(e.title)}</div>${e.memo ? `<div class="m">${esc(e.memo)}</div>` : ''}</div></div>`;
+        return `<div class="ev" ${evAttr(e)}><span class="stripe" style="background:${evColor(e)}"></span><div style="min-width:0"><div class="t">${when}${e.rep?.freq ? ' · ↻ ' + repLabel(e.rep, e.start) : ''}${e.place ? ' · ' + esc(e.place) : ''}</div><div class="n">${esc(e.title)}</div>${e.memo ? `<div class="m">${esc(e.memo)}</div>` : ''}</div></div>`;
       }).join('') : `<div class="empty">등록된 일정이 없어요</div>`;
     } else if (c.kind === 'habit'){
       const done = (db.habits[c.id] || {})[s] || [];
@@ -2441,7 +2537,7 @@ function renderTime(){
   const now = new Date(); const nowMin = now.getHours() * 60 + now.getMinutes();
   const colsHtml = days.map(d => {
     const s = ymd(d);
-    const evs = db.events.filter(e => schedIds.includes(e.catId) && !e.allDay && e.start === s && e.end === s)
+    const evs = evIn(s, s, schedIds).filter(e => !e.allDay && e.start === s && e.end === s)
       .sort((a, b) => toMin(a.startTime) - toMin(b.startTime));
     // 겹치는 일정은 나란히 배치
     const clusters = []; let active = [];
@@ -2455,7 +2551,7 @@ function renderTime(){
     }
     const blocks = clusters.flatMap(cl => cl.items.map(({e, st, en, lane}) => {
       const col = evColor(e);
-      return `<div class="tv-ev" data-ev="${e.id}" title="${esc(e.startTime + ' ' + e.title)}" style="top:${st / 60 * HOUR_PX + 1}px;height:${Math.max(20, (en - st) / 60 * HOUR_PX - 2)}px;left:calc(${lane}/${cl.n}*100% + 2px);width:calc(100%/${cl.n} - 4px);background:${shade(col, 0.85)};border-left-color:${col};color:${readable(col)}"><b>${esc(e.startTime)}</b>${esc(e.title)}</div>`;
+      return `<div class="tv-ev" ${evAttr(e)} title="${esc(e.startTime + ' ' + e.title)}" style="top:${st / 60 * HOUR_PX + 1}px;height:${Math.max(20, (en - st) / 60 * HOUR_PX - 2)}px;left:calc(${lane}/${cl.n}*100% + 2px);width:calc(100%/${cl.n} - 4px);background:${shade(col, 0.85)};border-left-color:${col};color:${readable(col)}"><b>${esc(e.startTime)}</b>${esc(e.title)}</div>`;
     })).join('');
     return `<div class="tv-col ${s === TODAY ? 'today' : ''}" data-date="${s}">${blocks}${s === TODAY ? `<div class="tv-now" style="top:${nowMin / 60 * HOUR_PX}px"></div>` : ''}</div>`;
   }).join('');
@@ -2621,7 +2717,7 @@ function buildYear(){
   const single = db.activeTab !== 'all' ? cats[0] : null;
   const ys = `${Y}-01-01`, ye = `${Y}-12-31`;
   const evMap = {};
-  for (const e of db.events){
+  for (const e of evIn(ys, ye)){
     const c = catById(e.catId); if (!c || c.kind !== 'schedule' || !cats.includes(c) || e.end < ys || e.start > ye) continue;
     const m = (evMap[c.id] ||= {}); const end = e.end > ye ? ye : e.end;
     for (let d = parse(e.start < ys ? ys : e.start); ymd(d) <= end; d = addDays(d, 1)) m[ymd(d)] = (m[ymd(d)] || 0) + 1;
@@ -2633,7 +2729,7 @@ function buildYear(){
     if (single) info[s] = {...per[0], per};
     else { const k = per.filter(x => x.has).length; info[s] = {has:k > 0, v:cats.length ? k / cats.length : 0, per}; }
   }
-  const yearEvents = db.events.filter(e => { const c = catById(e.catId); return c && c.kind === 'schedule' && cats.includes(c) && e.start <= ye && e.end >= ys; });
+  const yearEvents = evIn(ys, ye).filter(e => { const c = catById(e.catId); return c && c.kind === 'schedule' && cats.includes(c); });
   const kind = single ? single.kind : 'all';
   const unit = kind === 'schedule' ? '건' : kind === 'habit' ? '%' : '일';
   const months = Array.from({length:12}, (_, m) => {
@@ -2741,8 +2837,10 @@ function timelineFor(Y){
   for (const c of cats){
     if (!single && !showOnTimeline(c)) continue;
     if (c.kind === 'schedule'){
-      for (const e of db.events) if (e.catId === c.id && e.start.startsWith(yr)){
-        const sub = e.allDay ? (e.start === e.end ? '종일' : `~ ${fmtShort(e.end)}`) : e.startTime;
+      const seenRep = new Set(); // 반복 일정은 올해 첫 회차만 연표에
+      for (const e of evIn(`${yr}-01-01`, `${yr}-12-31`, [c.id])) if (e.start.startsWith(yr) && !(e._occ && seenRep.has(e.id))){
+        if (e._occ) seenRep.add(e.id);
+        const sub = (e._occ ? repLabel(e.rep, e.start) + ' · ' : '') + (e.allDay ? (e.start === e.end ? '종일' : `~ ${fmtShort(e.end)}`) : e.startTime);
         out[+e.start.slice(5, 7) - 1].push({date:e.start, c, color:evColor(e), title:e.title, sub, ev:e.id});
       }
     } else if (c.kind === 'note'){
@@ -2876,11 +2974,12 @@ function renderAll(){
 }
 
 /* ---------- 일정 모달 ---------- */
-function openEvModal(ev, date, catId, time){
+function openEvModal(ev, date, catId, time, occ = null){
   const schedCats = db.cats.filter(c => c.kind === 'schedule');
   if (!schedCats.length){ alert('일정형 탭이 없어요. 탭 편집에서 일정형 탭을 먼저 추가해 주세요.'); return; }
-  ui.editing = ev ? ev.id : null;
-  $('evTitle').textContent = ev ? '일정 수정' : '일정 등록';
+  ui.editing = ev ? ev.id : null; ui.occ = ev?.rep?.freq ? (occ || ev.start) : null;
+  if (ev && ui.occ && ui.occ !== ev.start){ const D = dayN(ev.end) - dayN(ev.start); ev = {...ev, start:ui.occ, end:fromN(dayN(ui.occ) + D)}; } // 고른 회차의 날짜로 보여 주기
+  $('evTitle').textContent = ev ? (ev.rep?.freq ? '반복 일정 수정' : '일정 수정') : '일정 등록';
   $('evCat').innerHTML = schedCats.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   const defCat = catId || (catById(db.activeTab)?.kind === 'schedule' ? db.activeTab : schedCats[0].id);
   $('evName').value = ev?.title || '';
@@ -2895,6 +2994,7 @@ function openEvModal(ev, date, catId, time){
   $('evDelete').style.visibility = ev ? 'visible' : 'hidden';
   ui.evColor = ev?.color || null; $('evPalette').hidden = true; syncEvColor();
   syncAllDay();
+  ui.rep = ev?.rep?.freq ? JSON.parse(JSON.stringify(ev.rep)) : {freq:'none'}; renderRep();
   $('evModal').hidden = false;
   setTimeout(() => $('evName').focus(), 30);
 }
@@ -2917,14 +3017,95 @@ function saveEv(){
   if (end < start) end = start;
   const data = { catId:$('evCat').value, color:ui.evColor || null, title, start, end, allDay:$('evAllDay').checked,
     startTime:$('evStartTime').value || '09:00', endTime:$('evEndTime').value || '10:00', place:$('evPlace').value.trim(), memo:$('evMemo').value.trim() };
-  if (ui.editing) Object.assign(db.events.find(e => e.id === ui.editing), data);
-  else db.events.push({id:uid(), ...data});
+  repCollect(); const r = ui.rep;
+  data.rep = r.freq && r.freq !== 'none' ? {freq:r.freq, interval:Math.max(1, Math.min(99, +r.interval || 1)), days:r.freq === 'weekly' ? (r.days?.length ? [...r.days].sort() : [parse(start).getDay()]) : undefined,
+    mode:['monthly', 'yearly'].includes(r.freq) ? (r.mode || 'date') : undefined, end:repEndOf(r, start)} : null;
+  if (data.rep?.end?.type === 'date' && data.rep.end.date < start){ alert('반복 종료 날짜가 시작일보다 빨라요.'); return; }
+  const orig = ui.editing && db.events.find(e => e.id === ui.editing);
+  if (orig?.rep?.freq && ui.occ) return askScope('반복 일정 수정', '어떤 일정을 고칠까요?', sc => applyEvEdit(orig, data, sc));
+  if (orig) Object.assign(orig, data); else db.events.push({id:uid(), ...data});
   save(); closeModals(); ui.selected = start; renderAll();
 }
+function repEndOf(r, start){
+  const t = r.end?.type || 'none';
+  if (t === 'date') return {type:'date', date:r.end.date || fromN(dayN(start) + 30)};
+  if (t === 'count') return {type:'count', count:Math.max(1, Math.min(999, +r.end.count || 10))};
+  return {type:'none'};
+}
+function applyEvEdit(orig, data, sc){ // 반복 일정 고치기: 이 일정만 / 이후 / 모두
+  const occ = ui.occ;
+  if (sc === 'one'){ (orig.exdates ||= []).push(occ); db.events.push({id:uid(), ...data, rep:null}); }
+  else if (sc === 'after' && occ !== orig.start){
+    const ex = (orig.exdates || []).filter(x => x >= occ); orig.exdates = (orig.exdates || []).filter(x => x < occ);
+    if (data.rep?.end?.type === 'count' && orig.rep.end?.type === 'count'){ // 횟수로 끝나는 반복은 남은 횟수만 이어 가기
+      let done = 0; for (let n = dayN(orig.start); n < dayN(occ); n++) if (repHit(orig, fromN(n))) done++;
+      data.rep.end = {type:'count', count:Math.max(1, data.rep.end.count - done)};
+    }
+    orig.rep = {...orig.rep, end:{type:'date', date:fromN(dayN(occ) - 1)}}; // 이전 회차까지만
+    db.events.push({id:uid(), ...data, exdates:ex});
+  } else { // 모든 일정 (또는 첫 회차부터 이후 = 전부): 고른 회차에서 옮긴 만큼 시작일도 옮김
+    const shift = dayN(data.start) - dayN(occ), D = dayN(data.end) - dayN(data.start);
+    const start = fromN(dayN(orig.start) + shift);
+    Object.assign(orig, data, {start, end:fromN(dayN(start) + D)});
+    if (shift) orig.exdates = (orig.exdates || []).map(x => fromN(dayN(x) + shift));
+  }
+  save(); closeModals(); ui.selected = data.start; renderAll();
+}
 function deleteEv(){
-  if (!ui.editing || !confirm('이 일정을 삭제할까요?')) return;
+  const orig = ui.editing && db.events.find(e => e.id === ui.editing); if (!orig) return;
+  if (orig.rep?.freq && ui.occ) return askScope('반복 일정 삭제', '어떤 일정을 삭제할까요?', sc => {
+    const occ = ui.occ;
+    if (sc === 'one') (orig.exdates ||= []).push(occ);
+    else if (sc === 'after' && occ !== orig.start){ orig.rep = {...orig.rep, end:{type:'date', date:fromN(dayN(occ) - 1)}}; orig.exdates = (orig.exdates || []).filter(x => x < occ); }
+    else db.events = db.events.filter(e => e.id !== orig.id);
+    save(); closeModals(); renderAll();
+  });
+  if (!confirm('이 일정을 삭제할까요?')) return;
   db.events = db.events.filter(e => e.id !== ui.editing);
   save(); closeModals(); renderAll();
+}
+function askScope(title, q, cb){ $('scopeTitle').textContent = title; $('scopeQ').textContent = q; ui.scopeCb = cb; $('scopeModal').hidden = false; }
+
+/* 반복 설정 칸 (네이버 캘린더처럼: 주기 → 상세 → 반복 종료) */
+const REP_FREQ = [['none', '없음'], ['daily', '매일'], ['weekly', '매주'], ['monthly', '매월'], ['yearly', '매년']];
+const WD_MON = [1, 2, 3, 4, 5, 6, 0];
+function repLabel(r, start){
+  if (!r?.freq || r.freq === 'none') return '반복 안 함';
+  const n = Math.max(1, +r.interval || 1), d = parse(start), k = nthOf(start), nth = k >= 5 ? '마지막' : `${k}번째`;
+  if (r.freq === 'daily') return n > 1 ? `${n}일마다` : '매일';
+  if (r.freq === 'weekly'){ const ds = r.days?.length ? r.days : [d.getDay()]; const w = WD_MON.filter(x => ds.includes(x)).map(x => WD[x]).join('·');
+    return `${n > 1 ? n + '주마다' : '매주'} ${ds.length === 5 && [1, 2, 3, 4, 5].every(x => ds.includes(x)) ? '월-금' : w}`; }
+  if (r.freq === 'monthly') return `${n > 1 ? n + '개월마다' : '매월'} ${r.mode === 'nth' ? `${nth} ${WD[d.getDay()]}요일` : `${d.getDate()}일`}`;
+  return `매년 ${d.getMonth() + 1}월 ${r.mode === 'nth' ? `${nth} ${WD[d.getDay()]}요일` : `${d.getDate()}일`}`;
+}
+function repCollect(){ // 입력 칸의 값을 ui.rep 에 담기
+  const r = ui.rep; if (!r) return;
+  if ($('repN')) r.interval = Math.max(1, Math.min(99, +$('repN').value || 1));
+  if ($('repEndDate')) (r.end ||= {}).date = $('repEndDate').value;
+  if ($('repCount')) (r.end ||= {}).count = Math.max(1, Math.min(999, +$('repCount').value || 1));
+}
+function renderRep(){
+  const r = ui.rep, start = $('evStart').value || ui.selected || TODAY, d = parse(start);
+  const box = $('repBox'); box.classList.toggle('has', r.freq !== 'none');
+  let html = `<div class="rep-tabs">${REP_FREQ.map(([k, l]) => `<button type="button" data-act="repFreq" data-v="${k}" class="${r.freq === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+  if (r.freq !== 'none'){
+    const unit = {daily:'일마다', weekly:'주마다', monthly:'개월마다'}[r.freq];
+    const k = nthOf(start), nth = k >= 5 ? '마지막' : `${k}번째`, wd = WD[d.getDay()];
+    html += '<div class="rep-detail">';
+    if (unit) html += `<div class="rep-row"><input type="number" id="repN" min="1" max="99" value="${r.interval || 1}"> ${unit}<span class="spacer"></span>${r.freq === 'weekly' ? '<button type="button" class="rep-pill" data-act="repWeekdays">월-금</button>' : ''}</div>`;
+    if (r.freq === 'weekly'){ const ds = r.days?.length ? r.days : [d.getDay()];
+      html += `<div class="rep-wd">${WD_MON.map(x => `<button type="button" data-act="repDay" data-v="${x}" class="${ds.includes(x) ? 'on' : ''}">${WD[x]}</button>`).join('')}</div>`; }
+    if (r.freq === 'monthly' || r.freq === 'yearly'){
+      const pre = r.freq === 'yearly' ? `${d.getMonth() + 1}월 ` : '';
+      html += [['date', `${pre}${d.getDate()}일`], ['nth', `${pre}${nth} ${wd}요일`]].map(([m, l]) => `<button type="button" class="rep-opt ${(r.mode || 'date') === m ? 'on' : ''}" data-act="repMode" data-v="${m}">${l}<i>✓</i></button>`).join('');
+    }
+    const et = r.end?.type || 'none';
+    html += `<div class="rep-end"><div class="rep-end-h">반복 종료</div><div class="rep-seg">${[['none', '없음'], ['date', '날짜'], ['count', '횟수']].map(([k2, l]) => `<button type="button" data-act="repEnd" data-v="${k2}" class="${et === k2 ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+    if (et === 'date') html += `<div class="rep-row"><input type="date" id="repEndDate" value="${r.end.date || fromN(dayN(start) + 30)}" min="${start}"> 까지</div>`;
+    if (et === 'count') html += `<div class="rep-row"><input type="number" id="repCount" min="1" max="999" value="${r.end.count || 10}"> 회</div>`;
+    html += `</div><div class="rep-sum">↻ ${esc(repLabel(r, start))}${et === 'date' ? ` · ${fmtShort(r.end.date || fromN(dayN(start) + 30))}까지` : et === 'count' ? ` · ${r.end.count || 10}회` : ''}</div></div>`;
+  }
+  box.innerHTML = html;
 }
 
 /* ---------- 탭(카테고리) 관리 ---------- */
@@ -2955,7 +3136,7 @@ function addCat(){
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'scopeModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -3765,7 +3946,7 @@ document.addEventListener('click', e => {
   }
   const vb = t.closest('.seg button, [data-view-btn]');
   if (vb){ db.view = vb.dataset.view || vb.dataset.viewBtn; ui.tvScroll = null; save(); $('tip').hidden = true; renderAll(); return; }
-  if (t.classList.contains('overlay')){ if (t.id === 'panelWrap') closePanel(); else closeModals(); return; }
+  if (t.classList.contains('overlay')){ if (t.id === 'scopeModal'){ t.hidden = true; ui.scopeCb = null; return; } if (t.id === 'panelWrap') closePanel(); else closeModals(); return; }
 
   switch (act){
     case 'prev': case 'next': shiftView(act === 'prev' ? -1 : 1); return;
@@ -3850,6 +4031,13 @@ document.addEventListener('click', e => {
     case 'deleteLg': deleteLg(); return;
     case 'newEv': openEvModal(null, ui.selected, t.closest('[data-cat]').dataset.cat); return;
     case 'saveEv': saveEv(); return;
+    case 'repFreq': { repCollect(); const v = t.closest('[data-v]').dataset.v; ui.rep.freq = v; if (v === 'weekly' && !ui.rep.days?.length) ui.rep.days = [parse($('evStart').value || TODAY).getDay()]; renderRep(); return; }
+    case 'repDay': { repCollect(); const v = +t.closest('[data-v]').dataset.v; const ds = new Set(ui.rep.days || []); ds.has(v) ? ds.delete(v) : ds.add(v); if (!ds.size) ds.add(v); ui.rep.days = [...ds]; renderRep(); return; }
+    case 'repWeekdays': repCollect(); ui.rep.days = [1, 2, 3, 4, 5]; renderRep(); return;
+    case 'repMode': repCollect(); ui.rep.mode = t.closest('[data-v]').dataset.v; renderRep(); return;
+    case 'repEnd': { repCollect(); const v = t.closest('[data-v]').dataset.v; ui.rep.end = {...(ui.rep.end || {}), type:v}; renderRep(); return; }
+    case 'scopePick': { const cb = ui.scopeCb; ui.scopeCb = null; $('scopeModal').hidden = true; if (cb) cb(t.closest('[data-v]').dataset.v); return; }
+    case 'scopeCancel': ui.scopeCb = null; $('scopeModal').hidden = true; return;
     case 'deleteEv': deleteEv(); return;
     case 'addCat': addCat(); return;
     case 'pickIcon': ui.iconFor = ui.iconFor === cat.id ? null : cat.id; renderCatList(); return;
@@ -3913,7 +4101,7 @@ document.addEventListener('click', e => {
   const cyNew = t.closest('[data-cynew]'); // 여성 탭 주간·일간
   if (cyNew){ ui.selected = cyNew.dataset.cynew; openCyModal(db.activeTab, cyNew.dataset.cynew); return; }
   const evEl = t.closest('[data-ev]');
-  if (evEl){ e.stopPropagation(); openEvModal(db.events.find(x => x.id === evEl.dataset.ev)); return; }
+  if (evEl){ e.stopPropagation(); const ev = db.events.find(x => x.id === evEl.dataset.ev); if (ev) openEvModal(ev, null, null, null, evEl.dataset.occ || null); return; }
 
   const gm = t.closest('[data-gomonth]'); // 연표·통계 → 해당 월 캘린더
   if (gm){ ui.cursor = new Date(ui.cursor.getFullYear(), +gm.dataset.gomonth, 1); db.view = 'month'; save(); $('tip').hidden = true; renderAll(); return; }
@@ -3979,6 +4167,8 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.id === 'evAllDay') return syncAllDay();
+  if (t.id === 'evStart' && ui.rep){ repCollect(); return renderRep(); }
+  if (['repN', 'repEndDate', 'repCount'].includes(t.id)){ repCollect(); return renderRep(); }
   if (t.dataset.shsel){ t.checked ? ui.shopSel.add(t.dataset.shsel) : ui.shopSel.delete(t.dataset.shsel); updateShBar(); return; }
   if (t.dataset.rt && t.closest('#rtModal')){
     const row = t.closest('.rt-row'); const b = ui.rt.draft[ui.rt.key]?.[+row.dataset.i];
@@ -4011,6 +4201,7 @@ document.addEventListener('change', e => {
 
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
+    if (!$('scopeModal').hidden){ $('scopeModal').hidden = true; ui.scopeCb = null; return; }
     if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
