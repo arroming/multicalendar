@@ -286,6 +286,23 @@ input,textarea,select{font:inherit;color:inherit}
 .rd-starbox button.on{color:#f5a400}
 .rd-who{font-size:12px;color:var(--text-faint);margin-top:4px}
 .rd-ro .rd-search,.rd-ro .rd-cbtn{display:none}
+.rd-seg{display:flex;gap:4px;flex-wrap:wrap}
+.rd-seg button{height:30px;padding:0 11px;border:1px solid var(--line-strong);border-radius:15px;background:#fff;font-size:12.5px;font-weight:600;color:#555;cursor:pointer}
+.rd-seg button.on{background:var(--sc);border-color:var(--sc);color:#fff}
+.rd-seg button:disabled{cursor:default}
+.rd-st{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:var(--sc);border-radius:8px;padding:0 6px;line-height:16px;display:inline-block;vertical-align:1px;margin-right:4px}
+.rd-mini{position:relative}
+.rd-mini.st-reading::after{content:'';position:absolute;top:-2px;right:3px;width:7px;height:11px;background:#3d72e3;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
+.rd-mini.st-stopped{opacity:.45;filter:grayscale(1)}
+.rd-now:empty{display:none}
+.rd-now-h{font-size:12.5px;font-weight:700;color:#444;margin:12px 0 6px}
+.rd-now-h small{font-weight:500;color:var(--text-faint);margin-left:4px}
+.rd-now-list{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:thin}
+.rd-now-it{flex:none;width:78px;display:flex;flex-direction:column;gap:5px;align-items:center;border:0;background:none;padding:4px;border-radius:8px;cursor:pointer;text-align:center}
+.rd-now-it:hover{background:var(--bg-soft)}
+.rd-now-it.on{background:#e8effc;box-shadow:inset 0 0 0 2px #3d72e3}
+.rd-now-it .rd-cover,.rd-now-it .rd-nocover{width:52px;height:75px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.rd-now-it b{font-size:11.5px;line-height:1.3;font-weight:600;color:#333;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
 #rdName.need{animation:shake .4s;border-color:var(--sun)}
 @media (max-width:820px){
   .memoview{flex-direction:column}
@@ -1030,12 +1047,14 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="rd-search" id="rdSearchBox">
         <div class="rd-sbar"><input type="search" id="rdQ" placeholder="책 제목이나 지은이로 찾기" autocomplete="off"><button class="btn" data-act="readSearch">찾기</button></div>
         <div class="rd-results" id="rdResults"></div>
+        <div class="rd-now" id="rdNow"></div>
       </div>
       <div class="rd-form">
         <div class="rd-cover-box"><div class="rd-cover-big" id="rdCover"></div>
           <label class="rd-cbtn">표지 사진<input type="file" id="rdFile" accept="image/*" hidden></label><button class="rd-cbtn" data-act="readCoverDel" id="rdCoverDel">표지 지우기</button></div>
         <div class="rd-fields">
           <div class="field"><label>읽은 날</label><input type="date" id="rdDate"></div>
+          <div class="field"><label>상태</label><div class="rd-seg" id="rdStatus"></div></div>
           <div class="field"><label>제목</label><input type="text" id="rdName" maxlength="100" placeholder="책 제목" autocomplete="off"></div>
           <div class="field"><label>글</label><input type="text" id="rdAuthor" maxlength="80" placeholder="지은이" autocomplete="off"></div>
           <div class="field"><label>그림</label><input type="text" id="rdIllus" maxlength="80" placeholder="그린이 (안 써도 돼요)" autocomplete="off"></div>
@@ -2120,8 +2139,8 @@ function renderSummary(){
       const act = planPeople(c.id).map(p => [p, planFor(c.id, p.id, TODAY)]).filter(([, pl]) => pl);
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${act.length ? act.map(([p, pl]) => { const cur = blockAt(planBlocks(pl, TODAY), nowMin()); return `${esc(p.name)} <b>${cur ? esc(blkName(cur)) : '빈 시간'}</b>`; }).join(' · ') : '진행 중인 계획표 없음'}</span>`);
     } else if (c.kind === 'read'){
-      const n = readList(c.id).filter(r => r.pid === myPid() && r.date >= first && r.date <= last).length;
-      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 이번 달 <b>${n}권</b></span>`);
+      const n = readList(c.id).filter(r => r.pid === myPid() && readDone(r) && r.date >= first && r.date <= last).length; const now = readingNow(c.id).length;
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 다 읽은 책 <b>${n}권</b>${now ? ` · 읽는 중 <b>${now}권</b>` : ''}</span>`);
     } else if (c.kind === 'shop'){
       const xs = shItems(c.id).filter(it => it.month === first.slice(0, 7) && it.status !== 'bought');
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 남은 <b>${xs.length}개</b> · 예산 <b>${won(xs.reduce((a, x) => a + (+x.budget || 0), 0))}</b></span>`);
@@ -2205,7 +2224,7 @@ function cellItems(s, dow, opt = {}){
       if (isAll){ const n = readOn(c.id, s).filter(r => r.pid === myPid()).length; if (n) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>${n}권</div>`); }
       else {
         const rs = readOn(c.id, s, true);
-        if (rs.length) html.push(`<div class="rd-cell">${rs.slice(0, 3).map(r => `<span class="rd-mini" data-readid="${r.id}" title="${esc(r.title + (r.name ? ' · ' + r.name : ''))}">${readCover(r)}</span>`).join('')}${rs.length > 3 ? `<b>+${rs.length - 3}</b>` : ''}</div>`);
+        if (rs.length) html.push(`<div class="rd-cell">${rs.slice(0, 3).map(r => `<span class="rd-mini st-${readSt(r)}" data-readid="${r.id}" title="${esc(r.title + ' · ' + READ_ST[readSt(r)][0] +(r.name ? ' · ' + r.name : ''))}">${readCover(r)}</span>`).join('')}${rs.length > 3 ? `<b>+${rs.length - 3}</b>` : ''}</div>`);
         if (rs.length === 1) html.push(`<div class="rd-name" data-readid="${rs[0].id}">${esc(rs[0].title)}</div>`);
       }
     } else if (c.kind === 'shop'){
@@ -2300,7 +2319,7 @@ function renderPanel(){
     } else if (c.kind === 'read'){
       html += `<button class="link" data-act="openRead" data-cat="${c.id}">＋ 추가</button></div>`;
       const rs = readOn(c.id, s);
-      html += rs.length ? rs.map(r => `<div class="rd-line" data-readid="${r.id}">${readCover(r)}<div class="t"><b>${esc(r.title)}</b><span>${esc([r.author, r.publisher].filter(Boolean).join(' · '))}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<em>${esc(r.name || '')}${r.rating ? ' · ' + '★'.repeat(r.rating) : ''}</em></div></div>`).join('') : '<div class="empty">이날 읽은 책이 없어요</div>';
+      html += rs.length ? rs.map(r => `<div class="rd-line" data-readid="${r.id}">${readCover(r)}<div class="t"><b>${readStTag(r)}${esc(r.title)}</b><span>${esc([r.author, r.publisher].filter(Boolean).join(' · '))}</span>${r.note ? `<span>${esc(r.note)}</span>` : ''}<em>${esc(r.name || '')}${r.rating ? ' · ' + '★'.repeat(r.rating) : ''}</em></div></div>`).join('') : '<div class="empty">이날 읽은 책이 없어요</div>';
     } else if (c.kind === 'shop'){
       html += `<button class="link" data-act="shAddOn" data-cat="${c.id}">＋ 추가</button></div>`;
       const xs = shItems(c.id).filter(it => it.status === 'bought' ? it.buy?.date === s : it.date === s).sort(shSort);
@@ -2380,7 +2399,7 @@ function renderTime(){
   if (ac?.kind === 'read'){ // 날짜별 카드: 읽은 책 표지 + 제목
     const cards = days.map(d => {
       const s = ymd(d); const rs = readOn(ac.id, s, true);
-      return `<div class="tv-card" data-readnew="${s}" style="${s === TODAY ? 'background:var(--today);' : ''}cursor:pointer">${rs.map(r => `<div class="rd-line" data-readid="${r.id}">${readCover(r)}<div class="t"><b>${esc(r.title)}</b>${r.author ? `<span>${esc(r.author)}</span>` : ''}${r.rating ? `<span class="rd-stars">${'★'.repeat(r.rating)}</span>` : ''}${readShownMany(ac.id) ? `<em>${esc(r.name || '')}</em>` : ''}</div></div>`).join('') || '<div class="hint2">눌러서 기록하기</div>'}</div>`;
+      return `<div class="tv-card" data-readnew="${s}" style="${s === TODAY ? 'background:var(--today);' : ''}cursor:pointer">${rs.map(r => `<div class="rd-line" data-readid="${r.id}">${readCover(r)}<div class="t"><b>${readStTag(r)}${esc(r.title)}</b>${r.author ? `<span>${esc(r.author)}</span>` : ''}${r.rating ? `<span class="rd-stars">${'★'.repeat(r.rating)}</span>` : ''}${readShownMany(ac.id) ? `<em>${esc(r.name || '')}</em>` : ''}</div></div>`).join('') || '<div class="hint2">눌러서 기록하기</div>'}</div>`;
     }).join('');
     $('timeView').innerHTML = head + `<div class="tv-cards" style="grid-template-columns:${cols}"><div></div>${cards}</div>`;
     return;
@@ -2679,7 +2698,7 @@ function kpisFor(Y){
       k('좋은 날', all.length ? Math.round(good / all.length * 100) : '–', all.length ? '%' : '', '좋아요 이상인 날'), k('최장 연속 기록', streak.best, '일', `지금 ${streak.cur}일째 연속`)].join('');
   }
   if (kind === 'read'){
-    const mine = readList(single.id).filter(r => r.pid === myPid()); const yr = mine.filter(r => r.date.startsWith(String(Y.Y)));
+    const mine = readList(single.id).filter(r => r.pid === myPid() && readDone(r)); const yr = mine.filter(r => r.date.startsWith(String(Y.Y)));
     const au = {}; for (const r of yr) if (r.author) au[r.author] = (au[r.author] || 0) + 1; const top = Object.entries(au).sort((a, b) => b[1] - a[1])[0];
     const rated = yr.filter(r => r.rating); const avg = rated.length ? Math.round(rated.reduce((a, r) => a + r.rating, 0) / rated.length * 10) / 10 : '–';
     return [k('올해 읽은 책', yr.length, '권', `지금까지 ${mine.length}권`), k('이번 달', yr.filter(r => r.date.startsWith(TODAY.slice(0, 7))).length, '권', ''),
@@ -3330,6 +3349,17 @@ function readOn(cid, s, shownOnly = false){
   const ids = shownOnly ? readShownIds(cid) : null;
   return readList(cid).filter(r => r.date === s && (!ids || ids.has(r.pid))).sort((a, b) => (a.created || 0) - (b.created || 0));
 }
+const READ_ST = {reading:['읽는 중', '#3d72e3'], done:['다 읽음', '#14a88a'], stopped:['중단', '#9ea6aa']};
+const readSt = r => READ_ST[r?.status] ? r.status : 'done'; // 상태가 없던 예전 기록은 '다 읽음'
+const readStTag = r => `<i class="rd-st" style="--sc:${READ_ST[readSt(r)][1]}">${READ_ST[readSt(r)][0]}</i>`;
+const readDone = r => readSt(r) === 'done';
+const readKey = r => r.isbn ? 'i:' + r.isbn : 't:' + [r.title, r.author].map(x => String(x || '').replace(/\s/g, '').toLowerCase()).join('|');
+function readingNow(cid, s = null){ // 내가 읽는 중인 책: 그 책의 가장 최근 기록이 '읽는 중' (s 날에 이미 기록한 책은 빼기)
+  const mine = readList(cid).filter(r => r.pid === myPid()); const last = new Map();
+  for (const r of mine){ const k = readKey(r), o = last.get(k); if (!o || r.date > o.date || (r.date === o.date && (r.updated || 0) > (o.updated || 0))) last.set(k, r); }
+  const onDay = new Set(mine.filter(r => r.date === s).map(readKey));
+  return [...last.values()].filter(r => readSt(r) === 'reading' && !onDay.has(readKey(r))).sort((a, b) => b.date.localeCompare(a.date));
+}
 function readCover(r){
   const src = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(r.cover || '') ? r.cover : /^https:\/\//.test(r.coverUrl || '') ? r.coverUrl : '';
   return src ? `<img class="rd-cover" src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="rd-nocover">${esc(String(r.title || '').slice(0, 10))}</span>`;
@@ -3339,8 +3369,10 @@ function renderReadSummary(c){
   const mine = readList(c.id).filter(r => r.pid === myPid());
   let out = ms.map(p => p.me ? `<span class="pill mood-who on" title="내 기록은 항상 보여요">${miniAv(p)}${esc(p.name)} <small>나</small></span>`
     : `<button class="pill mood-who ${ui.readShow.has(p.id) ? 'on' : ''}" data-readwho="${p.id}">${miniAv(p)}${esc(p.name)}의 책 보기</button>`).join('');
-  out += `<span class="pill">${svgIcon('openbook', 'currentColor', 'pico')}${ui.cursor.getMonth()+1}월 내가 읽은 책 <b>${mine.filter(r => r.date >= first && r.date <= last).length}권</b></span>`
-    + `<span class="pill">${yr}년 <b>${mine.filter(r => r.date.startsWith(yr)).length}권</b></span>`;
+  const done = mine.filter(readDone); const now = readingNow(c.id);
+  out += `<span class="pill">${svgIcon('openbook', 'currentColor', 'pico')}${ui.cursor.getMonth()+1}월 다 읽은 책 <b>${done.filter(r => r.date >= first && r.date <= last).length}권</b></span>`
+    + `<span class="pill">${yr}년 <b>${done.filter(r => r.date.startsWith(yr)).length}권</b></span>`
+    + (now.length ? `<span class="pill" title="${esc(now.map(r => r.title).join(', '))}">읽는 중 <b>${now.length}권</b></span>` : '');
   $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">함께 보기</span>` + out;
 }
 function openReadModal(cid, s, id = null){
@@ -3348,8 +3380,8 @@ function openReadModal(cid, s, id = null){
   if (!c){ alert('독서 탭이 없어요. 탭 편집에서 독서형 탭을 먼저 추가해 주세요.'); return; }
   const r = id ? db.read?.[c.id]?.[id] : null;
   const ro = !!(r && r.pid && r.pid !== myPid()); // 가족이 남긴 기록은 보기만
-  ui.read = {cat:c.id, id:r?.id || null, ro, cover:r?.cover || '', coverUrl:r?.coverUrl || '', rating:r?.rating || 0, isbn:r?.isbn || '', results:[], job:null};
-  $('rdTitle').textContent = ro ? `${r.name || '가족'}의 독서 기록` : r ? '읽은 책 고치기' : '읽은 책 기록';
+  ui.read = {cat:c.id, id:r?.id || null, ro, cover:r?.cover || '', coverUrl:r?.coverUrl || '', rating:r?.rating || 0, isbn:r?.isbn || '', status:r ? readSt(r) : 'reading', results:[], job:null, cont:null};
+  $('rdTitle').textContent = ro ? `${r.name || '가족'}의 독서 기록` : r ? '독서 기록 고치기' : '독서 기록';
   $('rdDate').value = r?.date || s || TODAY;
   $('rdName').value = r?.title || ''; $('rdAuthor').value = r?.author || ''; $('rdIllus').value = r?.illus || ''; $('rdPub').value = r?.publisher || ''; $('rdNote').value = r?.note || '';
   for (const k of ['rdDate', 'rdName', 'rdAuthor', 'rdIllus', 'rdPub', 'rdNote']) $(k).disabled = ro;
@@ -3357,8 +3389,21 @@ function openReadModal(cid, s, id = null){
   $('readModal').querySelector('.modal').classList.toggle('rd-ro', ro);
   $('rdDelete').style.visibility = r && !ro ? 'visible' : 'hidden'; $('rdSaveBtn').style.display = ro ? 'none' : '';
   $('rdWho').textContent = r ? `${r.name || ''} 님이 남긴 기록 · ${memoWhen(r.updated || r.created)}` : '';
-  renderReadCover(); renderReadStars(); $('readModal').hidden = false;
+  renderReadCover(); renderReadStars(); renderReadStatus(); renderReadNow(); $('readModal').hidden = false;
   if (!r) setTimeout(() => $('rdQ').focus(), 30);
+}
+function renderReadStatus(){
+  const x = ui.read; $('rdStatus').innerHTML = Object.entries(READ_ST).map(([k, [l, col]]) => `<button type="button" data-act="readStatus" data-v="${k}" class="${x.status === k ? 'on' : ''}" style="--sc:${col}" ${x.ro ? 'disabled' : ''}>${l}</button>`).join('');
+}
+function renderReadNow(){ // 새 기록일 때만: 지금 읽고 있는 책을 눌러 이어서 기록
+  const x = ui.read; const list = x.id ? [] : readingNow(x.cat, $('rdDate').value);
+  $('rdNow').innerHTML = list.length ? `<div class="rd-now-h">지금 읽고 있는 책<small>누르면 이어서 기록해요</small></div><div class="rd-now-list">${list.map(r => `<button type="button" class="rd-now-it ${x.cont === r.id ? 'on' : ''}" data-act="readCont" data-id="${r.id}" title="${esc(r.title)} · ${fmtShort(r.date)}에 마지막 기록">${readCover(r)}<b>${esc(r.title)}</b></button>`).join('')}</div>` : '';
+}
+function readCont(id){ // 가장 최근 기록에서 책 정보·별점을 가져오기 (읽은 날·느낀 점은 그대로)
+  const x = ui.read, r = db.read?.[x.cat]?.[id]; if (!r || x.ro) return;
+  $('rdName').value = r.title || ''; $('rdAuthor').value = r.author || ''; $('rdIllus').value = r.illus || ''; $('rdPub').value = r.publisher || '';
+  Object.assign(x, {cont:id, isbn:r.isbn || '', cover:r.cover || '', coverUrl:r.coverUrl || '', rating:r.rating || 0, status:'reading', job:null});
+  $('rdResults').innerHTML = ''; renderReadCover(); renderReadStars(); renderReadStatus(); renderReadNow();
 }
 function renderReadCover(){
   const x = ui.read; if (!x) return;
@@ -3452,7 +3497,7 @@ async function saveRead(){
   if (ui.read !== x) return;
   const store = ((db.read ||= {})[x.cat] ||= {}); const old = x.id ? store[x.id] : null; const id = x.id || 'r-' + uid(); const now = Date.now();
   store[id] = {...(old || {}), id, date:$('rdDate').value || TODAY, title, author:$('rdAuthor').value.trim(), illus:$('rdIllus').value.trim(), publisher:$('rdPub').value.trim(),
-    isbn:x.isbn || '', cover:x.cover || '', coverUrl:x.cover ? '' : (x.coverUrl || ''), rating:x.rating || 0, note:$('rdNote').value.trim(),
+    isbn:x.isbn || '', cover:x.cover || '', coverUrl:x.cover ? '' : (x.coverUrl || ''), rating:x.rating || 0, status:x.status || 'done', note:$('rdNote').value.trim(),
     pid:old?.pid || myPid(), name:old?.name || myName(), created:old?.created || now, updated:now};
   save(); closeModals(); renderAll();
 }
@@ -3781,6 +3826,8 @@ document.addEventListener('click', e => {
     case 'readPick': readPick(+t.closest('[data-i]').dataset.i); return;
     case 'readSave': saveRead(); return;
     case 'readDel': deleteRead(); return;
+    case 'readStatus': ui.read.status = t.closest('[data-v]').dataset.v; renderReadStatus(); return;
+    case 'readCont': readCont(t.closest('[data-id]').dataset.id); return;
     case 'readCoverDel': ui.read.cover = ''; ui.read.coverUrl = ''; renderReadCover(); return;
     case 'readStar': { const v = +t.closest('[data-v]').dataset.v; ui.read.rating = ui.read.rating === v ? 0 : v; renderReadStars(); return; }
     case 'moodDel': deleteMood(); return;
@@ -3945,6 +3992,7 @@ document.addEventListener('change', e => {
     ui.rt.draft[ui.rt.key] = tplBlocks(tp[which]); renderRt(); return;
   }
   if (t.dataset.mm === 'size' && t.value){ memoCmd('size', t.value); t.value = ''; return; }
+  if (t.id === 'rdDate' && ui.read && !ui.read.id){ renderReadNow(); return; }
   if (t.id === 'rdFile'){ const fl = t.files[0]; t.value = ''; if (fl) readCoverFile(fl); return; }
   if (t.id === 'mmFile'){ const files = [...t.files]; t.value = ''; memoAddImages(files); return; }
   if (t.id === 'shItemList') return syncShRepeatRow();
