@@ -252,6 +252,14 @@ input,textarea,select{font:inherit;color:inherit}
 .who-pick button .av.mini{width:26px;height:26px;font-size:12px}
 .who-pick button.on{border-color:var(--accent);background:var(--accent);color:#fff}
 .who-pick button.on .av.mini{box-shadow:0 0 0 2px #fff}
+.who-pick.sm{gap:4px}
+.who-pick.sm button{height:28px;font-size:12.5px;padding:0 10px 0 3px}
+.who-pick.sm button[data-act=accAll]{padding:0 10px}
+.who-pick.sm button .av.mini{width:22px;height:22px}
+.who-pick button:disabled{cursor:default;opacity:.85}
+.who-pick button small{font-size:10.5px;opacity:.8;color:inherit;font-weight:500}
+.cat-items .who-pick{flex:1;min-width:0}
+.tab .lock{font-size:10px;opacity:.6;margin-left:-3px}
 .who-pick small{font-size:12px;color:var(--text-faint);align-self:center}
 .who-avs{display:inline-flex;vertical-align:-3px;margin-right:3px}
 .who-avs .av.mini{width:15px;height:15px;font-size:8px;box-shadow:0 0 0 1.5px #fff}
@@ -1825,7 +1833,7 @@ const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/d
 const CLOUD = !!(SUPABASE_URL && SUPABASE_KEY);
 const NAMES_KEY = 'multicalendar.names';     // 이 기기에서 로그인했던 이름들
 const LOCAL_ONLY_KEY = 'multicalendar.localOnly';
-const cloud = { sb:null, uid:null, me:null, synced:new Map(), timer:null, pushing:false, remoteDirty:false, channel:null };
+const cloud = { sb:null, uid:null, me:null, synced:new Map(), timer:null, pushing:false, remoteDirty:false, channel:null, access:new Map() };
 
 // 기록 ↔ 서버 한 줄(key)
 function flatten(d){
@@ -1891,11 +1899,20 @@ async function pushChanges(){
   if (!rows.length){ setSync('ok'); return; }
   cloud.pushing = true;
   try {
+    let denied = 0;
     for (let i = 0; i < rows.length; i += 500){
-      const { error } = await cloud.sb.from('records').upsert(rows.slice(i, i + 500), {onConflict:'space_id,key'});
-      if (error) throw error;
+      const part = rows.slice(i, i + 500);
+      const { error } = await cloud.sb.from('records').upsert(part, {onConflict:'space_id,key'});
+      if (!error) continue;
+      if (error.code !== '42501') throw error;
+      for (const r of part){ // 볼 수 없는 탭의 기록은 거절됨 → 그 줄만 빼고 저장
+        const { error:e2 } = await cloud.sb.from('records').upsert([r], {onConflict:'space_id,key'});
+        if (e2?.code === '42501'){ denied++; r.denied = true; } else if (e2) throw e2;
+      }
     }
-    for (const r of rows){ if (r.deleted) cloud.synced.delete(r.key); else cloud.synced.set(r.key, JSON.stringify(r.data)); }
+    if (denied){ console.warn('권한이 없어 저장하지 않은 기록', denied); cloud.remoteDirty = true; }
+    for (const r of rows) if (r.denied){ if (r.deleted) cloud.synced.delete(r.key); else cloud.synced.set(r.key, JSON.stringify(r.data)); r.skip = true; }
+    for (const r of rows){ if (r.skip) continue; if (r.deleted) cloud.synced.delete(r.key); else cloud.synced.set(r.key, JSON.stringify(r.data)); }
     setSync('ok');
   } catch (err){
     console.warn('sync failed', err); cloud.pushing = false;
@@ -1992,6 +2009,38 @@ function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}
 async function loadMembers(){
   try { const { data, error } = await cloud.sb.rpc('family_members'); if (!error && Array.isArray(data)){ cloud.members = data; renderSummary(); } } catch {}
 }
+// 관리자 여부 · 탭별 공개 대상 (005 SQL)
+async function loadRole(){
+  try {
+    const { data, error } = await cloud.sb.rpc('my_role'); if (error || !cloud.me) return;
+    cloud.me.is_admin = !!data?.is_admin; await loadAccess(); renderUser();
+  } catch {}
+}
+async function loadAccess(){
+  cloud.access = new Map(); if (!cloud.me?.is_admin) return;
+  const { data, error } = await cloud.sb.rpc('get_tab_access');
+  if (!error && Array.isArray(data)) for (const r of data) cloud.access.set(r.cat_id, r.profile_ids || []);
+}
+async function setTabAccess(cid, ids){ // ids = null 이면 가족 모두에게
+  const { data, error } = await cloud.sb.rpc('set_tab_access', {p_cat:cid, p_ids:ids});
+  if (error || data?.error){ console.warn(error || data); alert('공개 설정을 저장하지 못했어요. Supabase에 005 SQL을 실행했는지 확인해 주세요.'); return; }
+  ids ? cloud.access.set(cid, ids) : cloud.access.delete(cid); renderCatList(); renderTabs();
+}
+function accessToggle(cid, pid){
+  const others = famMembers().filter(p => !p.me).map(p => p.id);
+  const cur = cloud.access.has(cid) ? cloud.access.get(cid).filter(id => others.includes(id)) : [...others];
+  const next = cur.includes(pid) ? cur.filter(id => id !== pid) : [...cur, pid];
+  setTabAccess(cid, others.every(id => next.includes(id)) ? null : next);
+}
+function accessRow(c){
+  if (!cloud.me?.is_admin) return '';
+  const ms = famMembers(), lim = cloud.access?.get(c.id);
+  const on = p => p.me || !lim || lim.includes(p.id);
+  return `<div class="cat-items"><label>공개</label><div class="who-pick sm">
+    <button type="button" data-act="accAll" class="${lim ? '' : 'on'}" title="가족 모두에게 보여요">모두</button>
+    ${ms.map(p => `<button type="button" data-act="accWho" data-id="${p.id}" class="${on(p) ? 'on' : ''}" ${p.me ? 'disabled title="관리자는 항상 모든 탭을 봐요"' : ''}><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}${p.me ? ' <small>관리자</small>' : ''}</button>`).join('')}
+  </div></div>`;
+}
 async function enterFamily(me){
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
@@ -2005,8 +2054,7 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  if (ensureLedgerTab(db, '.family') | ensureCycleTab(db, '.family') | ensureShopTab(db, '.family') | ensureMoodTab(db, '.family') | ensurePlanTab(db, '.family') | ensureMemoTab(db, '.family') | ensureReadTab(db, '.family') | clearDefaultShopLists(db, '.family')) save();
-  loadMembers();
+  loadMembers(); loadRole();
   if (ensureRepeats()) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
@@ -2174,7 +2222,7 @@ function renderTabs(){
     return `<button class="tab ${on?'active':''}" role="tab" aria-selected="${on}" data-tab="${t.id}">
       ${t.id === 'all'
         ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ALL_ICON}</svg>`
-        : svgIcon(iconOf(t), 'currentColor')}${esc(t.name)}</button>`;
+        : svgIcon(iconOf(t), 'currentColor')}${esc(t.name)}${cloud.me?.is_admin && cloud.access?.has(t.id) ? '<span class="lock" title="일부 가족에게만 공개">🔒</span>' : ''}</button>`;
   }).join('');
 }
 
@@ -3181,6 +3229,7 @@ function renderCatList(){
       </div>
       ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan', 'memo', 'read'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
+      ${accessRow(c)}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
     </div>`).join('');
 }
@@ -4071,7 +4120,9 @@ document.addEventListener('click', e => {
     case 'pfSaveName': pfSaveName(); return;
     case 'pfPinNext': pfPinNext(); return;
     case 'logoutNow': $('profileModal').hidden = true; logout(); return;
-    case 'manage': ui.iconFor = null; renderCatList(); $('catModal').hidden = false; return;
+    case 'manage': ui.iconFor = null; renderCatList(); $('catModal').hidden = false; if (cloud.me?.is_admin) loadAccess().then(renderCatList); return;
+    case 'accAll': setTabAccess(t.closest('[data-cat]').dataset.cat, null); return;
+    case 'accWho': accessToggle(t.closest('[data-cat]').dataset.cat, t.closest('[data-id]').dataset.id); return;
     case 'closeModal': closeModals(); renderAll(); return;
     case 'fab': {
       const ac = catById(db.activeTab);
