@@ -1898,8 +1898,9 @@ async function pushChanges(){
     for (const r of rows){ if (r.deleted) cloud.synced.delete(r.key); else cloud.synced.set(r.key, JSON.stringify(r.data)); }
     setSync('ok');
   } catch (err){
-    console.warn('sync failed', err); setSync('error');
-    cloud.timer = setTimeout(pushChanges, 5000);
+    console.warn('sync failed', err); cloud.pushing = false;
+    if (await sessionLost()) return; // 연결이 끊긴 기기는 저장을 다시 시도하지 않음
+    setSync('error'); cloud.timer = setTimeout(pushChanges, 5000);
   } finally { cloud.pushing = false; }
   if (cloud.remoteDirty && !cloud.timer){ cloud.remoteDirty = false; refreshFromServer(); }
 }
@@ -1927,7 +1928,23 @@ function rerenderSoft(){ // 입력 중인 칸은 건드리지 않고 다시 그�
 }
 async function refreshFromServer(){
   if (!cloud.me || cloud.timer || cloud.pushing) return;
-  try { applyServer(await pullAll()); rerenderSoft(); setSync('ok'); } catch (err){ console.warn(err); setSync('error'); }
+  try {
+    const map = await pullAll();
+    if (!map.size && await sessionLost()) return; // 다른 기기에서 비밀번호를 바꿔 이 기기 연결이 끊긴 경우
+    applyServer(map); rerenderSoft(); setSync('ok');
+  } catch (err){ console.warn(err); setSync('error'); }
+}
+// 이 기기가 아직 가족 계정에 연결돼 있는지 확인하고, 끊겼으면 로그인 화면으로 (기기에 남은 가족 기록도 지움)
+async function sessionLost(){
+  if (!cloud.me) return false;
+  try { const { data, error } = await cloud.sb.rpc('whoami'); if (error || data?.profile_id) return false; } catch { return false; }
+  clearTimeout(cloud.timer); cloud.timer = null;
+  if (cloud.channel){ cloud.sb.removeChannel(cloud.channel); cloud.channel = null; }
+  cloud.me = null; cloud.synced = new Map(); closeModals();
+  try { localStorage.removeItem(`${STORE_KEY}.family`); } catch {}
+  try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
+  renderUser(); renderAll(); showAuth('who', '비밀번호가 바뀌어 이 기기에서 로그아웃됐어요. 새 비밀번호로 다시 로그인해 주세요.');
+  return true;
 }
 function subscribeRealtime(){
   cloud.channel = cloud.sb.channel('records-' + cloud.me.space_id)
@@ -1955,6 +1972,7 @@ async function cloudInit(){
       cloud.uid = session.user.id;
       const { data, error } = await cloud.sb.rpc('whoami');
       if (!error && data && data.profile_id) return enterFamily(data);
+      if (!error) try { localStorage.removeItem(`${STORE_KEY}.family`); } catch {} // 연결이 끊긴 기기: 남은 가족 기록 지우기
     }
     showAuth('who');
   } catch (err){
@@ -3987,7 +4005,8 @@ async function pfPinNext(){
   if (v !== pf.nw){ Object.assign(pf, {step:1, nw:null, msg:'두 번 입력한 비밀번호가 달라요. 새 비밀번호를 다시 입력해 주세요.', err:true}); return openProfile(); }
   const { data, error } = await cloud.sb.rpc('change_pin', {p_old:pf.old, p_new:v});
   if (error || data?.error){ console.warn(error || data); Object.assign(pf, {step:0, old:null, nw:null, msg:error ? PF_NO_SQL : '바꾸지 못했어요. 처음부터 다시 해 주세요.', err:true}); return openProfile(); }
-  ui.pf = null; openProfile(); const m = $('profileBody').querySelector('.hint[style*="--sun"]'); if (m){ m.style.color = '#14a88a'; m.textContent = '비밀번호를 바꿨어요. 다음 로그인부터 새 비밀번호를 쓰세요.'; }
+  ui.pf = null; openProfile(); const m = $('profileBody').querySelector('.hint[style*="--sun"]');
+  if (m){ m.style.color = '#14a88a'; m.textContent = '비밀번호를 바꿨어요.' + (data.logged_out ? ` 다른 기기 ${data.logged_out}대는 로그아웃됐어요.` : ' 다른 기기에서는 새 비밀번호로 로그인해 주세요.'); }
 }
 async function setMyAvatar(key){
   const { data, error } = await cloud.sb.rpc('set_avatar', {p_avatar:key});
