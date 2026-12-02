@@ -257,6 +257,10 @@ input,textarea,select{font:inherit;color:inherit}
 .gl-day:not(.out):hover .gl-add{opacity:1}
 .gl-it{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.3;padding:3px 5px;border-radius:5px;min-width:0;cursor:pointer}
 .gl-it:hover{filter:brightness(.96)}
+.gl-it[draggable=true]{cursor:grab}
+.gl-it.dragging{opacity:.35}
+.gl-day.drop{background:#f2f6fd}
+.gl-drop{position:absolute;left:4px;right:4px;height:3px;border-radius:2px;background:#3d72e3;pointer-events:none;z-index:2}
 .gl-it>i{width:3px;align-self:stretch;border-radius:2px;background:var(--c);flex:none}
 .gl-it .tm{color:var(--text-sub);font-size:11px;flex:none}
 .gl-it .tt{flex:1;min-width:0;overflow:hidden;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
@@ -3541,7 +3545,7 @@ function goalList(cid){
   return Object.values(db.goal?.[cid] || {}).filter(g => g?.id).sort((a, b) => goalRank(a) - goalRank(b)
     || (goalRank(a) === 2 ? (a.to < b.to ? 1 : a.to > b.to ? -1 : 0) : (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)));
 }
-const goalSort = (a, b) => (b.allDay - a.allDay) || String(a.startTime).localeCompare(String(b.startTime)) || String(a.title).localeCompare(String(b.title));
+const goalSort = (a, b) => ((a.ord ?? 1e9) - (b.ord ?? 1e9)) || (b.allDay - a.allDay) || String(a.startTime).localeCompare(String(b.startTime)) || String(a.title).localeCompare(String(b.title));
 const goalItems = (cid, gid) => Object.values(db.goalit?.[cid] || {}).filter(x => x?.id && x.gid === gid);
 const goalItemsOn = (cid, gid, s) => goalItems(cid, gid).filter(x => x.start <= s && s <= (x.end || x.start)).sort(goalSort);
 function goalItemsAt(cid, s){ // 그날의 모든 할 일 (계획이 남아 있는 것만)
@@ -3554,11 +3558,11 @@ function renderGoalSummary(c){
   const gs = goalList(c.id), now = gs.filter(g => goalRank(g) === 0).length, g = db.goal?.[c.id]?.[ui.goalSel];
   $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">계획</span><span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}계획 <b>${gs.length}개</b>${now ? ` · 진행 중 <b>${now}개</b>` : ''}</span>`
     + (g ? `<span class="pill">${esc(g.title)} · 할 일 <b>${goalItems(c.id, g.id).length}개</b></span>` : '')
-    + '<span class="pill">날짜를 누르면 그날 할 일을 등록해요</span>';
+    + '<span class="pill">날짜를 누르면 할 일 등록 · 할 일을 끌어서 순서나 날짜 바꾸기</span>';
 }
 function goalChip(x, s){
   const col = x.color || ACCENT, cont = !x.allDay && x.start !== x.end && s !== x.start;
-  return `<div class="gl-it" data-goalit="${x.id}" style="--c:${col};background:${shade(col, 0.86)}" title="${esc(x.title + ' · ' + goalWhen(x) + (x.place ? ' · ' + x.place : ''))}"><i></i>${x.allDay || cont ? '' : `<span class="tm">${x.startTime}</span>`}<span class="tt">${esc(x.title)}</span>${whoAvs(x)}</div>`;
+  return `<div class="gl-it" draggable="true" data-goalit="${x.id}" style="--c:${col};background:${shade(col, 0.86)}" title="${esc(x.title + ' · ' + goalWhen(x) + (x.place ? ' · ' + x.place : ''))}"><i></i>${x.allDay || cont ? '' : `<span class="tm">${x.startTime}</span>`}<span class="tt">${esc(x.title)}</span>${whoAvs(x)}</div>`;
 }
 function renderGoal(){
   const cid = db.activeTab, gs = goalList(cid);
@@ -3587,6 +3591,56 @@ function renderGoal(){
   view.innerHTML = side + main;
   if (g && ui.goalScroll !== g.id){ ui.goalScroll = g.id; const t = view.querySelector('.gl-day.today'); if (t) t.scrollIntoView({block:'nearest'}); }
 }
+// 할 일을 마우스로 끌어서 같은 날 안에서 순서 바꾸기 · 다른 날로 옮기기
+let gDrag = null;
+function glSlot(day, y){
+  const its = [...day.querySelectorAll('.gl-it[data-goalit]')].filter(x => x.dataset.goalit !== gDrag.id);
+  let i = its.findIndex(x => { const r = x.getBoundingClientRect(); return y < r.top + r.height / 2; });
+  return {its, i:i < 0 ? its.length : i};
+}
+function glMark(day, slot){
+  document.querySelectorAll('.gl-drop').forEach(x => x.remove());
+  document.querySelectorAll('.gl-day.drop').forEach(x => x.classList.remove('drop'));
+  if (!day) return;
+  day.classList.add('drop');
+  const m = document.createElement('div'); m.className = 'gl-drop';
+  const ref = slot.its[slot.i], last = slot.its[slot.its.length - 1], n = day.querySelector('.gl-n');
+  m.style.top = (ref ? ref.offsetTop - 3 : last ? last.offsetTop + last.offsetHeight : n.offsetTop + n.offsetHeight + 1) + 'px';
+  day.appendChild(m);
+}
+document.addEventListener('dragstart', e => {
+  const it = e.target.closest?.('.gl-it[data-goalit]'); if (!it || !it.closest('#memoView')) return;
+  gDrag = {id:it.dataset.goalit, from:it.closest('[data-goalday]')?.dataset.goalday};
+  e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', gDrag.id); } catch {}
+  requestAnimationFrame(() => document.querySelectorAll(`.gl-it[data-goalit="${gDrag?.id}"]`).forEach(x => x.classList.add('dragging')));
+});
+document.addEventListener('dragend', () => { gDrag = null; document.querySelectorAll('.gl-it.dragging').forEach(x => x.classList.remove('dragging')); glMark(null); });
+document.addEventListener('dragover', e => {
+  if (!gDrag) return;
+  const day = e.target.closest?.('.gl-day[data-goalday]');
+  if (!day){ if (gDrag.k){ gDrag.k = null; glMark(null); } return; }
+  e.preventDefault(); e.dataTransfer.dropEffect = 'move';
+  const slot = glSlot(day, e.clientY), k = day.dataset.goalday + ':' + slot.i;
+  if (gDrag.k !== k){ gDrag.k = k; glMark(day, slot); }
+});
+document.addEventListener('drop', e => {
+  if (!gDrag) return;
+  const day = e.target.closest?.('.gl-day[data-goalday]'); if (!day) return;
+  e.preventDefault();
+  const cid = db.activeTab, x = db.goalit?.[cid]?.[gDrag.id], g = x && db.goal?.[cid]?.[x.gid];
+  const slot = glSlot(day, e.clientY); glMark(null); if (!g) return;
+  const to = day.dataset.goalday, dn = dayN(to) - dayN(gDrag.from || x.start);
+  if (dn){ // 다른 날로: 여러 날짜 할 일은 기간째 옮김
+    const ns = fromN(dayN(x.start) + dn), ne = fromN(dayN(x.end || x.start) + dn);
+    if (ns < g.from || ne > g.to){ alert(`계획 기간(${goalD(g.from)} ~ ${goalD(g.to)}) 밖으로는 옮길 수 없어요.`); return; }
+    Object.assign(x, {start:ns, end:ne});
+  }
+  const ids = slot.its.map(el => el.dataset.goalit); ids.splice(slot.i, 0, x.id);
+  const before = ids.map(id => db.goalit[cid][id]?.ord);
+  ids.forEach((id, i) => { const y = db.goalit[cid][id]; if (y) y.ord = i + 1; });
+  if (!dn && ids.every((id, i) => before[i] === i + 1)) return; // 바뀐 게 없음
+  x.by = myName(); x.updated = Date.now(); save(); renderAll();
+});
 function openGoalModal(cid, id = null, from = null){
   cid ||= db.cats.find(c => c.kind === 'goal')?.id;
   if (!cid){ alert('계획 탭이 없어요. 탭 편집에서 계획형 탭을 먼저 추가해 주세요.'); return; }
