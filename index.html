@@ -228,6 +228,43 @@ input,textarea,select{font:inherit;color:inherit}
 .mm-board{flex:1;min-height:0;overflow-y:auto;padding:26px 26px 40px;display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:34px 24px;align-content:start}
 .mm-board-head{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-sub);margin-bottom:-14px}
 .mm-board-head b{color:var(--text);font-size:14px}
+/* 계획: 왼쪽 계획 목록 + 오른쪽 기간 달력 */
+.app[data-goal] .weekdays,.app[data-goal] .grid,.app[data-goal] .timeview,.app[data-goal] .yearview{display:none !important}
+.app[data-goal] .memoview{display:flex}
+.gl-st{display:inline-block;font-style:normal;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:9px;margin-right:5px;vertical-align:1px;background:#eee;color:#888}
+.gl-st.now{background:#e3f4ea;color:#17844f}
+.gl-st.soon{background:#e8effc;color:#3d72e3}
+.gl-item.end b{color:var(--text-sub)}
+.gl-head{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.gl-ttl{min-width:0}
+.gl-ttl h2{margin:0;font-size:17px;line-height:1.35;word-break:break-word}
+.gl-ttl .sub{font-size:12.5px;color:var(--text-sub);margin-top:3px}
+.gl-wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--text-sub);text-align:center;padding:6px 0;scrollbar-gutter:stable}
+.gl-wd .sun,.gl-n.sun{color:var(--sun)}
+.gl-wd .sat,.gl-n.sat{color:#3d72e3}
+.gl-cal{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(108px,auto);align-content:start}
+.gl-day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:5px 4px 6px;min-width:0;display:flex;flex-direction:column;gap:3px;cursor:pointer;position:relative}
+.gl-day:nth-child(7n){border-right:0}
+.gl-day:hover{background:#fbfbfd}
+.gl-day.out{background:repeating-linear-gradient(135deg,#f7f8f9 0 6px,#f1f2f4 6px 12px);cursor:default}
+.gl-day.out .gl-n{color:var(--text-faint)!important;font-weight:500}
+.gl-day.today{background:var(--today)}
+.gl-day.edge{box-shadow:inset 0 3px 0 #3d72e3}
+.gl-n{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;padding:0 4px;min-height:20px}
+.gl-n .m{font-size:11px;font-weight:700;color:#3d72e3}
+.gl-n .hol{font-size:10.5px;font-weight:500;color:var(--sun);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-n .gl-add{margin-left:auto;color:var(--text-faint);opacity:0;font-size:14px;line-height:1}
+.gl-day:not(.out):hover .gl-add{opacity:1}
+.gl-it{display:flex;align-items:center;gap:4px;font-size:12px;line-height:1.3;padding:3px 5px;border-radius:5px;min-width:0;cursor:pointer}
+.gl-it:hover{filter:brightness(.96)}
+.gl-it>i{width:3px;align-self:stretch;border-radius:2px;background:var(--c);flex:none}
+.gl-it .tm{color:var(--text-sub);font-size:11px;flex:none}
+.gl-it .tt{flex:1;min-width:0;overflow:hidden;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.gl-it .who-avs{flex:none}
+.gl-pg{margin:2px 0 10px}
+.gl-pgh{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.gl-pgh button.go{border:0;background:none;padding:0;font-weight:700;font-size:13px;color:#333;text-align:left;cursor:pointer}
+.gl-pgh small{font-weight:500;color:var(--text-faint)}
 .pad{--pc:#fff27a;position:relative;aspect-ratio:1/1;border:0;border-radius:2px;text-align:left;padding:24px 16px 12px;background:var(--pc);box-shadow:0 1px 2px rgba(0,0,0,.13),0 6px 14px rgba(0,0,0,.08);display:flex;flex-direction:column;gap:5px;cursor:pointer;transition:transform .15s,box-shadow .15s;font:inherit;color:#2a2a2a;min-width:0}
 .pad:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 2px 4px rgba(0,0,0,.14),0 12px 22px rgba(0,0,0,.12)}
 .pad b{font-size:15.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
@@ -364,6 +401,15 @@ input,textarea,select{font:inherit;color:inherit}
   .mm-board{grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 16px;padding:22px 16px 30px}
   .mm-main{margin:0;border:0;border-radius:0}
   .mm-back{display:inline-flex}
+  .memoview.goalv:not(.editing) .mm-side{flex:1;border-bottom:0}
+  .memoview.goalv:not(.editing) .mm-list{display:flex}
+  .memoview.goalv:not(.editing) .gl-main{display:none}
+  .gl-head{padding:8px 10px}
+  .gl-head .mm-back{padding:0 4px}
+  .gl-cal{grid-auto-rows:minmax(84px,auto)}
+  .gl-day{padding:4px 2px 5px;gap:2px}
+  .gl-it{font-size:11px;padding:2px 3px}
+  .gl-it .tm,.gl-it .who-avs,.gl-n .hol{display:none}
   .mm-tools{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
   .mm-tools::-webkit-scrollbar{display:none}
   .mm-editor{padding:14px 16px 60px}
@@ -1012,7 +1058,7 @@ input,textarea,select{font:inherit;color:inherit}
     <div class="modal-head"><h3 id="evTitle">일정 등록</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
       <div class="field"><label>제목</label><input type="text" id="evName" placeholder="일정을 입력하세요"></div>
-      <div class="field"><label>탭</label><select id="evCat"></select></div>
+      <div class="field" id="evCatRow"><label>탭</label><select id="evCat"></select></div>
       <div class="field" style="align-items:start"><label style="padding-top:6px">누구</label><div class="who-pick" id="evWho"></div></div>
       <div class="field" style="align-items:start"><label style="padding-top:7px">색상</label>
         <div>
@@ -1027,15 +1073,32 @@ input,textarea,select{font:inherit;color:inherit}
           <label class="toggle" style="margin-top:8px"><input type="checkbox" id="evAllDay"> 종일</label>
         </div>
       </div>
-      <div class="field" style="align-items:start"><label style="padding-top:7px">반복</label><div class="rep-box" id="repBox"></div></div>
+      <div class="field" id="evRepRow" style="align-items:start"><label style="padding-top:7px">반복</label><div class="rep-box" id="repBox"></div></div>
       <div class="field"><label>장소</label><input type="text" id="evPlace" placeholder="장소"></div>
-      <div class="field" style="align-items:start"><label style="padding-top:8px">설명</label><textarea id="evMemo" placeholder="일정에 필요한 설명을 남기세요"></textarea></div>
+      <div class="field" style="align-items:start"><label style="padding-top:8px" id="evMemoLbl">설명</label><textarea id="evMemo" placeholder="일정에 필요한 설명을 남기세요"></textarea></div>
     </div>
     <div class="modal-foot">
       <button class="btn danger" data-act="deleteEv" id="evDelete">삭제</button>
       <div class="spacer"></div>
       <button class="btn" data-act="closeModal">취소</button>
       <button class="btn primary" data-act="saveEv">✓ 저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- 계획: 기간 + 하고 싶은 일 -->
+<div class="overlay" id="goalModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" style="max-width:460px">
+    <div class="modal-head"><h3 id="goalTitle">새 계획</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-body">
+      <div class="field"><label>기간</label><div class="row" style="flex-wrap:nowrap"><input type="date" id="goalFrom"><span style="flex:none">~</span><input type="date" id="goalTo"></div></div>
+      <div class="field"><label>할 일</label><input type="text" id="goalName" maxlength="40" placeholder="예: 겨울방학 동안 영어 단어 300개 외우기" autocomplete="off"></div>
+      <p class="hint" id="goalHint" style="margin:0"></p>
+    </div>
+    <div class="modal-foot">
+      <div class="spacer"></div>
+      <button class="btn" data-act="closeModal">취소</button>
+      <button class="btn primary" data-act="saveGoal">✓ 저장</button>
     </div>
   </div>
 </div>
@@ -1230,10 +1293,10 @@ input,textarea,select{font:inherit;color:inherit}
   <div class="modal wide" role="dialog" aria-modal="true">
     <div class="modal-head"><h3>탭(카테고리) 편집</h3><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body">
-      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분, <b>계획표형</b>은 사람별 24시간 생활 계획표, <b>메모형</b>은 자유롭게 쓰는 메모장, <b>독서형</b>은 날짜별로 읽은 책 기록(표지·별점)입니다. 항목은 쉼표로 구분해 입력하세요.</p>
+      <p class="hint">이름·아이콘은 바로 반영됩니다. 색상은 일정마다 따로 지정해요. <b>일정형</b>은 시간/기간이 있는 일정, <b>체크형</b>은 매일 체크하는 습관, <b>기록형</b>은 날짜별 메모(식단·회고 등), <b>가계부형</b>은 입금·출금·저축 내역, <b>생리주기형</b>은 생리 기간 기록과 다음 주기 예측, <b>구매목록형</b>은 사기 전에 적어 두는 목록(구매 결정 시 가계부로 연결), <b>기분형</b>은 가족이 각자 남기는 오늘의 기분, <b>계획형</b>은 기간을 정해 두고 날짜별로 할 일을 세우는 계획, <b>메모형</b>은 자유롭게 쓰는 메모장, <b>독서형</b>은 날짜별로 읽은 책 기록(표지·별점)입니다. 항목은 쉼표로 구분해 입력하세요.</p>
       <div id="catList"></div>
       <div class="addcat">
-        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option><option value="plan">계획표형</option><option value="memo">메모형</option><option value="read">독서형</option></select>
+        <select id="newKind"><option value="schedule">일정형</option><option value="habit">체크형</option><option value="note">기록형</option><option value="ledger">가계부형</option><option value="cycle">생리주기형</option><option value="shop">구매목록형</option><option value="mood">기분형</option><option value="goal">계획형</option><option value="memo">메모형</option><option value="read">독서형</option></select>
         <button class="btn" data-act="addCat">＋ 탭 추가</button>
       </div>
     </div>
@@ -1284,8 +1347,8 @@ input,textarea,select{font:inherit;color:inherit}
       src      : {kind:'shop', cat, item} 구매 목록에서 넘어온 내역 → 양쪽 연결 (삭제·수정 시 함께 반영)
    ========================================================= */
 const STORE_KEY = 'multicalendar.v1';
-const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형', plan:'계획표형', memo:'메모형', read:'독서형'};
-const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile', plan:'clock', memo:'pen', read:'openbook'};
+const KIND_LABEL = {schedule:'일정형', habit:'체크형', note:'기록형', ledger:'가계부형', cycle:'생리주기형', shop:'구매목록형', mood:'기분형', plan:'계획표형', goal:'계획형', memo:'메모형', read:'독서형'};
+const KIND_ICON = {schedule:'calendar', habit:'check', note:'book', ledger:'wallet', cycle:'flower', shop:'cart', mood:'smile', plan:'clock', goal:'flag', memo:'pen', read:'openbook'};
 // 가계부
 const LG_TYPES = {in:['입금','#3d72e3'], out:['출금','#e9506f'], save:['저축','#14a88a']};
 const LG_METHODS = {cash:'현금', card:'카드', etc:'기타'};
@@ -1676,7 +1739,7 @@ function seed(){
   const cats = [
     {id:'c-mood', name:'기분', kind:'mood', icon:'smile', items:[], timeline:false},
     {id:'c-sch', name:'일정', kind:'schedule', icon:'calendar', items:[], timeline:true},
-    {id:'c-plan', name:'계획표', kind:'plan', icon:'clock', items:[], timeline:false},
+    {id:'c-plan', name:'계획', kind:'goal', icon:'flag', items:[], timeline:false},
     {id:'c-hab', name:'습관', kind:'habit', icon:'check', items:habitItems},
     {id:'c-meal', name:'식단', kind:'note', icon:'meal', items:meal, timeline:false},
     {id:'c-ledger', name:'가계부', kind:'ledger', icon:'wallet', items:[], timeline:false},
@@ -1758,10 +1821,17 @@ function ensurePlanTab(d, where = ''){
   const flag = 'multicalendar.planTab' + where;
   let done = false; try { done = localStorage.getItem(flag) === '1'; localStorage.setItem(flag, '1'); } catch {}
   d.plan ||= {};
-  if (done || d.cats.some(c => c.kind === 'plan')) return false;
+  if (done || d.cats.some(c => c.kind === 'plan' || c.kind === 'goal')) return false;
   const i = d.cats.findIndex(c => c.kind === 'schedule');
-  d.cats.splice(i >= 0 ? i + 1 : d.cats.length, 0, {id:'c-plan', name:'계획표', kind:'plan', icon:'clock', items:[], timeline:false});
+  d.cats.splice(i >= 0 ? i + 1 : d.cats.length, 0, {id:'c-plan', name:'계획', kind:'goal', icon:'flag', items:[], timeline:false});
   return true;
+}
+// 예전 계획표(24시간 생활 계획표) 탭은 '계획' 탭(기간 계획)으로 바꿈. 예전 계획표 기록(db.plan)은 지우지 않고 그대로 둠
+function migrateGoal(d){
+  let ch = false;
+  for (const c of d.cats || []) if (c.kind === 'plan'){ c.kind = 'goal'; if (c.name === '계획표') c.name = '계획'; if (!c.icon || c.icon === 'clock') c.icon = 'flag'; ch = true; }
+  d.goal ||= {}; d.goalit ||= {};
+  return ch;
 }
 // 메모 탭이 생기기 전의 기록에 메모 탭을 한 번만 맨 뒤에 넣어 줌
 function ensureMemoTab(d, where = ''){
@@ -1816,7 +1886,7 @@ function ensureLedgerTab(d, where = ''){
 /* ---------- 상태 ---------- */
 let db;
 try { db = JSON.parse(localStorage.getItem(STORE_KEY)) || seed(); } catch { db = seed(); }
-if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | ensurePlanTab(db) | ensureMemoTab(db) | ensureReadTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
+if (ensureLedgerTab(db) | ensureCycleTab(db) | ensureShopTab(db) | ensureMoodTab(db) | ensurePlanTab(db) | migrateGoal(db) | ensureMemoTab(db) | ensureReadTab(db) | clearDefaultShopLists(db) | ensureRepeats()) try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch {}
 const cacheKey = () => cloud.me ? `${STORE_KEY}.family` : STORE_KEY;
 const saveLocal = () => { try { localStorage.setItem(cacheKey(), JSON.stringify(db)); } catch {} };
 const save = () => { saveLocal(); if (cloud.me) scheduleSync(); };
@@ -1858,10 +1928,12 @@ function flatten(d){
   for (const [cid, plans] of Object.entries(d.plan || {})) for (const [id, v] of Object.entries(plans || {})) m.set(`plan:${cid}:${id}`, v);
   for (const [cid, ms] of Object.entries(d.memo || {})) for (const [id, v] of Object.entries(ms || {})) if (v?.id) m.set(`memo:${cid}:${id}`, v);
   for (const [cid, rs] of Object.entries(d.read || {})) for (const [id, v] of Object.entries(rs || {})) if (v?.id) m.set(`read:${cid}:${id}`, v);
+  for (const [cid, gs] of Object.entries(d.goal || {})) for (const [id, v] of Object.entries(gs || {})) if (v?.id) m.set(`goal:${cid}:${id}`, v);
+  for (const [cid, xs] of Object.entries(d.goalit || {})) for (const [id, v] of Object.entries(xs || {})) if (v?.id) m.set(`goalit:${cid}:${id}`, v);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, plan:{}, memo:{}, read:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, cycle:{}, shop:{}, mood:{}, plan:{}, goal:{}, goalit:{}, memo:{}, read:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -1872,6 +1944,8 @@ function unflatten(m, prefs){
     else if (kind === 'cycle') (d.cycle[a] ||= {})[b] = 1;
     else if (kind === 'memo'){ if (v) (d.memo[a] ||= {})[b] = v; }
     else if (kind === 'read'){ if (v) (d.read[a] ||= {})[b] = v; }
+    else if (kind === 'goal'){ if (v) (d.goal[a] ||= {})[b] = v; }
+    else if (kind === 'goalit'){ if (v) (d.goalit[a] ||= {})[b] = v; }
     else if (kind === 'plan') (d.plan[a] ||= {})[b] = v;
     else if (kind === 'mood'){ const [pid, s] = b.split('.'); ((d.mood[a] ||= {})[pid] ||= {})[s] = v; }
     else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
@@ -1934,6 +2008,7 @@ async function pullAll(){
 function applyServer(map){
   cloud.synced = new Map([...map].map(([k, v]) => [k, JSON.stringify(v)]));
   db = unflatten(map, {activeTab:db?.activeTab, view:db?.view});
+  if (migrateGoal(db) && cloud.me) scheduleSync(); // 예전 계획표 탭 → 계획 탭 (가족 모두에게 반영)
   saveLocal();
 }
 function rerenderSoft(){ // 입력 중인 칸은 건드리지 않고 다시 그리기
@@ -2004,7 +2079,7 @@ async function ensureSession(){
   if (error) throw error;
   cloud.uid = data.user.id;
 }
-function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; d.plan = {}; d.memo = {}; d.read = {}; return d; }
+function emptyDb(){ const d = seed(); d.events = []; d.habits = {}; d.notes = {}; d.ledger = {}; d.cycle = {}; d.shop = {'c-shop':{lists:{}, items:{}, reps:{}}}; d.mood = {}; d.plan = {}; d.goal = {}; d.goalit = {}; d.memo = {}; d.read = {}; return d; }
 // 가족 구성원 이름·프로필 (다른 가족의 기분 보기에 사용)
 async function loadMembers(){
   try { const { data, error } = await cloud.sb.rpc('family_members'); if (!error && Array.isArray(data)){ cloud.members = data; renderSummary(); } } catch {}
@@ -2240,6 +2315,7 @@ function renderSummary(){
   if (acS?.kind === 'mood') return renderMoodSummary(acS);
   if (acS?.kind === 'plan') return renderPlanSummary(acS);
   if (acS?.kind === 'memo') return renderMemoSummary(acS);
+  if (acS?.kind === 'goal') return renderGoalSummary(acS);
   if (acS?.kind === 'read') return renderReadSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
   const out = [];
@@ -2275,6 +2351,9 @@ function renderSummary(){
     } else if (c.kind === 'plan'){
       const act = planPeople(c.id).map(p => [p, planFor(c.id, p.id, TODAY)]).filter(([, pl]) => pl);
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${act.length ? act.map(([p, pl]) => { const cur = blockAt(planBlocks(pl, TODAY), nowMin()); return `${esc(p.name)} <b>${cur ? esc(blkName(cur)) : '빈 시간'}</b>`; }).join(' · ') : '진행 중인 계획표 없음'}</span>`);
+    } else if (c.kind === 'goal'){
+      const now = goalList(c.id).filter(g => goalRank(g) === 0).length, n = goalItemsAt(c.id, TODAY).length;
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 진행 중 <b>${now}개</b>${n ? ` · 오늘 할 일 <b>${n}개</b>` : ''}</span>`);
     } else if (c.kind === 'read'){
       const n = readList(c.id).filter(r => r.pid === myPid() && readDone(r) && r.date >= first && r.date <= last).length; const now = readingNow(c.id).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} 다 읽은 책 <b>${n}권</b>${now ? ` · 읽는 중 <b>${now}권</b>` : ''}</span>`);
@@ -2421,6 +2500,8 @@ function cellItems(s, dow, opt = {}){
         const shown = moodShown(c.id); const ps = shown.map(p => [p, moodOf(c.id, p.id, s)]).filter(([, v]) => v && MOOD_BY[v.m]);
         if (ps.length) html.push(`<div class="mood-cell ${shown.length > 1 ? 'multi' : ''}">${ps.map(([p, v]) => `<span class="mf" title="${esc(p.name)} · ${MOOD_BY[v.m].label}${v.note ? ' · ' + esc(v.note) : ''}">${moodSvg(v.m, 40)}<i>${shown.length > 1 ? esc(p.name) : MOOD_BY[v.m].label}</i></span>`).join('')}</div>`);
       }
+    } else if (c.kind === 'goal'){
+      for (const x of goalItemsAt(c.id, s)) html.push(`<div class="chip soft" data-goalit="${x.id}" title="${esc(x.title)}">${svgIcon(iconOf(c), 'currentColor', 'cico')}${esc(x.title)}</div>`);
     } else if (c.kind === 'read'){
       if (isAll){ const n = readOn(c.id, s).filter(r => r.pid === myPid()).length; if (n) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>${n}권</div>`); }
       else {
@@ -2440,6 +2521,7 @@ function cellItems(s, dow, opt = {}){
 
 function renderGrid(){
   const Y = ui.cursor.getFullYear(), M = ui.cursor.getMonth();
+  if (catById(db.activeTab)?.kind === 'goal'){ $('monthLabel').textContent = '계획'; return renderGoal(); }
   if (db.view === 'year'){ $('monthLabel').textContent = `${Y}년`; return renderYear(); }
   if (catById(db.activeTab)?.kind === 'memo'){ $('monthLabel').textContent = '메모장'; return renderMemo(); }
   if (db.view === 'day' || db.view === 'week') return renderTime();
@@ -2513,6 +2595,12 @@ function renderPanel(){
       const rows = planPeople(c.id).map(p => [p, planFor(c.id, p.id, s)]).filter(([, pl]) => pl);
       html += rows.length ? rows.map(([p, pl]) => { const bs = planBlocks(pl, s); const cur = s === TODAY ? blockAt(bs, nowMin()) : null;
         return `<div class="mood-fam-row">${miniAv(p)}<div><b>${esc(p.name)}</b> · ${esc(pl.name)}<div class="n">${planKeyLabel(planKeyFor(pl, s))} 하루 틀 ${bs.length}칸${cur ? ` · 지금 ${esc(blkName(cur))}` : ''}</div></div></div>`; }).join('') : '<div class="empty">이날은 계획표가 없어요</div>';
+    } else if (c.kind === 'goal'){
+      html += `</div>`;
+      const gs = goalList(c.id).filter(g => g.from <= s && s <= g.to);
+      html += gs.length ? gs.map(g => `<div class="gl-pg"><div class="gl-pgh"><button class="go" data-act="goalGo" data-cat="${c.id}" data-gid="${g.id}">${esc(g.title)} ›</button><small>${goalD(g.from)} ~ ${goalD(g.to)}</small><span class="spacer"></span><button class="link" data-act="goalAddOn" data-cat="${c.id}" data-gid="${g.id}" data-date="${s}">＋ 추가</button></div>`
+        + (goalItemsOn(c.id, g.id, s).map(x => `<div class="ev" data-goalit="${x.id}"><span class="stripe" style="background:${x.color || ACCENT}"></span><div style="min-width:0"><div class="t">${goalWhen(x)}${x.place ? ' · ' + esc(x.place) : ''}</div><div class="n">${whoAvs(x)}${esc(x.title)}</div>${x.memo ? `<div class="m">${esc(x.memo)}</div>` : ''}</div></div>`).join('') || '<div class="empty">이날 할 일이 없어요</div>') + '</div>').join('')
+        : '<div class="empty">이날은 계획 기간이 아니에요</div>';
     } else if (c.kind === 'mood'){
       html += `<button class="link" data-act="openMood" data-cat="${c.id}">기록하기</button></div>`;
       html += moodMembers(c.id).map(p => [p, moodOf(c.id, p.id, s)]).filter(([p, v]) => v || p.me).map(([p, v]) => { const m = v && MOOD_BY[v.m];
@@ -2541,6 +2629,7 @@ function panelHas(c, s){ // 팝업 탭의 '기록 있음' 점
   if (c.kind === 'shop') return shItems(c.id).some(it => it.status === 'bought' ? it.buy?.date === s : it.date === s);
   if (c.kind === 'plan') return planPeople(c.id).some(p => planFor(c.id, p.id, s));
   if (c.kind === 'read') return readOn(c.id, s).length > 0;
+  if (c.kind === 'goal') return goalItemsAt(c.id, s).length > 0;
   return catDay(c, s, {}).has;
 }
 function panelGo(id, dir = 0){
@@ -2809,6 +2898,7 @@ function catDay(c, s, evMap){
   if (c.kind === 'cycle'){ const on = !!cyDays(c.id)[s]; return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
   if (c.kind === 'memo'){ const n = memoList(c.id).filter(m => ymd(new Date(m.updated || 0)) === s).length; return {has:n > 0, v:Math.min(1, n / 2), n, total:n}; }
   if (c.kind === 'plan'){ const on = planList(c.id).some(p => p.from <= s && s <= p.to); return {has:on, v:on ? 1 : 0, n:on ? 1 : 0, total:1}; }
+  if (c.kind === 'goal'){ const n = goalItemsAt(c.id, s).length; return {has:n > 0, v:Math.min(1, n / 2), n, total:n}; }
   if (c.kind === 'mood'){ const v = moodOf(c.id, myPid(), s); const m = v && MOOD_BY[v.m]; return {has:!!m, v:m ? m.score / 8 : 0, n:m ? 1 : 0, total:1, mood:m ? v.m : null}; }
   if (c.kind === 'read'){ const n = readOn(c.id, s).filter(r => r.pid === myPid()).length; return {has:n > 0, v:Math.min(1, n / 2), n, total:n}; }
   if (c.kind === 'shop'){ const n = shItems(c.id).filter(it => it.status === 'bought' && it.buy?.date === s).length; return {has:n > 0, v:Math.min(1, n / 3), n, total:n}; }
@@ -3073,6 +3163,7 @@ function renderAll(){
   document.querySelector('.app').dataset.view = db.view;
   document.querySelector('.app').toggleAttribute('data-shop', catById(db.activeTab)?.kind === 'shop');
   document.querySelector('.app').toggleAttribute('data-memo', catById(db.activeTab)?.kind === 'memo');
+  document.querySelector('.app').toggleAttribute('data-goal', catById(db.activeTab)?.kind === 'goal');
   if (ensureRepeats()) save(); // 앱을 켜 둔 채 달이 바뀐 경우
   document.querySelectorAll('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === db.view));
   renderTabs(); renderSummary(); renderGrid(); renderPanel();
@@ -3082,6 +3173,7 @@ function renderAll(){
 function openEvModal(ev, date, catId, time, occ = null){
   const schedCats = db.cats.filter(c => c.kind === 'schedule');
   if (!schedCats.length){ alert('일정형 탭이 없어요. 탭 편집에서 일정형 탭을 먼저 추가해 주세요.'); return; }
+  evMode(false);
   ui.editing = ev ? ev.id : null; ui.occ = ev?.rep?.freq ? (occ || ev.start) : null;
   if (ev && ui.occ && ui.occ !== ev.start){ const D = dayN(ev.end) - dayN(ev.start); ev = {...ev, start:ui.occ, end:fromN(dayN(ui.occ) + D)}; } // 고른 회차의 날짜로 보여 주기
   $('evTitle').textContent = ev ? (ev.rep?.freq ? '반복 일정 수정' : '일정 수정') : '일정 등록';
@@ -3117,6 +3209,7 @@ function syncEvColor(){ // 일정별 색상 선택 (열 = 색상 계열, 행 = �
 }
 function syncAllDay(){ const on = $('evAllDay').checked; $('evStartTime').style.display = $('evEndTime').style.display = on ? 'none' : ''; }
 function saveEv(){
+  if (ui.gi) return saveGoalItem();
   const title = $('evName').value.trim();
   if (!title){ $('evName').focus(); $('evName').style.borderColor = 'var(--sun)'; return; }
   let start = $('evStart').value || ui.selected, end = $('evEnd').value || start;
@@ -3159,6 +3252,7 @@ function applyEvEdit(orig, data, sc){ // 반복 일정 고치기: 이 일정만 
   save(); closeModals(); ui.selected = data.start; renderAll();
 }
 function deleteEv(){
+  if (ui.gi) return deleteGoalItem();
   const orig = ui.editing && db.events.find(e => e.id === ui.editing); if (!orig) return;
   if (orig.rep?.freq && ui.occ) return askScope('반복 일정 삭제', '어떤 일정을 삭제할까요?', sc => {
     const occ = ui.occ;
@@ -3227,7 +3321,7 @@ function renderCatList(){
         <button class="mini" data-act="moveDown" ${i === db.cats.length - 1 ? 'disabled' : ''} title="아래로">↓</button>
         <button class="mini" data-act="delCat" title="삭제" style="color:var(--sun)">🗑</button>
       </div>
-      ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan', 'memo', 'read'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
+      ${!['habit', 'ledger', 'cycle', 'shop', 'mood', 'plan', 'goal', 'memo', 'read'].includes(c.kind) ? `<div class="cat-items"><label>연표</label><label class="toggle" style="width:auto;color:var(--text)"><input type="checkbox" data-field="timeline" ${showOnTimeline(c) ? 'checked' : ''}> 전체 탭 연표에 표시</label></div>` : ''}
       ${c.kind === 'habit' || c.kind === 'note' ? `<div class="cat-items"><label>${c.kind === 'habit' ? '체크 항목' : '기록 항목'}</label><input type="text" data-field="items" value="${esc(c.items.map(x => x.name).join(', '))}" placeholder="${c.kind === 'habit' ? '예: 운동, 독서, 물 2L' : '예: 아침, 점심, 저녁'}"></div>` : ''}
       ${accessRow(c)}
       ${ui.iconFor === c.id ? `<div class="icons" style="color:var(--accent)">${Object.keys(ICONS).map(k => `<button data-act="setIcon" data-icon="${k}" class="${k === iconOf(c) ? 'sel' : ''}" aria-label="${k}">${svgIcon(k, 'currentColor', '')}</button>`).join('')}</div>` : ''}
@@ -3235,16 +3329,16 @@ function renderCatList(){
 }
 function addCat(){
   const kind = $('newKind').value;
-  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[], plan:[], memo:[], read:[]};
-  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분', plan:'계획표', memo:'메모', read:'독서'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
-  if (['ledger', 'cycle', 'shop', 'mood', 'plan', 'memo', 'read'].includes(kind)) c.timeline = false;
+  const defaults = {schedule:[], habit:['항목 1'], note:['메모'], ledger:[], cycle:[], shop:[], mood:[], plan:[], goal:[], memo:[], read:[]};
+  const c = {id:'c-' + uid(), name:{ledger:'가계부', cycle:'여성', shop:'구매 목록', mood:'기분', plan:'계획표', goal:'계획', memo:'메모', read:'독서'}[kind] || '새 탭', kind, icon:KIND_ICON[kind], items:defaults[kind].map(name => ({id:uid(), name}))};
+  if (['ledger', 'cycle', 'shop', 'mood', 'plan', 'goal', 'memo', 'read'].includes(kind)) c.timeline = false;
   if (kind === 'shop') (db.shop ||= {})[c.id] = {lists:{}, items:{}, reps:{}};
   db.cats.push(c); ui.iconFor = null; save(); renderCatList(); renderAll();
   const inp = document.querySelector(`.cat[data-cat="${c.id}"] input`); inp?.focus(); inp?.select();
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'scopeModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'scopeModal', 'goalModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id){
@@ -3364,7 +3458,7 @@ function renderMemo(){
       <div class="mm-editor" contenteditable="true" data-ph="자유롭게 적어 보세요. 사진은 복사해서 붙여넣으면 들어가요." spellcheck="false"></div></section>`
     : ms.length ? `<section class="mm-main mm-wall"><div class="mm-board"></div></section>`
     : `<section class="mm-main mm-blank"><div class="sh-start">${svgIcon('pen', 'currentColor', 'big')}<b>${ms.length ? '메모를 골라 주세요' : '아직 메모가 없어요'}</b><span>가족과 함께 보는 메모장이에요.<br>장보기 메모, 연락처, 아이디어 무엇이든 적어 두세요.</span><button class="btn primary" data-act="memoNew">＋ 새 메모</button></div></section>`;
-  const view = $('memoView'); view.classList.toggle('editing', !!m);
+  const view = $('memoView'); view.className = 'memoview' + (m ? ' editing' : '');
   view.innerHTML = side + main; renderMemoList();
   if (m){ const ed = view.querySelector('.mm-editor'); ed.innerHTML = cleanMemo(m.html); ui.memoEdit = {cat:cid, id:m.id}; try { document.execCommand('styleWithCSS', false, false); } catch {} }
 }
@@ -3434,6 +3528,141 @@ async function memoAddImages(files){
     catch (err){ console.warn(err); alert('사진을 넣지 못했어요.'); }
   }
   memoInput();
+}
+
+/* ---------- 계획 (기간 계획) ----------
+   db.goal[탭][id]   = {id, title, from, to, pid, by, created, updated}          계획: 기간 + 하고 싶은 일
+   db.goalit[탭][id] = {id, gid, title, who, color, start, end, allDay, startTime, endTime, place, memo, by, updated}  계획 안의 할 일 */
+const goalRank = g => g.to < TODAY ? 2 : g.from > TODAY ? 1 : 0; // 진행 중 → 예정 → 끝남
+const goalSt = g => [['now', '진행 중'], ['soon', '예정'], ['end', '끝남']][goalRank(g)];
+const goalLen = g => dayN(g.to) - dayN(g.from) + 1;
+const goalD = s => { const d = parse(s); return `${d.getFullYear() !== new Date().getFullYear() ? d.getFullYear() + '.' : ''}${d.getMonth() + 1}.${d.getDate()}(${WD[d.getDay()]})`; };
+function goalList(cid){
+  return Object.values(db.goal?.[cid] || {}).filter(g => g?.id).sort((a, b) => goalRank(a) - goalRank(b)
+    || (goalRank(a) === 2 ? (a.to < b.to ? 1 : a.to > b.to ? -1 : 0) : (a.from < b.from ? -1 : a.from > b.from ? 1 : 0)));
+}
+const goalSort = (a, b) => (b.allDay - a.allDay) || String(a.startTime).localeCompare(String(b.startTime)) || String(a.title).localeCompare(String(b.title));
+const goalItems = (cid, gid) => Object.values(db.goalit?.[cid] || {}).filter(x => x?.id && x.gid === gid);
+const goalItemsOn = (cid, gid, s) => goalItems(cid, gid).filter(x => x.start <= s && s <= (x.end || x.start)).sort(goalSort);
+function goalItemsAt(cid, s){ // 그날의 모든 할 일 (계획이 남아 있는 것만)
+  const gs = db.goal?.[cid] || {};
+  return Object.values(db.goalit?.[cid] || {}).filter(x => x?.id && gs[x.gid] && x.start <= s && s <= (x.end || x.start)).sort(goalSort);
+}
+const goalWhen = x => x.allDay ? (x.start === x.end ? '종일' : `${fmtShort(x.start)} ~ ${fmtShort(x.end)} 종일`)
+  : (x.start === x.end ? `${x.startTime} ~ ${x.endTime}` : `${fmtShort(x.start)} ${x.startTime} ~ ${fmtShort(x.end)} ${x.endTime}`);
+function renderGoalSummary(c){
+  const gs = goalList(c.id), now = gs.filter(g => goalRank(g) === 0).length, g = db.goal?.[c.id]?.[ui.goalSel];
+  $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">계획</span><span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}계획 <b>${gs.length}개</b>${now ? ` · 진행 중 <b>${now}개</b>` : ''}</span>`
+    + (g ? `<span class="pill">${esc(g.title)} · 할 일 <b>${goalItems(c.id, g.id).length}개</b></span>` : '')
+    + '<span class="pill">날짜를 누르면 그날 할 일을 등록해요</span>';
+}
+function goalChip(x, s){
+  const col = x.color || ACCENT, cont = !x.allDay && x.start !== x.end && s !== x.start;
+  return `<div class="gl-it" data-goalit="${x.id}" style="--c:${col};background:${shade(col, 0.86)}" title="${esc(x.title + ' · ' + goalWhen(x) + (x.place ? ' · ' + x.place : ''))}"><i></i>${x.allDay || cont ? '' : `<span class="tm">${x.startTime}</span>`}<span class="tt">${esc(x.title)}</span>${whoAvs(x)}</div>`;
+}
+function renderGoal(){
+  const cid = db.activeTab, gs = goalList(cid);
+  if (ui.goalSel && !db.goal?.[cid]?.[ui.goalSel]) ui.goalSel = null;
+  if (!ui.goalSel && !ui.goalList && !isMobile() && gs.length) ui.goalSel = gs[0].id; // 컴퓨터에서는 첫 계획을 바로 보여 줌
+  const g = ui.goalSel ? db.goal[cid][ui.goalSel] : null;
+  const side = `<aside class="mm-side"><button class="sh-f add" data-act="goalNew">＋ 새 계획</button><div class="mm-list">${gs.map(x => { const [k, l] = goalSt(x);
+    return `<button class="mm-item gl-item ${k} ${x.id === ui.goalSel ? 'on' : ''}" data-goalid="${x.id}"><b>${esc(x.title)}</b><span><i class="gl-st ${k}">${l}</i>${goalD(x.from)} ~ ${goalD(x.to)}</span><small>${goalLen(x)}일 · 할 일 ${goalItems(cid, x.id).length}개${x.by ? ' · ' + esc(x.by) : ''}</small></button>`; }).join('')
+    || '<div class="mm-none">아직 계획이 없어요</div>'}</div></aside>`;
+  let main;
+  if (!g) main = `<section class="mm-main mm-blank gl-main"><div class="sh-start">${svgIcon('flag', 'currentColor', 'big')}<b>${gs.length ? '계획을 골라 주세요' : '아직 계획이 없어요'}</b><span>기간을 정하고 그동안 하고 싶은 일을 적어 보세요.<br>날짜마다 할 일을 등록할 수 있어요.</span><button class="btn primary" data-act="goalNew">＋ 새 계획</button></div></section>`;
+  else {
+    const [k, l] = goalSt(g), total = goalItems(cid, g.id).length;
+    const a = dayN(g.from) - parse(g.from).getDay(), b = dayN(g.to) + 6 - parse(g.to).getDay(); // 기간이 걸친 주만 (일~토)
+    let cells = '';
+    for (let n = a; n <= b; n++){
+      const s = fromN(n), d = parse(s), dow = d.getDay(), inR = s >= g.from && s <= g.to, hol = inR ? holidayOf(s) : '';
+      const mark = s === g.from || (inR && d.getDate() === 1) ? `<span class="m">${d.getMonth() + 1}월</span>` : '';
+      cells += `<div class="gl-day ${inR ? '' : 'out'} ${s === TODAY ? 'today' : ''}" ${inR ? `data-goalday="${s}"` : ''}><div class="gl-n ${dow === 0 || hol ? 'sun' : dow === 6 ? 'sat' : ''}">${mark}${d.getDate()}${hol ? `<span class="hol">${esc(hol)}</span>` : ''}${inR ? '<span class="gl-add">＋</span>' : ''}</div>${inR ? goalItemsOn(cid, g.id, s).map(x => goalChip(x, s)).join('') : ''}</div>`;
+    }
+    main = `<section class="mm-main gl-main"><div class="gl-head"><button class="mm-back" data-act="goalBack">‹ 목록</button><div class="gl-ttl"><h2>${esc(g.title)}</h2><div class="sub"><i class="gl-st ${k}">${l}</i>${goalD(g.from)} ~ ${goalD(g.to)} · ${goalLen(g)}일${k === 'now' ? ` · 끝까지 ${dDay(g.to)}` : k === 'soon' ? ` · 시작까지 ${dDay(g.from)}` : ''} · 할 일 ${total}개</div></div>
+      <span class="spacer"></span><button class="sh-edit" data-act="goalEdit">계획 수정</button><button class="sh-edit" data-act="goalDel" style="color:var(--sun)">삭제</button><button class="btn primary mm-save" data-act="goalItNew">＋ 할 일</button></div>
+      <div class="gl-wd">${WD.map((w, i) => `<span class="${i === 0 ? 'sun' : i === 6 ? 'sat' : ''}">${w}</span>`).join('')}</div><div class="gl-cal">${cells}</div></section>`;
+  }
+  const view = $('memoView'); view.className = 'memoview goalv' + (g ? ' editing' : '');
+  view.innerHTML = side + main;
+  if (g && ui.goalScroll !== g.id){ ui.goalScroll = g.id; const t = view.querySelector('.gl-day.today'); if (t) t.scrollIntoView({block:'nearest'}); }
+}
+function openGoalModal(cid, id = null, from = null){
+  cid ||= db.cats.find(c => c.kind === 'goal')?.id;
+  if (!cid){ alert('계획 탭이 없어요. 탭 편집에서 계획형 탭을 먼저 추가해 주세요.'); return; }
+  const g = id ? db.goal?.[cid]?.[id] : null; ui.goal = {cat:cid, id:g?.id || null};
+  $('goalTitle').textContent = g ? '계획 수정' : '새 계획';
+  const f = g?.from || from || TODAY;
+  $('goalFrom').value = f; $('goalTo').value = g?.to || fromN(dayN(f) + 6);
+  $('goalName').value = g?.title || ''; $('goalName').style.borderColor = '';
+  goalHint(); $('goalModal').hidden = false; setTimeout(() => $('goalName').focus(), 30);
+}
+function goalHint(){
+  const a = $('goalFrom').value, b = $('goalTo').value;
+  $('goalHint').textContent = a && b && b >= a ? `${goalD(a)}부터 ${goalD(b)}까지, ${dayN(b) - dayN(a) + 1}일 동안의 계획이에요.` : '끝나는 날을 시작일과 같거나 뒤로 골라 주세요.';
+}
+function saveGoal(){
+  const {cat, id} = ui.goal || {}; if (!cat) return;
+  const title = $('goalName').value.trim(), from = $('goalFrom').value, to = $('goalTo').value;
+  if (!from || !to || to < from){ goalHint(); $(from ? 'goalTo' : 'goalFrom').focus(); return; }
+  if (!title){ $('goalName').focus(); $('goalName').style.borderColor = 'var(--sun)'; return; }
+  const store = ((db.goal ||= {})[cat] ||= {}), t = Date.now();
+  if (id && store[id]){
+    const out = goalItems(cat, id).filter(x => (x.end || x.start) < from || x.start > to).length;
+    if (out && !confirm(`기간 밖으로 벗어나는 할 일이 ${out}개 있어요.\n지우지는 않지만 기간을 다시 늘리기 전까지는 보이지 않아요. 저장할까요?`)) return;
+    Object.assign(store[id], {title, from, to, by:myName(), updated:t});
+  } else { const nid = 'g-' + uid(); store[nid] = {id:nid, title, from, to, pid:myPid(), by:myName(), created:t, updated:t}; ui.goalSel = nid; }
+  db.activeTab = cat; ui.goalList = false; save(); closeModals(); renderAll();
+}
+function deleteGoal(){
+  const cid = db.activeTab, g = db.goal?.[cid]?.[ui.goalSel]; if (!g) return;
+  const its = goalItems(cid, g.id);
+  if (!confirm(`'${g.title}' 계획을 삭제할까요?${its.length ? `\n등록한 할 일 ${its.length}개도 함께 지워져요.` : ''}`)) return;
+  for (const x of its) delete db.goalit[cid][x.id];
+  delete db.goal[cid][g.id]; ui.goalSel = null; save(); renderAll();
+}
+function evMode(goal){ // 일정 창 ↔ 계획 할 일 창 (탭·반복 칸 숨김)
+  $('evCatRow').style.display = $('evRepRow').style.display = goal ? 'none' : '';
+  $('evMemoLbl').textContent = goal ? '본문' : '설명';
+  $('evMemo').placeholder = goal ? '할 일에 대한 내용을 자유롭게 적어 두세요' : '일정에 필요한 설명을 남기세요';
+  $('evName').placeholder = goal ? '할 일을 입력하세요' : '일정을 입력하세요';
+  if (!goal){ ui.gi = null; for (const k of ['evStart', 'evEnd']){ $(k).min = ''; $(k).max = ''; } }
+}
+function openGoalItem(cid, gid, id, date){
+  const g = db.goal?.[cid]?.[gid]; if (!g) return;
+  const x = id ? db.goalit?.[cid]?.[id] : null;
+  evMode(true); ui.gi = {cat:cid, gid, id:x?.id || null}; ui.editing = null; ui.occ = null; ui.rep = null;
+  $('evTitle').textContent = x ? '할 일 수정' : '할 일 등록';
+  $('evName').value = x?.title || ''; $('evName').style.borderColor = '';
+  const d = x?.start || (date >= g.from && date <= g.to ? date : g.from);
+  $('evStart').value = d; $('evEnd').value = x?.end || d;
+  for (const k of ['evStart', 'evEnd']){ $(k).min = g.from; $(k).max = g.to; }
+  $('evStartTime').value = x?.startTime || '09:00'; $('evEndTime').value = x?.endTime || '10:00';
+  $('evAllDay').checked = x ? !!x.allDay : true;
+  $('evPlace').value = x?.place || ''; $('evMemo').value = x?.memo || '';
+  $('evDelete').style.visibility = x ? 'visible' : 'hidden';
+  ui.evColor = x?.color || null; $('evPalette').hidden = true; syncEvColor(); syncAllDay();
+  ui.evWho = new Set(x ? (x.who || []) : [myPid()]); renderEvWho();
+  $('evModal').hidden = false; setTimeout(() => $('evName').focus(), 30);
+}
+function saveGoalItem(){
+  const {cat, gid, id} = ui.gi, g = db.goal?.[cat]?.[gid]; if (!g){ closeModals(); return; }
+  const title = $('evName').value.trim();
+  if (!title){ $('evName').focus(); $('evName').style.borderColor = 'var(--sun)'; return; }
+  let start = $('evStart').value || g.from, end = $('evEnd').value || start; if (end < start) end = start;
+  if (start < g.from || end > g.to){ alert(`계획 기간(${goalD(g.from)} ~ ${goalD(g.to)}) 안의 날짜로 골라 주세요.`); return; }
+  const ms = famMembers();
+  const data = {gid, title, color:ui.evColor || null, start, end, allDay:$('evAllDay').checked, startTime:$('evStartTime').value || '09:00', endTime:$('evEndTime').value || '10:00',
+    place:$('evPlace').value.trim(), memo:$('evMemo').value.trim(), by:myName(), updated:Date.now(),
+    who:ms.map(p => p.id).filter(i => ui.evWho.has(i)).concat([...ui.evWho].filter(i => !ms.some(p => p.id === i)))};
+  const store = ((db.goalit ||= {})[cat] ||= {});
+  if (id && store[id]) Object.assign(store[id], data); else { const nid = 'gi-' + uid(); store[nid] = {id:nid, ...data}; }
+  save(); closeModals(); renderAll();
+}
+function deleteGoalItem(){
+  const {cat, id} = ui.gi; if (!id || !db.goalit?.[cat]?.[id]) return;
+  if (!confirm('이 할 일을 삭제할까요?')) return;
+  delete db.goalit[cat][id]; save(); closeModals(); renderAll();
 }
 
 /* ---------- 계획표 ---------- */
@@ -4079,6 +4308,11 @@ function startNew(c){
   else if (c.kind === 'cycle') openCyModal(c.id, ui.selected);
   else if (c.kind === 'mood') openMoodModal(c.id, ui.selected);
   else if (c.kind === 'plan') openPlanModal(c.id);
+  else if (c.kind === 'goal'){
+    const sel = db.activeTab === c.id && db.goal?.[c.id]?.[ui.goalSel];
+    const g = sel || goalList(c.id).find(x => x.from <= ui.selected && ui.selected <= x.to);
+    if (g) openGoalItem(c.id, g.id, null, sel ? (TODAY >= g.from && TODAY <= g.to ? TODAY : g.from) : ui.selected); else openGoalModal(c.id, null, ui.selected);
+  }
   else if (c.kind === 'memo'){ db.activeTab = c.id; newMemo(); }
   else if (c.kind === 'read') openReadModal(c.id, ui.selected);
   else if (c.kind === 'shop') openShItem(c.id, null, {date:db.activeTab === c.id && db.view === 'month' ? null : ui.selected});
@@ -4133,6 +4367,14 @@ document.addEventListener('click', e => {
     case 'lgOpt': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; syncLgOpts(); return; }
     case 'saveLg': saveLg(); return;
     case 'memoNew': newMemo(); return;
+    case 'goalNew': openGoalModal(catById(db.activeTab)?.kind === 'goal' ? db.activeTab : null, null, TODAY); return;
+    case 'goalEdit': openGoalModal(db.activeTab, ui.goalSel); return;
+    case 'saveGoal': saveGoal(); return;
+    case 'goalDel': deleteGoal(); return;
+    case 'goalBack': ui.goalSel = null; ui.goalList = true; renderAll(); return;
+    case 'goalItNew': { const g = db.goal?.[db.activeTab]?.[ui.goalSel]; if (g) openGoalItem(db.activeTab, g.id, null, TODAY); return; }
+    case 'goalGo': { const b = t.closest('[data-gid]'); closePanel(); db.activeTab = b.dataset.cat; ui.goalSel = b.dataset.gid; ui.goalList = false; save(); renderAll(); return; }
+    case 'goalAddOn': { const b = t.closest('[data-gid]'); openGoalItem(b.dataset.cat, b.dataset.gid, null, b.dataset.date); return; }
     case 'memoDel': deleteMemo(); return;
     case 'memoSave': saveMemo(); return;
     case 'memoBack': commitMemo(); ui.memoSel = null; renderGrid(); return;
@@ -4212,11 +4454,18 @@ document.addEventListener('click', e => {
       if (!confirm(`'${cat.name}' 탭과 그 안의 기록을 모두 삭제할까요?`)) return;
       db.cats = db.cats.filter(c => c !== cat);
       db.events = db.events.filter(ev => ev.catId !== cat.id);
-      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id]; if (db.plan) delete db.plan[cat.id]; if (db.memo) delete db.memo[cat.id]; if (db.read) delete db.read[cat.id];
+      delete db.habits[cat.id]; delete db.notes[cat.id]; if (db.ledger) delete db.ledger[cat.id]; if (db.cycle) delete db.cycle[cat.id]; if (db.shop) delete db.shop[cat.id]; if (db.mood) delete db.mood[cat.id]; if (db.plan) delete db.plan[cat.id]; if (db.memo) delete db.memo[cat.id]; if (db.read) delete db.read[cat.id]; if (db.goal) delete db.goal[cat.id]; if (db.goalit) delete db.goalit[cat.id];
       save(); renderCatList(); renderAll(); return;
     }
   }
 
+  // 계획
+  const gi = t.closest('[data-goalit]');
+  if (gi && !t.closest('#evModal')){ const c = db.cats.find(x => x.kind === 'goal' && db.goalit?.[x.id]?.[gi.dataset.goalit]); if (c){ const x = db.goalit[c.id][gi.dataset.goalit]; openGoalItem(c.id, x.gid, x.id); return; } }
+  const gd = t.closest('[data-goalday]');
+  if (gd){ openGoalItem(db.activeTab, ui.goalSel, null, gd.dataset.goalday); return; }
+  const gl = t.closest('[data-goalid]');
+  if (gl){ ui.goalSel = gl.dataset.goalid; ui.goalList = false; renderAll(); return; }
   // 메모장
   const mi = t.closest('[data-memoid]');
   if (mi){ commitMemo(); ui.memoSel = mi.dataset.memoid; renderGrid(); return; }
@@ -4348,6 +4597,7 @@ document.addEventListener('change', e => {
   if (t.id === 'shItemList') return syncShRepeatRow();
   if (t.id === 'shListCat'){ ui.shList.touched = true; return; }
   if (t.id === 'evStart' && $('evEnd').value < t.value) $('evEnd').value = t.value;
+  if (t.id === 'goalFrom' || t.id === 'goalTo'){ if (t.id === 'goalFrom' && $('goalTo').value < t.value) $('goalTo').value = t.value; goalHint(); return; }
   const catEl = t.closest('.cat'); if (!catEl) return;
   const cat = catById(catEl.dataset.cat);
   if (t.dataset.field === 'kind'){ cat.kind = t.value; if ((cat.kind === 'habit' || cat.kind === 'note') && !cat.items.length) cat.items = [{id:uid(), name: cat.kind === 'habit' ? '항목 1' : '메모'}]; }
@@ -4377,6 +4627,7 @@ document.addEventListener('keydown', e => {
     else if (e.target.id === 'pfName'){ e.preventDefault(); pfSaveName(); }
     else if (e.target.id === 'pfPin'){ e.preventDefault(); pfPinNext(); }
     else if (!$('planModal').hidden){ e.preventDefault(); savePlan(); }
+    else if (!$('goalModal').hidden){ e.preventDefault(); saveGoal(); }
   }
 });
 
