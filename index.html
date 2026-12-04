@@ -52,6 +52,16 @@ input,textarea,select{font:inherit;color:inherit}
 .wl-opts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .wl-opts button.on small{color:rgba(255,255,255,.75)}
 .wl-opts .none{font-size:12.5px;color:var(--text-faint);padding:6px 0}
+/* 결제 2단계: 1단계 종류 → 2단계 상세 지갑 */
+.wl-pick{display:flex;flex-direction:column;gap:6px}
+.wl-grp{display:flex;gap:6px;flex-wrap:wrap}
+.wl-grp button{min-height:32px;padding:3px 14px;border:1px solid var(--line-strong);border-radius:16px;background:#fff;font-size:13px;font-weight:700;color:#444;display:inline-flex;align-items:center;gap:5px}
+.wl-grp button small{font-size:11px;font-weight:600;color:var(--text-faint)}
+.wl-grp button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.wl-grp button.on small{color:rgba(255,255,255,.75)}
+.wl-step2{background:var(--bg-soft);border:1px solid var(--line);border-radius:12px;padding:7px}
+.wl-step2.off{opacity:.6}
+.wl-step2.off .wl-opts button{pointer-events:none;color:var(--text-faint);border-style:dashed;background:transparent}
 .lg-sub{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:12.5px;color:var(--text-sub)}
 .lg-pay{display:flex;gap:6px;align-items:center;margin-bottom:6px}
 .lg-pay select{flex:1;min-width:0;height:36px;border:1px solid var(--line-strong);border-radius:6px;padding:0 8px;background:#fff}
@@ -3492,7 +3502,7 @@ function openLgModal(catId, date, id, preset = null){
   ui.lg = {cat:c.id, date, id:x ? x.id : null, type,
     wallet:x && x.type !== 'move' ? walletIdOf(x) : null, split:(x?.pays?.length || 0) > 1, pays:x?.pays?.length > 1 ? x.pays.map(p => ({...p})) : null,
     from:x?.from || pre.from || null, to:x?.to || pre.to || null, got:x?.got || null, gotTouched:!!x?.got};
-  for (const k of ['wallet', 'from', 'to']) if (!ui.lg[k]) ui.lg[k] = lgDefWallet(c.id, k === 'wallet' ? type : k);
+  ui.lg.g = {}; // 결제 2단계: 처음엔 종류만 고를 수 있고, 종류를 고르면 상세 지갑이 열림
   $('lgTitle').textContent = `${c.name} ${x ? '수정' : '기록'}`;
   $('lgDate').value = date;
   $('lgAmount').value = x ? won(x.amount) : pre.amount ? won(pre.amount) : ''; $('lgAmount').style.borderColor = '';
@@ -3508,8 +3518,17 @@ function syncLgOpts(){
   $('lgAmtLbl').textContent = L.type === 'move' ? '보낸 금액' : '금액';
   $('lgFixedRow').style.display = L.type === 'move' ? 'none' : '';
   const amtIn = $('lgAmount'); amtIn.readOnly = L.type === 'out' && L.split;
-  const chips = (k, sel, opt = {}) => `<div class="wl-opts">${walletList(cid).filter(w => (!w.off || w.id === sel) && (!opt.not || w.id !== opt.not)).map(w =>
-    `<button type="button" class="${w.id === sel ? 'on' : ''}" data-act="lgWallet" data-k="${k}" data-v="${w.id}">${esc(w.name)}<small>${esc(walletSub(w))}</small></button>`).join('') || '<span class="none">지갑이 없어요</span>'}</div>`;
+  const chips = (k, sel, opt = {}) => {
+    const ws = walletList(cid).filter(w => (!w.off || w.id === sel) && (!opt.not || w.id !== opt.not));
+    if (!ws.length) return '<div class="wl-opts"><span class="none">지갑이 없어요</span></div>';
+    const g = L.g[k] ?? wlGroupOf(walletById(cid, sel)), cnt = id => ws.filter(w => wlGroupOf(w) === id).length;
+    const step1 = WL_GROUPS.filter(([id]) => cnt(id)).map(([id, l]) => `<button type="button" class="${g === id ? 'on' : ''}" data-act="lgGroup" data-k="${k}" data-v="${id}">${l}${cnt(id) > 1 ? `<small>${cnt(id)}</small>` : ''}</button>`).join('');
+    const step2 = g && cnt(g) ? ws.filter(w => wlGroupOf(w) === g).map(w => {
+        const sub = [g === 'card' ? WL_KINDS[w.kind].replace('카드', '') : g === 'point' ? WL_KINDS[w.kind] : '', wlOwnerName(w.owner)].filter(Boolean).join(' · ');
+        return `<button type="button" class="${w.id === sel ? 'on' : ''}" data-act="lgWallet" data-k="${k}" data-v="${w.id}">${esc(w.name)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`; }).join('')
+      : '<button type="button" disabled>위에서 종류를 먼저 골라 주세요</button>';
+    return `<div class="wl-pick"><div class="wl-grp">${step1}</div><div class="wl-step2${g && cnt(g) ? '' : ' off'}"><div class="wl-opts">${step2}</div></div></div>`;
+  };
   const field = (label, body) => `<div class="field" style="align-items:start"><label style="padding-top:7px">${label}</label><div>${body}</div></div>`;
   let html = '';
   if (L.type === 'in') html = field('받은 곳', chips('wallet', L.wallet));
@@ -3553,7 +3572,7 @@ function saveLg(){
   const amount = +$('lgAmount').value.replace(/[^0-9]/g, '');
   if (!amount){ $('lgAmount').focus(); $('lgAmount').style.borderColor = 'var(--sun)'; return; }
   if (L.type === 'move' && (!L.from || !L.to || L.from === L.to)){ alert('보낸 곳과 받은 곳을 서로 다른 지갑으로 골라 주세요.'); return; }
-  if (L.type !== 'move' && !(L.type === 'out' && L.split) && !L.wallet){ alert('지갑을 골라 주세요.'); return; }
+  if (L.type !== 'move' && !(L.type === 'out' && L.split) && !L.wallet){ alert('결제 종류와 상세 항목을 골라 주세요.'); return; }
   ensureWallets(L.cat);
   try { const last = JSON.parse(localStorage.getItem('multicalendar.lgLast') || '{}'); // 다음 기록 때 같은 지갑을 먼저 골라 둠
     if (L.type === 'move') Object.assign(last, {from:L.from, to:L.to}); else if (!(L.type === 'out' && L.split)) last[L.type] = L.wallet;
@@ -3605,6 +3624,8 @@ function lgWalletText(cid, x){ // 가계부 내역 한 줄에 보이는 결제�
   if (x.type === 'out' && x.pays?.length > 1) return x.pays.map(p => `${walletName(cid, p.w)} ${won(p.amt)}`).join(' + ');
   return walletName(cid, walletIdOf(x));
 }
+const WL_GROUPS = [['cash', '현금', ['cash']], ['bank', '통장', ['bank']], ['card', '카드', ['credit', 'check']], ['local', '지역화폐', ['local']], ['point', '포인트·상품권', ['point', 'gift']], ['etc', '기타', ['etc']]];
+const wlGroupOf = w => w ? (WL_GROUPS.find(g => g[2].includes(w.kind)) || WL_GROUPS[5])[0] : null;
 function lgDefWallet(cid, k){ // 처음 고를 지갑: 지난번에 쓴 지갑 → 내 지갑 → 아무 지갑
   const ws = walletList(cid).filter(w => !w.off); let last = {}; try { last = JSON.parse(localStorage.getItem('multicalendar.lgLast') || '{}'); } catch {}
   if (last[k] && ws.some(w => w.id === last[k])) return last[k];
@@ -4748,9 +4769,13 @@ document.addEventListener('click', e => {
       return;
     }
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
-    case 'lgOpt': { const b = t.closest('[data-k]'); const ty = b.dataset.v; if (ui.lg.type !== ty){ ui.lg.type = ty; const w = walletById(ui.lg.cat, ui.lg.wallet); if (!w || w.off) ui.lg.wallet = lgDefWallet(ui.lg.cat, ty); } syncLgOpts(); return; }
+    case 'lgOpt': { const b = t.closest('[data-k]'); const ty = b.dataset.v; if (ui.lg.type !== ty){ ui.lg.type = ty; const w = walletById(ui.lg.cat, ui.lg.wallet); if (!w || w.off){ ui.lg.wallet = null; delete ui.lg.g.wallet; } } syncLgOpts(); return; }
+    case 'lgGroup': { const L = ui.lg, k = t.dataset.k, g = t.dataset.v; L.g[k] = g; // 종류를 바꾸면 상세 선택 초기화, 하나뿐이면 바로 선택
+      const ws = walletList(L.cat).filter(w => wlGroupOf(w) === g && (!w.off || w.id === L[k]) && !(k === 'to' && w.id === L.from));
+      if (wlGroupOf(walletById(L.cat, L[k])) !== g) L[k] = ws.length === 1 ? ws[0].id : null;
+      if (k === 'from' && L.to === L.from) L.to = null; if (k === 'to') L.gotTouched = false; syncLgOpts(); return; }
     case 'lgWallet': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'from' && ui.lg.to === b.dataset.v) ui.lg.to = null; if (b.dataset.k === 'to') ui.lg.gotTouched = false; syncLgOpts(); return; }
-    case 'lgSplit': { const amt = moneyOf($('lgAmount')); ui.lg.split = true; ui.lg.pays = [{w:ui.lg.wallet, amt}, {w:lgDefWallet(ui.lg.cat, 'out') === ui.lg.wallet ? (walletList(ui.lg.cat).find(w => !w.off && w.id !== ui.lg.wallet)?.id || ui.lg.wallet) : lgDefWallet(ui.lg.cat, 'out'), amt:0}]; syncLgOpts(); return; }
+    case 'lgSplit': { const amt = moneyOf($('lgAmount')); ui.lg.split = true; if (!ui.lg.wallet) ui.lg.wallet = lgDefWallet(ui.lg.cat, 'out'); ui.lg.pays = [{w:ui.lg.wallet, amt}, {w:lgDefWallet(ui.lg.cat, 'out') === ui.lg.wallet ? (walletList(ui.lg.cat).find(w => !w.off && w.id !== ui.lg.wallet)?.id || ui.lg.wallet) : lgDefWallet(ui.lg.cat, 'out'), amt:0}]; syncLgOpts(); return; }
     case 'lgSplitOff': { ui.lg.split = false; ui.lg.wallet = ui.lg.pays?.[0]?.w || ui.lg.wallet; ui.lg.pays = null; syncLgOpts(); return; }
     case 'lgPayAdd': ui.lg.pays.push({w:walletList(ui.lg.cat).find(w => !w.off && !ui.lg.pays.some(p => p.w === w.id))?.id || ui.lg.pays[0].w, amt:0}); syncLgOpts(); return;
     case 'lgPayDel': ui.lg.pays.splice(+t.closest('[data-i]').dataset.i, 1); syncLgOpts(); return;
