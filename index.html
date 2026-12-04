@@ -151,16 +151,17 @@ input,textarea,select{font:inherit;color:inherit}
 .cell .head{display:flex;align-items:center;padding:0 8px;min-height:22px}
 .cell .lunar{margin-left:auto;padding-left:4px;font-size:10.5px;color:var(--text-faint);white-space:nowrap;flex:none}
 .cell .term{font-size:10px;line-height:14px;height:14px;flex:none;color:var(--text-sub);padding:0 8px 0 10px;margin-top:-1px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:4px}
-.cell .term .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cell .term .tn{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cell .term .tn:empty{display:none}
 /* 날씨 (서울, 이번 주부터 14일) */
-.wx{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:var(--text-faint);white-space:nowrap;flex:none}
+.wx{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:400;color:#666;white-space:nowrap;flex:none}
 .wx i{font-style:normal;font-size:12px;line-height:1}
-.wx .am{color:#3d72e3;font-weight:600}
-.wx .pm{color:#e03131;font-weight:600}
-.wx em{font-style:normal;font-weight:700;font-size:10px;color:var(--dc);margin-left:2px}
+.wx .am,.wx .pm{color:#333;font-weight:400}
+.wx em{font-style:normal;font-weight:400;font-size:10px;color:#888;margin-left:2px}
 .wx-line{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
-.wx-line .am{color:#3d72e3;font-weight:600} .wx-line .pm{color:#e03131;font-weight:600}
-.wx-line em{font-style:normal;font-weight:700;color:var(--dc)}
+.wx-line{font-weight:400;color:#666}
+.wx-line .am,.wx-line .pm{color:#333;font-weight:400}
+.wx-line em{font-style:normal;font-weight:400;color:#666}
 .num{font-size:13.5px;font-weight:500;width:24px;height:22px;display:grid;place-items:center;border-radius:11px}
 .cell.sat .num{color:var(--sat)} .cell.sun .num,.cell.holiday .num{color:var(--sun)}
 .cell.today .num{background:var(--accent);color:#fff!important;font-weight:700}
@@ -954,7 +955,7 @@ input,textarea,select{font:inherit;color:inherit}
   .cell{padding-top:4px}
   .cell .head{flex-direction:column;justify-content:center;padding:0 2px}
   .cell .lunar{margin:0;padding:0;font-size:9px;line-height:11px}
-  .cell .term{font-size:9px;line-height:12px;height:12px;padding:0 2px;justify-content:center;margin:0;gap:1px}
+  .cell .term{font-size:9px;line-height:12px;height:12px;padding:0 2px;justify-content:flex-start;margin:0;gap:1px}
   .cell .term:has(.wx) .tn{display:none}
   .wx{margin:0;gap:1px;font-size:8.5px;letter-spacing:-.3px}
   .wx i{font-size:9.5px}
