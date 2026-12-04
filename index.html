@@ -577,6 +577,9 @@ input,textarea,select{font:inherit;color:inherit}
 .chip.mood-chip .mood-svg{width:14px;height:14px}
 .av.mini{width:18px;height:18px;border-radius:50%;overflow:hidden;background:var(--accent);color:#fff;display:inline-grid;place-items:center;font-size:10px;font-weight:800;flex:none}
 .pill.mood-who{cursor:pointer;color:#555}
+.pill.wl-pill{margin-left:auto;cursor:pointer;background:#3a3d42;border-color:#3a3d42;color:#fff;font-weight:700;padding:3px 12px}
+.pill.wl-pill:hover{background:#24262a}
+.pill.wl-pill b{color:#fff}
 .pill.mood-who small{font-size:11px;opacity:.8}
 .pill.mood-who.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .pill .mood-svg{width:16px;height:16px}
@@ -2420,7 +2423,7 @@ function renderSummary(){
       const t = ledgerTotals(ledgerIn(c.id, first, last));
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${Object.entries(LG_TYPES).map(([k, [l]]) => `${l} <b>${won(t[k])}</b>`).join(' · ')}</span>`);
       if (db.activeTab === c.id){ const owe = walletList(c.id).filter(w => w.kind === 'credit' && !w.off).reduce((a, w) => a + Math.max(0, -(walletStats(c.id)[w.id]?.bal || 0)), 0);
-        out.push(`<span class="pill mood-who" data-act="wlOpen" data-cat="${c.id}">💳 지갑 관리${owe ? ` · 카드 결제 예정 <b>${won(owe)}</b>` : ''}</span>`); }
+        out.push(`<span class="pill wl-pill" data-act="wlOpen" data-cat="${c.id}">💳 지갑 관리${owe ? ` · 카드 결제 예정 <b>${won(owe)}</b>` : ''}</span>`); }
     } else if (c.kind === 'cycle'){
       const info = cycleInfo(c.id); const np = nextPred(info);
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${info.ready
