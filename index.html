@@ -150,7 +150,17 @@ input,textarea,select{font:inherit;color:inherit}
 .cell.selected{box-shadow:inset 0 0 0 1.5px #333}
 .cell .head{display:flex;align-items:center;padding:0 8px;min-height:22px}
 .cell .lunar{margin-left:auto;padding-left:4px;font-size:10.5px;color:var(--text-faint);white-space:nowrap;flex:none}
-.cell .term{font-size:10px;line-height:12px;height:12px;flex:none;color:var(--text-sub);padding:0 8px 0 10px;margin-top:-1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .term{font-size:10px;line-height:14px;height:14px;flex:none;color:var(--text-sub);padding:0 8px 0 10px;margin-top:-1px;white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:4px}
+.cell .term .tn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+/* 날씨 (서울, 이번 주부터 14일) */
+.wx{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:10.5px;color:var(--text-faint);white-space:nowrap;flex:none}
+.wx i{font-style:normal;font-size:12px;line-height:1}
+.wx .am{color:#3d72e3;font-weight:600}
+.wx .pm{color:#e03131;font-weight:600}
+.wx em{font-style:normal;font-weight:700;font-size:10px;color:var(--dc);margin-left:2px}
+.wx-line{display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.wx-line .am{color:#3d72e3;font-weight:600} .wx-line .pm{color:#e03131;font-weight:600}
+.wx-line em{font-style:normal;font-weight:700;color:var(--dc)}
 .num{font-size:13.5px;font-weight:500;width:24px;height:22px;display:grid;place-items:center;border-radius:11px}
 .cell.sat .num{color:var(--sat)} .cell.sun .num,.cell.holiday .num{color:var(--sun)}
 .cell.today .num{background:var(--accent);color:#fff!important;font-weight:700}
@@ -944,7 +954,12 @@ input,textarea,select{font:inherit;color:inherit}
   .cell{padding-top:4px}
   .cell .head{flex-direction:column;justify-content:center;padding:0 2px}
   .cell .lunar{margin:0;padding:0;font-size:9px;line-height:11px}
-  .cell .term{font-size:9px;line-height:11px;height:11px;padding:0 2px;text-align:center;margin:0}
+  .cell .term{font-size:9px;line-height:12px;height:12px;padding:0 2px;justify-content:center;margin:0;gap:1px}
+  .cell .term:has(.wx) .tn{display:none}
+  .wx{margin:0;gap:1px;font-size:8.5px;letter-spacing:-.3px}
+  .wx i{font-size:9.5px}
+  .wx .deg{display:none}
+  .wx em{font-size:0;width:5px;height:5px;border-radius:50%;background:var(--dc);margin-left:1px}
   .hname{display:none}
   .chip{font-size:11px;line-height:17px;height:18px;padding:0 3px;margin:0 2px;border-radius:3px}
   .chip.timed{background:var(--tint)}
@@ -2523,6 +2538,63 @@ function cellItems(s, dow, opt = {}){
   return html;
 }
 
+/* ---------- 날씨 (Open-Meteo · 서울) ----------
+   '지금' 기준 이번 주 일요일부터 14일만 불러옴 (예: 12.4(금) → 11.29 ~ 12.12)
+   날씨 아이콘 = 그날의 대표 날씨, 오전 = 0~12시 중 가장 낮은 기온, 오후 = 12~24시 중 가장 높은 기온
+   미세먼지 = 하루 평균 PM10·PM2.5 중 더 나쁜 등급 (환경부 기준). 미세먼지 예보는 5일 정도까지만 있음 */
+const WX_Q = 'latitude=37.5665&longitude=126.978&timezone=Asia%2FSeoul', WX_KEY = 'multicalendar.wx';
+const WX_CODE = [[[0], '☀️', '맑음'], [[1], '🌤️', '대체로 맑음'], [[2], '⛅', '구름 조금'], [[3], '☁️', '흐림'], [[45, 48], '🌫️', '안개'],
+  [[51, 53, 55, 56, 57], '🌦️', '이슬비'], [[61, 63, 65, 66, 67], '🌧️', '비'], [[71, 73, 75, 77, 85, 86], '🌨️', '눈'], [[80, 81, 82], '🌦️', '소나기'], [[95, 96, 99], '⛈️', '뇌우']];
+const wxCode = c => WX_CODE.find(x => x[0].includes(c)) || [null, '🌡️', '날씨'];
+const DUST = [['좋음', '#3d72e3'], ['보통', '#17a05d'], ['나쁨', '#f08c00'], ['매우 나쁨', '#e03131']];
+const dustLv = (p10, p25) => Math.max(p10 == null ? -1 : p10 <= 30 ? 0 : p10 <= 80 ? 1 : p10 <= 150 ? 2 : 3, p25 == null ? -1 : p25 <= 15 ? 0 : p25 <= 35 ? 1 : p25 <= 75 ? 2 : 3);
+let wx = {}; try { wx = JSON.parse(localStorage.getItem(WX_KEY)) || {}; } catch {}
+function wxRange(){ const t = new Date(), from = ymd(addDays(t, -t.getDay())); return [from, fromN(dayN(from) + 13)]; }
+const wxOf = s => { const [from, to] = wxRange(); return s >= from && s <= to ? wx.days?.[s] || null : null; };
+let wxBusy = false;
+async function loadWeather(force = false){
+  const [from, to] = wxRange();
+  if (wxBusy || (!force && wx.from === from && Date.now() - (wx.at || 0) < 3600e3)) return; // 1시간에 한 번만 새로
+  wxBusy = true;
+  try {
+    const past = dayN(ymd(new Date())) - dayN(from);
+    const [w, a] = await Promise.all([
+      fetch(`https://api.open-meteo.com/v1/forecast?${WX_Q}&hourly=temperature_2m&daily=weather_code&start_date=${from}&end_date=${to}`).then(r => r.json()),
+      fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?${WX_Q}&hourly=pm10,pm2_5&past_days=${past}&forecast_days=7`).then(r => r.json()).catch(() => null)]);
+    if (!w?.daily?.time) throw new Error(w?.reason || '날씨를 받지 못함');
+    const days = {};
+    w.daily.time.forEach((d, i) => { days[d] = {c:w.daily.weather_code[i]}; });
+    const hs = {};
+    w.hourly.time.forEach((t, i) => { const d = t.slice(0, 10), v = w.hourly.temperature_2m[i]; if (v == null || !days[d]) return; const x = (hs[d] ||= {am:[], pm:[]}); (+t.slice(11, 13) < 12 ? x.am : x.pm).push(v); });
+    for (const [d, x] of Object.entries(hs)){ if (x.am.length) days[d].am = Math.round(Math.min(...x.am)); if (x.pm.length) days[d].pm = Math.round(Math.max(...x.pm)); }
+    if (a?.hourly?.time){
+      const acc = {};
+      a.hourly.time.forEach((t, i) => { const d = t.slice(0, 10); if (!days[d]) return; const x = (acc[d] ||= {a:0, n:0, b:0, m:0}), p10 = a.hourly.pm10[i], p25 = a.hourly.pm2_5[i];
+        if (p10 != null){ x.a += p10; x.n++; } if (p25 != null){ x.b += p25; x.m++; } });
+      for (const [d, x] of Object.entries(acc)){ if (x.n) days[d].p10 = Math.round(x.a / x.n); if (x.m) days[d].p25 = Math.round(x.b / x.m); }
+    }
+    wx = {from, to, at:Date.now(), days};
+    try { localStorage.setItem(WX_KEY, JSON.stringify(wx)); } catch {}
+    if (db.view === 'month') renderGrid();
+    if (ui.panelOpen) renderPanel();
+  } catch (err){ console.warn('weather', err); }
+  finally { wxBusy = false; }
+}
+function wxText(w){
+  const [, , nm] = wxCode(w.c), lv = dustLv(w.p10, w.p25);
+  return `서울 · ${nm}${w.am != null ? ` · 오전 ${w.am}°` : ''}${w.pm != null ? ` · 오후 ${w.pm}°` : ''}${lv >= 0 ? ` · 미세먼지 ${DUST[lv][0]} (PM10 ${w.p10 ?? '-'} · PM2.5 ${w.p25 ?? '-'} ㎍/㎥)` : ' · 미세먼지 예보 없음'}`;
+}
+function wxHtml(s){
+  const w = wxOf(s); if (!w) return '';
+  const lv = dustLv(w.p10, w.p25);
+  return `<span class="wx" title="${esc(wxText(w))}"><i>${wxCode(w.c)[1]}</i>${w.am != null && w.pm != null ? `<b class="am">${w.am}<span class="deg">°</span></b>/<b class="pm">${w.pm}<span class="deg">°</span></b>` : ''}${lv >= 0 ? `<em style="--dc:${DUST[lv][1]}">${DUST[lv][0]}</em>` : ''}</span>`;
+}
+function wxLine(s){ // 날짜 팝업 제목 아래
+  const w = wxOf(s); if (!w) return '';
+  const [, ic, nm] = wxCode(w.c), lv = dustLv(w.p10, w.p25);
+  return `<span class="wx-line" title="${esc(wxText(w))}">${ic} 서울 ${nm}${w.am != null ? ` · 오전 <b class="am">${w.am}°</b>` : ''}${w.pm != null ? ` · 오후 <b class="pm">${w.pm}°</b>` : ''}${lv >= 0 ? ` · 미세먼지 <em style="--dc:${DUST[lv][1]}">${DUST[lv][0]}</em>` : ''}</span>`;
+}
+
 function renderGrid(){
   const Y = ui.cursor.getFullYear(), M = ui.cursor.getMonth();
   if (catById(db.activeTab)?.kind === 'goal'){ $('monthLabel').textContent = '계획'; return renderGoal(); }
@@ -2542,7 +2614,7 @@ function renderGrid(){
     const cls = ['cell', d.getMonth() !== M && 'out', dow === 0 && 'sun', dow === 6 && 'sat', hol && 'holiday', s === TODAY && 'today', ui.panelOpen && s === ui.selected && 'selected'].filter(Boolean).join(' ');
     html += `<div class="${cls}" data-date="${s}">
       <div class="head"><span class="num">${d.getDate()}</span>${hol ? `<span class="hname">${hol}</span>` : ''}<span class="lunar">${lunarLabel(s)}</span></div>
-      <div class="term">${termOf(s)}</div>
+      <div class="term"><span class="tn">${termOf(s)}</span>${wxHtml(s)}</div>
       <div class="items">${shown.join('')}${items.length > shown.length ? `<div class="more" data-day="${s}" title="이 날 기록 모두 보기">+${items.length - shown.length}</div>` : ''}</div></div>`;
   }
   $('grid').innerHTML = html;
@@ -2555,7 +2627,7 @@ function renderPanel(){
   if (!ui.panelOpen) return;
   const d = parse(ui.selected);
   $('panelTitle').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
-  $('panelSub').textContent = holidayOf(ui.selected);
+  $('panelSub').innerHTML = [esc(holidayOf(ui.selected)), wxLine(ui.selected)].filter(Boolean).join(' · ');
   const s = ui.selected; let html = '';
   const only = ui.panelOnly && catById(ui.panelOnly); // 새로 기록에서 고른 탭만 보기
   const cats = visibleCats().filter(c => c.kind !== 'memo'); // 메모는 날짜와 상관없음
@@ -4771,10 +4843,13 @@ function sizeGrid(){
   const mobile = matchMedia('(max-width:820px)').matches;
   const h = mobile ? 110 : g.clientWidth / 7; // 휴대폰은 칸이 너무 작아지므로 높이 110px 고정
   g.style.gridAutoRows = h + 'px';
-  const lim = Math.max(1, Math.floor((h - (mobile ? 50 : 59)) / (mobile ? 20 : 22))); // 절기 줄은 항상 자리를 차지함
+  const lim = Math.max(1, Math.floor((h - (mobile ? 51 : 61)) / (mobile ? 20 : 22))); // 절기 줄은 항상 자리를 차지함
   if (lim !== ui.cellLimit){ ui.cellLimit = lim; if (db.view === 'month') renderGrid(); }
 }
 new ResizeObserver(sizeGrid).observe($('grid'));
+// 날씨: 처음 열 때, 다시 볼 때, 30분마다 (1시간 지난 경우에만 새로 받음)
+loadWeather(); setInterval(loadWeather, 30 * 60e3);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) loadWeather(); });
 
 // 연표·통계 툴팁
 document.addEventListener('mouseover', e => {
