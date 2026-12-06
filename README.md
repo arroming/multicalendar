@@ -42,3 +42,14 @@ Supabase 설정: `supabase/schema.sql`을 SQL Editor에서 실행하고, 익명 
 4. 함수 설정에서 **Verify JWT (Enforce JWT verification)** 를 끕니다. (로그인 없이 앱에서 바로 부를 수 있게)
 
 연결되면 앱이 자동으로 카카오 검색을 쓰고, 고른 책의 표지는 작게 줄여 기록과 함께 저장됩니다.
+
+## 가계부: 연금저축 시세 연결 (선택)
+
+지갑 관리 → 저축·투자 → 연금저축에 보유 종목(종목코드·수량·평균 단가)을 넣으면 평가금액과 수익률을 보여 줍니다.
+현재가를 불러오려면 시세 함수를 한 번 배포하세요. (키는 필요 없어요)
+
+1. Supabase 대시보드 → **Edge Functions** → **Deploy a new function** → **Via Editor**, 이름을 `quote`로 하고
+   `supabase/functions/quote/index.ts` 내용을 붙여넣어 배포합니다.
+2. 함수 설정에서 **Verify JWT (Enforce JWT verification)** 를 끕니다.
+
+배포 전이거나 시세를 못 불러오면 종목마다 현재가를 직접 적을 수 있어요. 외화 모으기의 환율은 자동으로 불러옵니다.

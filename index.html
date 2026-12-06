@@ -94,6 +94,37 @@ input,textarea,select{font:inherit;color:inherit}
 .wl-owner button{height:32px;padding:0 10px 0 4px;border:1px solid var(--line-strong);border-radius:16px;background:#fff;display:inline-flex;align-items:center;gap:5px;font-size:13px}
 .wl-owner button.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);font-weight:700}
 .wl-owner button.common{padding:0 12px}
+.wl-tabs{margin-bottom:10px}
+.wl-add{width:100%;min-height:38px;margin-top:2px;border:1px dashed var(--line-strong);border-radius:10px;background:#fafbfc;font-size:13.5px;font-weight:700;color:#444;cursor:pointer}
+.wl-add:hover{background:#f1f3f5}
+.wl-empty{font-size:12.5px;color:var(--text-faint);padding:14px 0;text-align:center}
+.wl-prog{height:4px;background:#eef0f2;border-radius:2px;margin-top:5px;overflow:hidden}
+.wl-prog i{display:block;height:100%;background:#14a88a}
+.wl-holds{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:4px 0 10px}
+.wl-hh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
+.wl-hh span{font-size:11.5px;color:var(--text-faint)}
+.wl-hold{display:grid;grid-template-columns:86px 70px 1fr 28px;gap:6px;align-items:center;margin-bottom:8px}
+.wl-hold input{min-width:0}
+.wl-hold .qn{grid-column:1 / -1;font-size:11.5px;color:var(--text-sub);margin-top:-3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.wl-hold .qn input{width:96px;height:26px;font-size:12px}
+.up{color:#e9506f}.down{color:#3d72e3}
+.bal .up,.bal .down{margin-left:4px}
+.asset-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
+.asset-k div{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.asset-k div.net{background:#3a3d42;border-color:#3a3d42;color:#fff}
+.asset-k div.net small{color:rgba(255,255,255,.75)}
+.asset-k small{display:block;font-size:11.5px;color:var(--text-sub)}
+.asset-k b{font-size:17px}
+.asset-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.asset-cols h4,.asset-plan h4{margin:0 0 6px;font-size:12.5px;color:var(--text-sub);display:flex;justify-content:space-between}
+.asset-cols h4 b,.asset-plan h4 b{color:var(--text)}
+.asset-li{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+.asset-li small{color:var(--text-faint);margin-left:4px}
+.asset-li em{display:block;font-style:normal;font-size:11px;color:var(--text-faint)}
+.asset-li .none{color:var(--text-faint)}
+.asset-plan{margin-top:14px}
+.asset-plan .pill{margin:0 4px 4px 0}
+@media (max-width:820px){.asset-k{grid-template-columns:repeat(2,1fr)}.asset-cols{grid-template-columns:1fr}}
 @media (max-width:820px){.lg-hint{margin-left:0}.lg-pay .amt-wrap{width:118px}}
 .amt-wrap{position:relative}
 .field .amt-wrap input[type=text]{width:100%;padding:0 40px 0 12px;text-align:right;font-weight:600}
@@ -1480,7 +1511,7 @@ const LG_ALL = {...LG_TYPES, move:['이체', '#8a8f98']};
             payDay(신용카드 결제일), link(체크카드 → 연결 통장), bonus(지역화폐 충전 혜택 %), off(숨김), ord}
    가계부 기록: 입금·저축 = wallet, 출금 = pays:[{w, amt}] (나눠 결제), 이체 = from → to, amount(보낸 금액), got(받은 금액: 충전 혜택이 있으면 더 큼)
    ※ 이체는 수입·지출 합계에 들어가지 않음. 충전 혜택(got − amount)만 입금으로 계산 */
-const WL_KINDS = {bank:'통장', cash:'현금', credit:'신용카드', check:'체크카드', local:'지역화폐', point:'포인트', gift:'기프트카드', etc:'기타'};
+const WL_KINDS = {bank:'통장', cash:'현금', credit:'신용카드', check:'체크카드', local:'지역화폐', point:'포인트', gift:'기프트카드', saving:'저축·투자', loan:'대출', etc:'기타'};
 const WL_SKIP = ['하야미']; // 지갑 주인으로 고르지 않는 계정
 const LG_SIGN = {in:'+', out:'-', save:'↑'}; // 표시와 숫자 사이는 한 칸 띄움
 const won = n => Number(n || 0).toLocaleString('ko-KR');
@@ -1976,7 +2007,7 @@ function ensurePlanTab(d, where = ''){
 function migrateGoal(d){
   let ch = false;
   for (const c of d.cats || []) if (c.kind === 'plan'){ c.kind = 'goal'; if (c.name === '계획표') c.name = '계획'; if (!c.icon || c.icon === 'clock') c.icon = 'flag'; ch = true; }
-  d.goal ||= {}; d.goalit ||= {};
+  d.goal ||= {}; d.goalit ||= {}; d.lgplan ||= {};
   return ch;
 }
 // 메모 탭이 생기기 전의 기록에 메모 탭을 한 번만 맨 뒤에 넣어 줌
@@ -2075,12 +2106,13 @@ function flatten(d){
   for (const [cid, ms] of Object.entries(d.memo || {})) for (const [id, v] of Object.entries(ms || {})) if (v?.id) m.set(`memo:${cid}:${id}`, v);
   for (const [cid, rs] of Object.entries(d.read || {})) for (const [id, v] of Object.entries(rs || {})) if (v?.id) m.set(`read:${cid}:${id}`, v);
   for (const [cid, ws] of Object.entries(d.wallet || {})) for (const [id, v] of Object.entries(ws || {})) if (v?.id) m.set(`wallet:${cid}:${id}`, v);
+  for (const [cid, ps] of Object.entries(d.lgplan || {})) for (const [id, v] of Object.entries(ps || {})) if (v?.id) m.set(`lgplan:${cid}:${id}`, v);
   for (const [cid, gs] of Object.entries(d.goal || {})) for (const [id, v] of Object.entries(gs || {})) if (v?.id) m.set(`goal:${cid}:${id}`, v);
   for (const [cid, xs] of Object.entries(d.goalit || {})) for (const [id, v] of Object.entries(xs || {})) if (v?.id) m.set(`goalit:${cid}:${id}`, v);
   return m;
 }
 function unflatten(m, prefs){
-  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, wallet:{}, cycle:{}, shop:{}, mood:{}, plan:{}, goal:{}, goalit:{}, memo:{}, read:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
+  const d = {cats:[], events:[], habits:{}, notes:{}, ledger:{}, wallet:{}, cycle:{}, shop:{}, mood:{}, plan:{}, goal:{}, goalit:{}, lgplan:{}, memo:{}, read:{}, activeTab:prefs.activeTab || 'all', view:prefs.view || 'month'};
   for (const [k, v] of m){
     const [kind, a, b] = k.split(':');
     if (kind === 'cat') d.cats.push(v);
@@ -2094,6 +2126,7 @@ function unflatten(m, prefs){
     else if (kind === 'goal'){ if (v) (d.goal[a] ||= {})[b] = v; }
     else if (kind === 'wallet'){ if (v) (d.wallet[a] ||= {})[b] = v; }
     else if (kind === 'goalit'){ if (v) (d.goalit[a] ||= {})[b] = v; }
+    else if (kind === 'lgplan'){ if (v) (d.lgplan[a] ||= {})[b] = v; }
     else if (kind === 'plan') (d.plan[a] ||= {})[b] = v;
     else if (kind === 'mood'){ const [pid, s] = b.split('.'); ((d.mood[a] ||= {})[pid] ||= {})[s] = v; }
     else if (kind === 'shoplist' || kind === 'shopitem' || kind === 'shoprep'){
@@ -2278,7 +2311,7 @@ async function enterFamily(me){
     cloud.synced = new Map(); save();
   } else applyServer(map);
   loadMembers(); loadRole();
-  if (ensureRepeats()) save();
+  if (ensureRepeats() | ensurePlans()) save();
   if (!cloud.channel) subscribeRealtime();
   hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
 }
@@ -3377,8 +3410,10 @@ function renderYear(){
   }).join('');
   const tlDesc = single ? `${esc(single.name)} 탭의 올해 기록을 시간 순으로 모았어요` : '연표에 표시하도록 설정한 탭의 기록이 모여요 (탭 편집에서 변경)';
 
+  if (single?.kind === 'ledger') loadMarket(single.id);
   $('yearView').innerHTML = `<div class="yv-inner">
     <div class="kpis">${kpisFor(Y)}</div>
+    ${single?.kind === 'ledger' ? assetCard(single.id) : ''}
     <div class="card"><div class="card-h"><h3>${Y.Y}년 기록 한눈에 보기</h3>
       <span class="heat-legend">적음 <i style="background:#eef0f2"></i>${ramp.map(c => `<i style="background:${c}"></i>`).join('')} 많음</span></div>
       <div class="desc">${heatDesc} · 날짜를 누르면 기록을 보고 쓸 수 있어요</div><div class="heat">${heat}</div></div>
@@ -3404,7 +3439,7 @@ function renderAll(){
   document.querySelector('.app').toggleAttribute('data-shop', catById(db.activeTab)?.kind === 'shop');
   document.querySelector('.app').toggleAttribute('data-memo', catById(db.activeTab)?.kind === 'memo');
   document.querySelector('.app').toggleAttribute('data-goal', catById(db.activeTab)?.kind === 'goal');
-  if (ensureRepeats()) save(); // 앱을 켜 둔 채 달이 바뀐 경우
+  if (ensureRepeats() | ensurePlans()) save(); // 앱을 켜 둔 채 달이 바뀐 경우 · 정기 납입·대출 자동 기록
   document.querySelectorAll('.seg [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === db.view));
   renderTabs(); renderSummary(); renderGrid(); renderPanel();
 }
@@ -3589,7 +3624,7 @@ function openLgModal(catId, date, id, preset = null){
   const type = x?.type || pre.type || 'out';
   ui.lg = {cat:c.id, date, id:x ? x.id : null, type, category:lgCatNorm(x?.category ?? pre.category),
     wallet:x && x.type !== 'move' ? walletIdOf(x) : null, split:(x?.pays?.length || 0) > 1, pays:x?.pays?.length > 1 ? x.pays.map(p => ({...p})) : null,
-    from:x?.from || pre.from || null, to:x?.to || pre.to || null, got:x?.got || null, gotTouched:!!x?.got};
+    from:x?.from || pre.from || null, to:(x ? (x.type === 'move' ? x.to : null) : pre.to) || null, sto:(x?.type === 'save' ? x.to : pre.sto) || null, got:x?.got || null, gotTouched:!!x?.got};
   ui.lg.g = {}; // 결제 2단계: 처음엔 종류만 고를 수 있고, 종류를 고르면 상세 지갑이 열림
   $('lgTitle').textContent = `${c.name} ${x ? '수정' : '기록'}`;
   $('lgDate').value = date;
@@ -3611,10 +3646,10 @@ function syncLgOpts(){
   const chips = (k, sel, opt = {}) => {
     const ws = walletList(cid).filter(w => (!w.off || w.id === sel) && (!opt.not || w.id !== opt.not));
     if (!ws.length) return '<div class="wl-opts"><span class="none">지갑이 없어요</span></div>';
-    const g = L.g[k] ?? wlGroupOf(walletById(cid, sel)), cnt = id => ws.filter(w => wlGroupOf(w) === id).length;
+    const g = L.g[k] ?? wlGroupOf(walletById(cid, sel)), cnt = id => ws.filter(w => wlInGroup(w, id)).length;
     const step1 = WL_GROUPS.filter(([id]) => cnt(id)).map(([id, l]) => `<button type="button" class="${g === id ? 'on' : ''}" data-act="lgGroup" data-k="${k}" data-v="${id}">${l}${cnt(id) > 1 ? `<small>${cnt(id)}</small>` : ''}</button>`).join('');
-    const step2 = g && cnt(g) ? ws.filter(w => wlGroupOf(w) === g).map(w => {
-        const sub = [g === 'card' ? WL_KINDS[w.kind].replace('카드', '') : g === 'point' ? WL_KINDS[w.kind] : '', wlOwnerName(w.owner)].filter(Boolean).join(' · ');
+    const step2 = g && cnt(g) ? ws.filter(w => wlInGroup(w, g)).map(w => {
+        const sub = [g === 'card' ? WL_KINDS[w.kind].replace('카드', '') : g === 'point' ? WL_KINDS[w.kind] : g === 'save' ? SV_SUB[w.sub] || '' : g === 'debt' ? (w.kind === 'loan' ? '대출' : '마이너스') : '', wlOwnerName(w.owner)].filter(Boolean).join(' · ');
         return `<button type="button" class="${w.id === sel ? 'on' : ''}" data-act="lgWallet" data-k="${k}" data-v="${w.id}">${esc(w.name)}${sub ? `<small>${esc(sub)}</small>` : ''}</button>`; }).join('')
       : '<button type="button" disabled>위에서 종류를 먼저 골라 주세요</button>';
     return `<div class="wl-pick"><div class="wl-grp">${step1}</div><div class="wl-step2${g && cnt(g) ? '' : ' off'}"><div class="wl-opts">${step2}</div></div></div>`;
@@ -3622,7 +3657,11 @@ function syncLgOpts(){
   const field = (label, body) => `<div class="field" style="align-items:start"><label style="padding-top:7px">${label}</label><div>${body}</div></div>`;
   let html = '';
   if (L.type === 'in') html = field('받은 곳', chips('wallet', L.wallet));
-  else if (L.type === 'save') html = field('출금 지갑', chips('wallet', L.wallet));
+  else if (L.type === 'save'){
+    const sv = walletList(cid).filter(w => w.kind === 'saving' && (!w.off || w.id === L.sto));
+    html = field('출금 지갑', chips('wallet', L.wallet, {not:L.sto})) + field('저축 상품', sv.length ? `<div class="wl-opts">${sv.map(w => `<button type="button" class="${w.id === L.sto ? 'on' : ''}" data-act="lgSto" data-v="${w.id}">${esc(w.name)}<small>${esc([SV_SUB[w.sub], wlOwnerName(w.owner)].filter(Boolean).join(' · '))}</small></button>`).join('')}</div><div class="lg-hint" style="margin:4px 0 0">고르면 그 상품의 모은 돈에 더해져요. 안 골라도 저축으로 기록돼요.</div>`
+      : '<div class="lg-hint" style="margin:6px 0 0">지갑 관리 → 저축·투자에 청약·적금·연금저축 등을 추가하면 어디에 모았는지 고를 수 있어요.</div>');
+  }
   else if (L.type === 'out'){
     if (!L.split) html = field('결제', chips('wallet', L.wallet) + `<div class="lg-sub"><button type="button" class="link" data-act="lgSplit">＋ 나눠 결제 (기프트카드·포인트 + 카드 등)</button></div>`);
     else {
@@ -3634,7 +3673,7 @@ function syncLgOpts(){
     html = field('보낸 곳', chips('from', L.from)) + field('받은 곳', chips('to', L.to, {not:L.from}))
       + `<div class="field"><label>받은 금액</label><div class="amt-wrap"><input type="text" class="money" id="lgGot" inputmode="numeric" placeholder="보낸 금액과 같음" autocomplete="off" value="${L.got ? won(L.got) : ''}"><span>원</span></div></div><div class="lg-hint" id="lgGotHint"></div>`;
   }
-  html += `<div class="lg-hint" style="margin-top:-6px"><button type="button" class="link" data-act="wlOpen" data-cat="${cid}">지갑 관리 (카드·통장·지역화폐 추가)</button></div>`;
+  html += `<div class="lg-hint" style="margin-top:-6px"><button type="button" class="link" data-act="wlOpen" data-cat="${cid}">지갑 관리 (카드·통장·저축·부채 추가)</button></div>`;
   $('lgWallets').innerHTML = html;
   if (L.type === 'out' && L.split) lgSplitSum();
   if (L.type === 'move') lgGotSync();
@@ -3676,7 +3715,7 @@ function saveLg(){
   if (L.type === 'out' && L.category) entry.category = L.category;
   if (L.type === 'move'){ Object.assign(entry, {from:L.from, to:L.to}); if (L.got && L.got !== amount) entry.got = L.got; }
   else if (L.type === 'out'){ entry.pays = L.split ? L.pays.map(p => ({w:p.w, amt:+p.amt})) : [{w:L.wallet, amt:amount}]; entry.wallet = entry.pays[0].w; }
-  else entry.wallet = L.wallet;
+  else { entry.wallet = L.wallet; if (L.type === 'save' && L.sto && L.sto !== L.wallet) entry.to = L.sto; }
   const src = entry.src?.kind === 'shop' && db.shop?.[entry.src.cat]?.items?.[entry.src.item];
   if (src?.buy){ Object.assign(src.buy, {date, amount, wallet:entry.wallet}); delete src.buy.method; } // 구매 목록 쪽 금액·날짜도 함께 고침
   if (i >= 0 && date === ui.lg.date) old[i] = entry; // 같은 날짜면 그 자리에서 수정
@@ -3691,8 +3730,10 @@ function deleteLg(){
   const store = (db.ledger || {})[ui.lg.cat] || {};
   const x = (store[ui.lg.date] || []).find(e => e.id === ui.lg.id);
   const it = x?.src?.kind === 'shop' && db.shop?.[x.src.cat]?.items?.[x.src.item];
-  if (!confirm(it ? `이 내역을 삭제할까요?\n구매 목록의 '${it.name}' 항목은 다시 '구매 전'으로 돌아가요.` : '이 내역을 삭제할까요?')) return;
+  const auto = x?.src?.kind === 'plan' ? db.lgplan?.[ui.lg.cat]?.[x.src.id] : x?.src?.kind === 'loan' ? db.wallet?.[ui.lg.cat]?.[x.src.id] : null;
+  if (!confirm(it ? `이 내역을 삭제할까요?\n구매 목록의 '${it.name}' 항목은 다시 '구매 전'으로 돌아가요.` : auto ? `이 내역을 삭제할까요?\n'${auto.name}'에서 자동으로 적힌 내역이라, 이번 회차만 빠지고 다시 생기지 않아요.` : '이 내역을 삭제할까요?')) return;
   if (it){ it.status = 'todo'; delete it.buy; }
+  if (auto) (auto.skips ||= []).push(x.id);
   const list = (store[ui.lg.date] || []).filter(e => e.id !== ui.lg.id);
   if (list.length) store[ui.lg.date] = list; else delete store[ui.lg.date];
   save(); closeModals(); renderAll();
@@ -3708,15 +3749,22 @@ function ensureWallets(cid){ if (!Object.keys(db.wallet?.[cid] || {}).length){ (
 const walletIdOf = x => x.wallet || ({cash:'w-cash', card:'w-card'}[x.method] || 'w-etc'); // 예전 기록은 수단 → 기본 지갑
 const paysOf = x => x.pays?.length ? x.pays : [{w:walletIdOf(x), amt:+x.amount || 0}];
 const wlOwnerName = pid => pid ? (famMembers().find(p => p.id === pid)?.name || '') : '';
-const walletSub = w => [WL_KINDS[w.kind] && w.kind !== 'etc' && w.kind !== 'cash' ? WL_KINDS[w.kind] : '', wlOwnerName(w.owner)].filter(Boolean).join(' · ');
+const SV_SUB = {sub:'주택청약', deposit:'적금·예금', pension:'연금저축', pot:'모으기', fx:'외화 모으기', group:'모임통장'};
+const LN_METHOD = {equal:'원리금균등', principal:'원금균등', bullet:'만기일시'};
+const FX_CURS = ['USD', 'JPY', 'EUR', 'CNY', 'GBP', 'AUD', 'CAD', 'HKD', 'SGD', 'VND', 'THB', 'TWD'];
+const kindLabel = w => w.kind === 'saving' ? (SV_SUB[w.sub] || '저축') : w.kind === 'bank' && w.minus ? '마이너스 통장' : WL_KINDS[w.kind] || '';
+const walletSub = w => [w.kind !== 'etc' && w.kind !== 'cash' ? kindLabel(w) : '', wlOwnerName(w.owner)].filter(Boolean).join(' · ');
 const walletName = (cid, id) => { const w = walletById(cid, id); return w ? w.name + (wlOwnerName(w.owner) ? `(${wlOwnerName(w.owner)})` : '') : '지운 지갑'; };
 function lgWalletText(cid, x){ // 가계부 내역 한 줄에 보이는 결제수단
   if (x.type === 'move'){ const b = +x.got > +x.amount ? x.got - x.amount : 0; return `${walletName(cid, x.from)} → ${walletName(cid, x.to)}${b ? ` · 충전 혜택 +${won(b)}원` : ''}`; }
+  if (x.type === 'save' && x.to) return `${walletName(cid, walletIdOf(x))} → ${walletName(cid, x.to)}`;
   if (x.type === 'out' && x.pays?.length > 1) return x.pays.map(p => `${walletName(cid, p.w)} ${won(p.amt)}`).join(' + ');
   return walletName(cid, walletIdOf(x));
 }
-const WL_GROUPS = [['cash', '현금', ['cash']], ['bank', '통장', ['bank']], ['card', '카드', ['credit', 'check']], ['local', '지역화폐', ['local']], ['point', '포인트·상품권', ['point', 'gift']], ['etc', '기타', ['etc']]];
-const wlGroupOf = w => w ? (WL_GROUPS.find(g => g[2].includes(w.kind)) || WL_GROUPS[5])[0] : null;
+const WL_GROUPS = [['cash', '현금', ['cash']], ['bank', '통장', ['bank']], ['card', '카드', ['credit', 'check']], ['local', '지역화폐', ['local']], ['point', '포인트·상품권', ['point', 'gift']], ['save', '저축·투자', ['saving']], ['debt', '부채', ['loan']], ['etc', '기타', ['etc']]];
+const wlGroupOf = w => w ? (WL_GROUPS.find(g => g[2].includes(w.kind)) || WL_GROUPS[WL_GROUPS.length - 1])[0] : null;
+const isDebtW = w => !!w && (w.kind === 'loan' || (w.kind === 'bank' && !!w.minus)); // 부채: 대출 + 마이너스 통장(통장에도 함께 보임)
+const wlInGroup = (w, g) => g === 'debt' ? isDebtW(w) : wlGroupOf(w) === g;
 function lgDefWallet(cid, k){ // 처음 고를 지갑: 지난번에 쓴 지갑 → 내 지갑 → 아무 지갑
   const ws = walletList(cid).filter(w => !w.off); let last = {}; try { last = JSON.parse(localStorage.getItem('multicalendar.lgLast') || '{}'); } catch {}
   if (last[k] && ws.some(w => w.id === last[k])) return last[k];
@@ -3724,65 +3772,274 @@ function lgDefWallet(cid, k){ // 처음 고를 지갑: 지난번에 쓴 지갑 �
   for (const kind of pref){ const w = ws.find(x => x.kind === kind && x.owner === myPid()) || ws.find(x => x.kind === kind); if (w) return w.id; }
   return ws[0]?.id || null;
 }
-function walletStats(cid){ // 지갑별 잔액(기준일부터 적은 기록으로 계산)과 이번 달 사용액
+function walletStats(cid){ // 지갑별 잔액(기준일부터 적은 기록으로 계산)과 이번 달 사용액. 신용카드·대출은 갚을 돈이 마이너스
   const ws = walletMap(cid), st = {}, mon = TODAY.slice(0, 7);
-  for (const w of Object.values(ws)) st[w.id] = {bal:(w.kind === 'credit' ? -1 : 1) * (+w.init || 0), month:0};
+  for (const w of Object.values(ws)) st[w.id] = {bal:(w.kind === 'credit' || w.kind === 'loan' ? -1 : 1) * (+w.init || 0), month:0};
   const tgt = id => { const w = ws[id]; return w?.kind === 'check' && w.link && ws[w.link] ? w.link : id; }; // 체크카드는 연결 통장에서 빠짐
   const add = (id, v, s) => { const t = tgt(id); if (st[t] && s >= (ws[t].since || '')) st[t].bal += v; };
   for (const [s, list] of Object.entries(db.ledger?.[cid] || {})) for (const x of list || []){
     if (x.type === 'in') add(walletIdOf(x), +x.amount || 0, s);
     else if (x.type === 'out') for (const p of paysOf(x)){ add(p.w, -(+p.amt || 0), s); if (s.startsWith(mon) && st[p.w]) st[p.w].month += +p.amt || 0; }
-    else if (x.type === 'save') add(walletIdOf(x), -(+x.amount || 0), s);
+    else if (x.type === 'save'){ add(walletIdOf(x), -(+x.amount || 0), s); if (x.to) add(x.to, +x.amount || 0, s); } // 저축 상품을 고르면 그 상품 잔액으로 들어감
     else if (x.type === 'move'){ add(x.from, -(+x.amount || 0), s); add(x.to, +(x.got || x.amount) || 0, s); }
   }
   return st;
 }
 function walletUsed(cid, id){
   return Object.values(db.ledger?.[cid] || {}).some(list => (list || []).some(x => x.from === id || x.to === id || (x.type !== 'move' && paysOf(x).some(p => p.w === id)) || walletIdOf(x) === id))
-    || Object.values(walletMap(cid)).some(w => w.link === id);
+    || Object.values(walletMap(cid)).some(w => w.link === id || w.payFrom === id)
+    || lgPlans(cid).some(p => p.from === id || p.to === id);
 }
-function openWallets(cid){
+
+/* ---------- 시세·환율 (연금저축 보유 종목, 외화 모으기) ---------- */
+const MKT_KEY = 'multicalendar.market';
+const mkt = (() => { let m = {}; try { m = JSON.parse(localStorage.getItem(MKT_KEY)) || {}; } catch {} m.q ||= {}; m.fx ||= {}; return m; })();
+let mktBusy = false; const mktTried = new Set(); // 이번에 켠 뒤 불러 본 종목 (없는 종목코드를 계속 부르지 않게)
+async function loadMarket(cid, force = false){
+  if (mktBusy || !cid) return;
+  const ws = walletList(cid).filter(w => w.kind === 'saving'), now = Date.now(), jobs = [];
+  const codes = [...new Set([...ws.filter(w => w.sub === 'pension').flatMap(w => (w.hold || []).map(h => h.code)), ...(mkt.extra || [])].filter(c => /^\d{6}$/.test(c || '')))]; mkt.extra = null;
+  const curs = [...new Set([...ws.filter(w => w.sub === 'fx' && w.cur).map(w => w.cur), ...(ui.wl?.draft?.sub === 'fx' ? [ui.wl.draft.cur || 'USD'] : [])])];
+  if (codes.length && (force || now - (mkt.qt || 0) > 600000 || codes.some(c => !mkt.q[c] && !mktTried.has(c)))){ codes.forEach(c => mktTried.add(c));
+    jobs.push(fetch(`${SUPABASE_URL}/functions/v1/quote?codes=${codes.join(',')}`).then(r => r.ok ? r.json() : Promise.reject(r.status))
+      .then(j => { for (const it of j.items || []) if (it.code && +it.price) mkt.q[it.code] = it; mkt.qt = now; mkt.qerr = false; }).catch(() => { mkt.qerr = true; mkt.qt = now; })); }
+  if (curs.length && (force || now - (mkt.ft || 0) > 3600000 || curs.some(c => !mkt.fx[c])))
+    jobs.push(fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json())
+      .then(j => { const k = j.rates?.KRW; if (k) for (const c of FX_CURS) if (j.rates[c]) mkt.fx[c] = k / j.rates[c]; mkt.ft = now; }).catch(() => { mkt.ft = now; }));
+  if (!jobs.length) return;
+  mktBusy = true; await Promise.all(jobs); mktBusy = false;
+  try { localStorage.setItem(MKT_KEY, JSON.stringify(mkt)); } catch {}
+  if (ui.wl && !$('wlModal').hidden){ if (ui.wl.edit) { wlRead(); renderWl(); } else if (!ui.wl.pedit) renderWl(); }
+  if (db.view === 'year' && catById(db.activeTab)?.kind === 'ledger') renderYear();
+}
+function loadMarket2(code, force){ // 수정 중인 연금저축의 종목도 함께 불러옴
+  const d = ui.wl?.draft, extra = [...(d?.hold || []).map(h => h.code), code].filter(c => /^\d{6}$/.test(c || ''));
+  if (extra.length) mkt.extra = extra; if (force) mktTried.clear();
+  loadMarket(ui.wl?.cat, force);
+}
+const holdPrice = h => +mkt.q[h.code]?.price || +h.price || 0;
+function pensionVal(w){ // 연금저축: 보유 종목 평가금액 + 예수금
+  let v = +w.cash || 0, cost = 0;
+  for (const h of w.hold || []){ const q = +h.qty || 0; v += q * (holdPrice(h) || +h.avg || 0); cost += q * (+h.avg || 0); }
+  return {v:Math.round(v), cost:Math.round(cost)};
+}
+function walletValue(w, st){ // 자산으로 볼 때의 금액(원). 연금저축은 평가금액, 외화는 오늘 환율로 바꾼 금액
+  const bal = st[w.id]?.bal || 0;
+  if (w.kind === 'saving' && w.sub === 'pension' && (w.hold || []).length) return pensionVal(w).v;
+  if (w.kind === 'saving' && w.sub === 'fx' && +w.fxAmt && mkt.fx[w.cur]) return Math.round(w.fxAmt * mkt.fx[w.cur]);
+  return bal;
+}
+const pctText = (v, base) => { if (!base) return ''; const p = (v / base - 1) * 100; return `<span class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '+' : ''}${p.toFixed(1)}%</span>`; };
+
+/* ---------- 대출 상환 일정 · 정기 납입(약정) ---------- */
+const addMon = (ym, n) => { let [y, m] = ym.split('-').map(Number); m += n; y += Math.floor((m - 1) / 12); m = ((m - 1) % 12 + 12) % 12 + 1; return `${y}-${pad(m)}`; };
+const dueOn = (ym, day) => { const [y, m] = ym.split('-').map(Number); return `${ym}-${pad(Math.min(+day || 1, new Date(y, m, 0).getDate()))}`; };
+function loanSchedule(w){ // 기준일의 남은 원금으로 만기까지 매달 원금·이자 계산
+  const P = +w.init || 0, r = (+w.rate || 0) / 1200, since = w.since || TODAY, day = +w.payDay || +since.slice(8, 10);
+  if (!P || !w.end || w.end <= since) return [];
+  let ym = since.slice(0, 7); if (dueOn(ym, day) <= since) ym = addMon(ym, 1);
+  const dues = []; for (let i = 0; i < 600 && addMon(ym, i) <= w.end.slice(0, 7); i++) dues.push(dueOn(addMon(ym, i), day));
+  const n = dues.length; if (!n) return [];
+  const pmt = r ? P * r / (1 - Math.pow(1 + r, -n)) : P / n; let bal = P;
+  return dues.map((d, i) => {
+    const int = Math.round(bal * r);
+    let pr = w.method === 'bullet' ? 0 : w.method === 'principal' ? Math.round(P / n) : Math.round(pmt) - int;
+    if (i === n - 1) pr = bal; pr = Math.max(0, Math.min(bal, pr)); bal -= pr;
+    return {d, pr, int, left:bal};
+  });
+}
+const lgPlans = cid => Object.values(db.lgplan?.[cid] || {}).filter(p => p?.id).sort((a, b) => (a.off ? 1 : 0) - (b.off ? 1 : 0) || (a.ord || 0) - (b.ord || 0));
+const planAmt = p => (+p.amount || 0) * Math.max(1, +p.units || 1);
+const planDay = p => +p.day || +(p.start || TODAY).slice(8, 10);
+function planDues(p){ // 가입일부터 오늘까지의 납입일 (매일 납입은 한 달치를 말일에 한 번에)
+  const out = []; if (!p.start || !(planAmt(p) > 0)) return out;
+  const daily = p.freq === 'day', day = planDay(p);
+  let ym = p.start.slice(0, 7); if (!daily && dueOn(ym, day) < p.start) ym = addMon(ym, 1);
+  for (let i = 0; i < 600; i++, ym = addMon(ym, 1)){
+    if (+p.months && i >= +p.months) break;
+    const due = dueOn(ym, daily ? 31 : day); if (due > TODAY) break;
+    const first = p.start > `${ym}-01` ? p.start : `${ym}-01`;
+    out.push({due, n:i + 1, amt:daily ? planAmt(p) * (dayN(due) - dayN(first) + 1) : planAmt(p)});
+  }
+  return out;
+}
+function planEnd(p){ if (!p.start || !+p.months) return ''; let ym = p.start.slice(0, 7); if (p.freq !== 'day' && dueOn(ym, planDay(p)) < p.start) ym = addMon(ym, 1); return dueOn(addMon(ym, +p.months - 1), p.freq === 'day' ? 31 : planDay(p)); }
+function planProgress(cid, p){ // 기납입 + 가계부에 적힌 회차
+  let n = +p.paid0 || 0, sum = +p.paidAmt0 || 0;
+  for (const list of Object.values(db.ledger?.[cid] || {})) for (const x of list || []) if (x.src?.kind === 'plan' && x.src.id === p.id){ n++; sum += +x.amount || 0; }
+  return {n, sum};
+}
+// 자동 기록은 가족 기록을 서버에서 받아 온 뒤에만 (오래된 기록 위에 덮어쓰지 않도록)
+const autoReady = () => cloud.me ? cloud.synced.size > 0 : (!CLOUD || (() => { try { return localStorage.getItem(LOCAL_ONLY_KEY) === '1'; } catch { return false; } })());
+function ensurePlans(){ // 정기 납입·대출 상환을 납입일마다 가계부에 적음 (가족 기기끼리 같은 id 라 중복되지 않음)
+  if (!autoReady()) return false;
+  let changed = false;
+  for (const c of db.cats.filter(c => c.kind === 'ledger')){
+    const cid = c.id, store = ((db.ledger ||= {})[cid] ||= {}), have = new Set();
+    for (const list of Object.values(store)) for (const x of list || []) have.add(x.id);
+    const put = (d, e) => { if (have.has(e.id)) return; (store[d] ||= []).push(e); have.add(e.id); changed = true; };
+    for (const p of lgPlans(cid)){
+      if (p.off || !p.from) continue; const skip = new Set(p.skips || []);
+      for (const {due, n, amt} of planDues(p)){
+        const id = `p-${p.id}-${due}`; if (due < (p.autoFrom || '9999') || skip.has(id)) continue;
+        const e = {id, type:p.nature === 'spend' ? 'out' : 'save', amount:amt, fixed:true, memo:`${p.name} ${n}회차`, wallet:p.from, src:{kind:'plan', id:p.id, due}};
+        if (e.type === 'out'){ e.pays = [{w:p.from, amt}]; if (p.category) e.category = p.category; } else if (p.to) e.to = p.to;
+        put(due, e);
+      }
+    }
+    for (const w of Object.values(db.wallet?.[cid] || {})){
+      if (w?.kind !== 'loan' || !w.auto || !w.payFrom || w.off) continue; const skip = new Set(w.skips || []);
+      for (const s of loanSchedule(w)){
+        if (s.d > TODAY) break; if (s.d < (w.autoFrom || '9999')) continue;
+        const pid = `ln-${w.id}-${s.d}-p`, iid = `ln-${w.id}-${s.d}-i`;
+        if (s.pr > 0 && !skip.has(pid)) put(s.d, {id:pid, type:'move', amount:s.pr, from:w.payFrom, to:w.id, fixed:false, memo:`${w.name} 원금`, src:{kind:'loan', id:w.id, due:s.d}});
+        if (s.int > 0 && !skip.has(iid)) put(s.d, {id:iid, type:'out', amount:s.int, pays:[{w:w.payFrom, amt:s.int}], wallet:w.payFrom, category:'대출', fixed:true, memo:`${w.name} 이자`, src:{kind:'loan', id:w.id, due:s.d}});
+      }
+    }
+  }
+  return changed;
+}
+
+/* ---------- 지갑 관리 창: 종류별 탭 → 등록된 항목 + 추가 ---------- */
+const WM_TABS = [
+  ['bank', '통장', w => w.kind === 'bank', 'bank', '월급·생활비 통장. 마이너스 통장도 여기서 켜요.'],
+  ['check', '체크카드', w => w.kind === 'check', 'check', '체크카드로 쓴 돈은 연결한 통장 잔액에서 빠져요.'],
+  ['credit', '신용카드', w => w.kind === 'credit', 'credit', '쓴 돈이 결제 예정 금액으로 쌓이고, 대금 납부(이체)로 줄어요.'],
+  ['local', '지역화폐', w => w.kind === 'local', 'local', '충전 혜택 %를 넣으면 충전할 때 받은 금액을 미리 채워 줘요.'],
+  ['point', '포인트·상품권', w => w.kind === 'point' || w.kind === 'gift', 'point', '포인트·기프트카드·상품권 잔액을 관리해요.'],
+  ['saving', '저축·투자', w => w.kind === 'saving', 'saving', '청약·적금·연금저축·모으기·외화·모임통장. 이미 모은 돈은 기저축액으로 넣어요.'],
+  ['debt', '부채', isDebtW, 'loan', '대출과 마이너스 통장. 대출은 상환 일정에 맞춰 원금·이자를 자동으로 적을 수 있어요.'],
+  ['plan', '정기 납입', null, null, '적금·청약·상조·보험처럼 매달 정해진 돈을 내는 약정. 납입일마다 가계부에 자동으로 적혀요.'],
+  ['cash', '현금·기타', w => w.kind === 'cash' || w.kind === 'etc', 'cash', ''],
+];
+const WM_TAB_KINDS = {point:['point', 'gift'], gift:['point', 'gift'], cash:['cash', 'etc'], etc:['cash', 'etc']};
+const wmTab = k => WM_TABS.find(t => t[0] === k) || WM_TABS[0];
+function openWallets(cid, tab){
   cid ||= db.cats.find(c => c.kind === 'ledger')?.id; if (!cid) return;
-  ensureWallets(cid); ui.wl = {cat:cid, edit:null}; renderWl(); $('wlModal').hidden = false;
+  let last = null; try { last = localStorage.getItem('multicalendar.wlTab'); } catch {}
+  ensureWallets(cid); ui.wl = {cat:cid, tab:tab || last || 'bank', edit:null}; renderWl(); $('wlModal').hidden = false;
+  loadMarket(cid);
 }
 function wlClose(){ $('wlModal').hidden = true; ui.wl = null; if (!$('lgModal').hidden && ui.lg) syncLgOpts(); else renderAll(); }
+function wlRow(cat, w, st){
+  const x = st[w.id] || {bal:0, month:0}; let bal; const sub = [kindLabel(w), wlOwnerName(w.owner) || '공용'];
+  if (w.kind === 'credit'){
+    bal = `결제 예정 <b>${won(Math.max(0, -x.bal))}원</b>${-x.bal > 0 ? `<button class="link" data-act="wlPay" data-id="${w.id}">대금 납부 기록</button>` : ''}`;
+    sub.push(w.payDay ? `매월 ${w.payDay}일 결제` : '', `이번 달 사용 ${won(x.month)}원`);
+  } else if (w.kind === 'check'){ bal = `이번 달 사용<b>${won(x.month)}원</b>`; sub.push(w.link ? `${walletName(cat, w.link)} 연결` : ''); }
+  else if (w.kind === 'loan'){
+    const next = loanSchedule(w).find(s => s.d >= TODAY);
+    bal = `남은 원금 <b>${won(Math.max(0, -x.bal))}원</b>`;
+    sub.push(w.rate ? `연 ${w.rate}%` : '', LN_METHOD[w.method] || '', w.end ? `만기 ${w.end.replaceAll('-', '.')}` : '',
+      next ? `다음 납부 ${+next.d.slice(5, 7)}/${+next.d.slice(8)} 원금 ${won(next.pr)} + 이자 ${won(next.int)}` : '', w.auto && w.payFrom ? '자동 기록' : '');
+  } else if (w.kind === 'saving'){
+    const v = walletValue(w, st);
+    if (w.sub === 'pension' && (w.hold || []).length) bal = `평가 <b>${won(v)}원</b>${pctText(v, x.bal)} · 원금 ${won(x.bal)}`;
+    else if (w.sub === 'fx' && +w.fxAmt) bal = `${(+w.fxAmt).toLocaleString('ko-KR')} ${esc(w.cur || '')}<b>${mkt.fx[w.cur] ? `≈ ${won(v)}원` : `원금 ${won(x.bal)}원`}</b>`;
+    else bal = `모은 돈 <b>${won(x.bal)}원</b>`;
+    const plans = lgPlans(cat).filter(p => p.to === w.id && !p.off);
+    sub.push(w.rate ? `연 ${w.rate}%` : '', +w.paidN0 ? `기납입 ${w.paidN0}회` : '', w.end ? `만기 ${w.end.replaceAll('-', '.')}` : '',
+      w.sub === 'group' && (w.members || []).length ? `${w.members.map(wlOwnerName).filter(Boolean).join('·')} 함께` : '',
+      ...plans.map(p => `${p.freq === 'day' ? '매일' : '매월'} ${won(planAmt(p))}원 납입`));
+  } else {
+    bal = `잔액 <b>${won(x.bal)}원</b>`;
+    if (w.kind === 'bank' && w.minus) sub.push(w.limit ? `한도 ${won(w.limit)}원` : '', x.bal < 0 ? `사용 중 ${won(-x.bal)}원` : '');
+    if (w.kind === 'local' && w.bonus) sub.push(`충전 혜택 ${w.bonus}%`);
+  }
+  if (w.off) sub.push('숨김');
+  return `<div class="wl-row ${w.off ? 'off' : ''}" data-wlid="${w.id}"><div class="nm"><b>${esc(w.name)}</b><small>${esc(sub.filter(Boolean).join(' · '))}</small></div><div class="bal">${bal}</div></div>`;
+}
+function planRow(cat, p){
+  const pr = planProgress(cat, p), end = planEnd(p), tot = +p.months || 0;
+  const sub = [p.nature === 'spend' ? `지출 · ${p.category || '미분류'}` : '저축', `${p.freq === 'day' ? '매일' : `매월 ${planDay(p)}일`} ${won(planAmt(p))}원${+p.units > 1 ? ` (${p.units}구좌)` : ''}`,
+    p.from ? walletName(cat, p.from) + (p.nature !== 'spend' && p.to ? ` → ${walletName(cat, p.to)}` : '') : '출금 지갑 없음',
+    end ? `만기 ${end.replaceAll('-', '.')}` : '', tot ? `남은 ${won(Math.max(0, tot - pr.n) * planAmt(p))}원` : '', p.off ? '그만둠' : ''].filter(Boolean).join(' · ');
+  return `<div class="wl-row ${p.off ? 'off' : ''}" data-plid="${p.id}"><div class="nm"><b>${esc(p.name)}</b><small>${esc(sub)}</small>${tot ? `<div class="wl-prog"><i style="width:${Math.min(100, pr.n / tot * 100)}%"></i></div>` : ''}</div>
+    <div class="bal">${pr.n}${tot ? `/${tot}` : ''}회 납입<b>${won(pr.sum)}원</b></div></div>`;
+}
 function renderWl(){
+  if (ui.wl.pedit) return renderPlanEdit();
   const {cat, edit} = ui.wl; const c = catById(cat);
   if (!edit){
-    $('wlTitle').textContent = `${c?.name || '가계부'} · 지갑`;
-    const st = walletStats(cat), ws = walletList(cat);
-    const row = w => { const x = st[w.id] || {bal:0, month:0}; let bal;
-      if (w.kind === 'credit') bal = `결제 예정 <b>${won(Math.max(0, -x.bal))}원</b>${-x.bal > 0 ? `<button class="link" data-act="wlPay" data-id="${w.id}">대금 납부 기록</button>` : ''}`;
-      else if (w.kind === 'check') bal = `이번 달 사용<b>${won(x.month)}원</b>`;
-      else bal = `잔액 <b>${won(x.bal)}원</b>`;
-      const sub = [WL_KINDS[w.kind], wlOwnerName(w.owner) || '공용', w.kind === 'credit' && w.payDay ? `매월 ${w.payDay}일 결제` : '', w.kind === 'credit' ? `이번 달 사용 ${won(x.month)}원` : '',
-        w.kind === 'local' && w.bonus ? `충전 혜택 ${w.bonus}%` : '', w.kind === 'check' && w.link ? `${walletName(cat, w.link)} 연결` : '', w.off ? '숨김' : ''].filter(Boolean).join(' · ');
-      return `<div class="wl-row ${w.off ? 'off' : ''}" data-wlid="${w.id}"><div class="nm"><b>${esc(w.name)}</b><small>${esc(sub)}</small></div><div class="bal">${bal}</div></div>`; };
-    const on = ws.filter(w => !w.off), off = ws.filter(w => w.off);
-    const groups = WL_ORDER.map(k => [k, on.filter(w => w.kind === k)]).filter(([, a]) => a.length);
-    $('wlBody').innerHTML = `<p class="hint" style="margin-top:0">카드·통장·지역화폐·포인트·기프트카드를 지갑으로 등록해요. 가족 모두에게 같은 목록이 보여요. 눌러서 고칠 수 있어요.</p>`
-      + groups.map(([k, a]) => `<div class="wl-group"><h4>${WL_KINDS[k]}</h4>${a.map(row).join('')}</div>`).join('')
-      + (off.length ? `<div class="wl-group"><h4>숨긴 지갑</h4>${off.map(row).join('')}</div>` : '');
-    $('wlFoot').innerHTML = `<button class="btn" data-act="wlNew">＋ 지갑 추가</button><div class="spacer"></div><button class="btn primary" data-act="wlClose">닫기</button>`;
+    const tab = wmTab(ui.wl.tab), st = walletStats(cat), ws = walletList(cat);
+    $('wlTitle').textContent = `${c?.name || '가계부'} · 지갑 관리`;
+    const tabs = `<div class="wl-grp wl-tabs">${WM_TABS.map(([k, l, f]) => { const n = k === 'plan' ? lgPlans(cat).length : ws.filter(f).length;
+      return `<button type="button" class="${tab[0] === k ? 'on' : ''}" data-act="wlTab" data-v="${k}">${l}${n ? `<small>${n}</small>` : ''}</button>`; }).join('')}</div>`;
+    let list;
+    if (tab[0] === 'plan') list = lgPlans(cat).map(p => planRow(cat, p)).join('');
+    else { const a = ws.filter(tab[2]); list = [...a.filter(w => !w.off), ...a.filter(w => w.off)].map(w => wlRow(cat, w, st)).join(''); }
+    const tools = tab[0] === 'saving' && ws.some(w => w.kind === 'saving' && (w.sub === 'pension' || w.sub === 'fx'))
+      ? `<div class="lg-hint" style="margin:-2px 0 8px">${mkt.qerr ? '연금저축 시세를 불러오지 못했어요 (시세 함수 배포 전이면 종목마다 현재가를 직접 적을 수 있어요) · ' : mkt.qt ? `시세 ${new Date(mkt.qt).toLocaleTimeString('ko-KR', {hour:'2-digit', minute:'2-digit'})} 기준 · ` : ''}<button class="link" data-act="wlQuote">시세·환율 새로고침</button></div>` : '';
+    $('wlBody').innerHTML = tabs + (tab[4] ? `<p class="hint" style="margin:0 0 8px">${tab[4]}</p>` : '') + tools
+      + (list || `<div class="wl-empty">아직 등록한 ${tab[1]}이(가) 없어요</div>`)
+      + `<button type="button" class="wl-add" data-act="wlNew">＋ ${tab[0] === 'debt' ? '대출' : tab[1]} 추가</button>`
+      + (tab[0] === 'debt' ? '<div class="lg-hint">마이너스 통장은 통장 탭에서 그 통장을 눌러 \'마이너스 통장\'을 켜면 여기에도 보여요.</div>' : '');
+    $('wlFoot').innerHTML = `<div class="spacer"></div><button class="btn primary" data-act="wlClose">닫기</button>`;
     return;
   }
   const d = ui.wl.draft, isNew = edit === 'new';
-  $('wlTitle').textContent = isNew ? '지갑 추가' : '지갑 수정';
-  const banks = walletList(cat).filter(w => w.kind === 'bank' && (!w.off || w.id === d.link));
+  $('wlTitle').textContent = `${kindLabel(d) || '지갑'} ${isNew ? '추가' : '수정'}`;
+  const banks = walletList(cat).filter(w => w.kind === 'bank' && (!w.off || w.id === d.link || w.id === d.payFrom));
   const owners = famMembers().filter(p => !WL_SKIP.includes(p.name));
   const f = (label, body, top) => `<div class="field" ${top ? 'style="align-items:start"' : ''}><label ${top ? 'style="padding-top:7px"' : ''}>${label}</label><div>${body}</div></div>`;
-  const money = (id, v) => `<div class="amt-wrap"><input type="text" class="money" id="${id}" inputmode="numeric" value="${v ? won(v) : ''}" placeholder="0" autocomplete="off"><span>원</span></div>`;
-  let html = f('이름', `<input type="text" id="wlName" maxlength="20" value="${esc(d.name)}" placeholder="예: 국민카드, ○○사랑상품권, 백화점 상품권" autocomplete="off">`)
-    + f('종류', `<div class="opts">${Object.entries(WL_KINDS).map(([k, l]) => `<button type="button" class="${d.kind === k ? 'on' : ''}" data-act="wlKind" data-v="${k}">${l}</button>`).join('')}</div>`, true)
-    + f('주인', `<div class="wl-owner"><button type="button" class="common ${!d.owner ? 'on' : ''}" data-act="wlOwner" data-v="">공용</button>${owners.map(p => `<button type="button" class="${d.owner === p.id ? 'on' : ''}" data-act="wlOwner" data-v="${p.id}"><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}</button>`).join('')}</div>`, true);
+  const money = (id, v, ph = '0') => `<div class="amt-wrap"><input type="text" class="money" id="${id}" inputmode="numeric" value="${v ? won(Math.abs(v)) : ''}" placeholder="${ph}" autocomplete="off"><span>원</span></div>`;
+  const num = (id, v, unit, w = 90, ph = '0') => `<div class="row" style="flex-wrap:nowrap"><input type="text" id="${id}" inputmode="decimal" value="${v ?? ''}" placeholder="${ph}" style="width:${w}px" autocomplete="off">${unit ? `<span>${unit}</span>` : ''}</div>`;
+  const chipsOf = (act, map, sel) => `<div class="opts">${Object.entries(map).map(([k, l]) => `<button type="button" class="${sel === k ? 'on' : ''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const dayOpts = (id, v) => `<select id="${id}"><option value="">정하지 않음</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${+v === i + 1 ? 'selected' : ''}>매월 ${i + 1}일</option>`).join('')}</select>`;
+  const kinds = WM_TAB_KINDS[d.kind];
+  let html = f('이름', `<input type="text" id="wlName" maxlength="20" value="${esc(d.name)}" placeholder="${{bank:'예: 토스뱅크, 국민 월급통장', saving:'예: 주택청약, 청년적금, 연금저축', loan:'예: 전세자금대출', credit:'예: 국민카드', local:'예: ○○사랑상품권'}[d.kind] || '예: 백화점 상품권'}" autocomplete="off">`);
+  if (kinds) html += f('종류', chipsOf('wlKind', Object.fromEntries(kinds.map(k => [k, WL_KINDS[k]])), d.kind), true);
+  if (d.kind === 'saving') html += f('상품', chipsOf('wlSub', SV_SUB, d.sub), true);
+  html += f(d.kind === 'saving' && d.sub === 'group' ? '대표' : '주인', `<div class="wl-owner"><button type="button" class="common ${!d.owner ? 'on' : ''}" data-act="wlOwner" data-v="">공용</button>${owners.map(p => `<button type="button" class="${d.owner === p.id ? 'on' : ''}" data-act="wlOwner" data-v="${p.id}"><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}</button>`).join('')}</div>`, true);
   if (d.kind === 'check') html += f('연결 통장', `<select id="wlLink"><option value="">연결 안 함</option>${banks.map(w => `<option value="${w.id}" ${w.id === d.link ? 'selected' : ''}>${esc(walletName(cat, w.id))}</option>`).join('')}</select>`)
     + '<div class="lg-hint">체크카드로 쓴 돈은 연결한 통장 잔액에서 빠져요.</div>';
-  else {
-    html += f(d.kind === 'credit' ? '결제할 금액' : '잔액', money('wlInit', d.init)) + f('기준일', `<input type="date" id="wlSince" value="${d.since || TODAY}">`)
-      + `<div class="lg-hint">${d.kind === 'credit' ? '기준일에 이미 쓴(아직 결제 안 된) 금액이에요. 기준일부터 적은 사용·납부 기록으로 결제 예정 금액을 계산해요.' : '기준일에 들어 있던 금액이에요. 기준일부터 적은 기록으로 잔액을 계산해요.'}</div>`;
-    if (d.kind === 'credit') html += f('결제일', `<select id="wlPayDay"><option value="">정하지 않음</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${+d.payDay === i + 1 ? 'selected' : ''}>매월 ${i + 1}일</option>`).join('')}</select>`);
-    if (d.kind === 'local') html += f('충전 혜택', `<div class="row" style="flex-wrap:nowrap"><input type="text" id="wlBonus" inputmode="decimal" value="${d.bonus || ''}" placeholder="0" style="width:90px" autocomplete="off"><span>%</span></div>`)
+  else if (d.kind === 'loan'){
+    html += f('남은 원금', money('wlInit', d.init)) + f('기준일', `<input type="date" id="wlSince" value="${d.since || TODAY}">`)
+      + f('금리', num('wlRate', d.rate, '% (연)')) + f('상환 방식', chipsOf('wlMethod', LN_METHOD, d.method || 'equal'), true)
+      + f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`) + f('납부일', dayOpts('wlPayDay', d.payDay))
+      + f('출금 통장', `<select id="wlPayFrom"><option value="">정하지 않음</option>${banks.map(w => `<option value="${w.id}" ${w.id === d.payFrom ? 'selected' : ''}>${esc(walletName(cat, w.id))}</option>`).join('')}</select>`)
+      + f('자동 기록', `<label class="toggle"><input type="checkbox" id="wlAuto" ${d.auto ? 'checked' : ''}> 납부일마다 원금(이체)·이자(출금 · 대출)를 가계부에 적기</label>`)
+      + f('기록 시작', `<input type="date" id="wlAutoFrom" value="${d.autoFrom || TODAY}">`);
+    const next = loanSchedule(d).find(s => s.d >= TODAY);
+    html += `<div class="lg-hint">기준일에 남아 있던 원금이에요. 원금 상환은 이체(통장 → 대출)라 지출 합계에 안 들어가고, 이자만 지출(대출)로 계산돼요.${next ? `<br>다음 납부 <b>${next.d.replaceAll('-', '.')}</b> · 원금 ${won(next.pr)} + 이자 ${won(next.int)} = <b>${won(next.pr + next.int)}원</b>` : ''}</div>`;
+  } else {
+    const label = d.kind === 'credit' ? '결제할 금액' : d.kind === 'saving' ? '기저축액' : '잔액';
+    const neg = d.kind === 'bank' && d.minus;
+    html += f(label, neg ? `<div class="row" style="flex-wrap:nowrap"><select id="wlSign" style="width:auto"><option value="+">＋</option><option value="-" ${(+d.init || 0) < 0 ? 'selected' : ''}>－ (마이너스)</option></select>${money('wlInit', d.init)}</div>` : money('wlInit', d.init))
+      + f('기준일', `<input type="date" id="wlSince" value="${d.since || TODAY}">`)
+      + `<div class="lg-hint">${d.kind === 'credit' ? '기준일에 이미 쓴(아직 결제 안 된) 금액이에요. 기준일부터 적은 사용·납부 기록으로 결제 예정 금액을 계산해요.' : d.kind === 'saving' ? '이미 납입 중인 상품이면 기준일까지 모은 돈(원금)을 넣어요. 기준일부터는 저축 기록(저축 상품을 고른 것)이 더해져요.' : '기준일에 들어 있던 금액이에요. 기준일부터 적은 기록으로 잔액을 계산해요.'}</div>`;
+    if (d.kind === 'credit') html += f('결제일', dayOpts('wlPayDay', d.payDay));
+    if (d.kind === 'local') html += f('충전 혜택', num('wlBonus', d.bonus || '', '%'))
       + '<div class="lg-hint">충전(이체)할 때 받은 금액을 이 비율만큼 더해서 미리 채워 줘요. 혜택만큼은 수입으로 계산돼요.</div>';
+    if (d.kind === 'bank'){
+      html += f('마이너스', `<label class="toggle"><input type="checkbox" id="wlMinus" ${d.minus ? 'checked' : ''}> 마이너스 통장 (부채 탭에도 보여요)</label>`);
+      if (d.minus) html += f('한도', money('wlLimit', d.limit)) + '<div class="lg-hint">잔액이 0보다 적으면 그만큼 부채로 계산해요. 이자는 기록 창의 출금 → 결제 \'부채\'에서 이 통장을 고르면 항목이 \'대출\'로 잡혀요.</div>';
+    }
+    if (d.kind === 'saving'){
+      if (['sub', 'deposit', 'pension'].includes(d.sub)) html += f('기납입 회차', num('wlPaidN', d.paidN0 || '', '회'));
+      if (d.sub !== 'pension') html += f('금리', num('wlRate', d.rate, '% (연)'));
+      if (['deposit', 'pot', 'group'].includes(d.sub)) html += f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`);
+      if (d.sub === 'fx'){
+        const rate = mkt.fx[d.cur || 'USD'];
+        html += f('통화', `<select id="wlCur">${FX_CURS.map(k => `<option ${(d.cur || 'USD') === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`)
+          + f('보유 외화', num('wlFx', d.fxAmt || '', esc(d.cur || 'USD'), 120))
+          + `<div class="lg-hint">${rate ? `오늘 환율 1 ${esc(d.cur || 'USD')} = ${rate.toFixed(rate < 10 ? 2 : 1)}원${+d.fxAmt ? ` · 원화로 약 <b>${won(Math.round(d.fxAmt * rate))}원</b>` : ''}` : '환율을 불러오는 중이에요'} · 기저축액은 원화로 넣은 원금이에요.</div>`;
+      }
+      if (d.sub === 'group') html += f('함께 쓰는 가족', `<div class="wl-owner">${owners.map(p => `<button type="button" class="${(d.members || []).includes(p.id) ? 'on' : ''}" data-act="wlMem" data-v="${p.id}"><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}</button>`).join('')}</div>`, true);
+      if (d.sub === 'pension'){
+        const hs = d.hold || [], pv = pensionVal(d);
+        html += `<div class="wl-holds"><div class="wl-hh"><b>보유 종목</b><span>종목코드 · 수량 · 평균 단가</span></div>`
+          + hs.map((h, i) => { const q = mkt.q[h.code];
+            return `<div class="wl-hold" data-hi="${i}"><input type="text" data-hk="code" value="${esc(h.code || '')}" maxlength="6" inputmode="numeric" placeholder="종목코드">
+              <input type="text" data-hk="qty" value="${h.qty || ''}" inputmode="decimal" placeholder="수량"><input type="text" class="money" data-hk="avg" value="${h.avg ? won(h.avg) : ''}" inputmode="numeric" placeholder="평균 단가">
+              <button type="button" class="x" data-act="wlHoldDel" data-i="${i}" aria-label="빼기">✕</button>
+              <div class="qn">${q ? `${esc(q.name)} · 현재가 <b>${won(q.price)}원</b> <span class="${q.ratio > 0 ? 'up' : q.ratio < 0 ? 'down' : ''}">${q.ratio > 0 ? '+' : ''}${q.ratio}%</span>${+h.qty ? ` · 평가 ${won(Math.round(h.qty * q.price))}원 ${pctText(q.price, +h.avg)}` : ''}`
+                : `${esc(h.name || '')} 현재가 직접 <input type="text" class="money" data-hk="price" value="${h.price ? won(h.price) : ''}" inputmode="numeric" placeholder="${/^\d{6}$/.test(h.code || '') ? (mkt.qerr ? '시세 못 불러옴' : '불러오는 중') : '0'}">원`}</div></div>`; }).join('')
+          + `<div class="lg-sub"><button type="button" class="link" data-act="wlHoldAdd">＋ 종목 추가</button>${[['360200', 'ACE 미국S&P500'], ['367380', 'ACE 미국나스닥100']].filter(([k]) => !hs.some(h => h.code === k)).map(([k, l]) => `<button type="button" class="link" data-act="wlHoldAdd" data-code="${k}">＋ ${l}</button>`).join('')}<span class="spacer"></span><button type="button" class="link" data-act="wlQuote">시세 새로고침</button></div></div>`
+          + f('예수금', money('wlCash', d.cash))
+          + `<div class="lg-hint">평가금액 <b>${won(pv.v)}원</b>${pv.cost ? ` · 매수금액 ${won(pv.cost)}원 ${pctText(pv.v - (+d.cash || 0), pv.cost)}` : ''} · 원금(기저축액 + 저축 기록)과 비교해 수익률을 보여 줘요.</div>`;
+      }
+    }
   }
   if (!isNew) html += f('숨기기', `<label class="toggle"><input type="checkbox" id="wlOff" ${d.off ? 'checked' : ''}> 더 쓰지 않는 지갑 (기록 창에서 숨김)</label>`);
   $('wlBody').innerHTML = html;
@@ -3791,34 +4048,72 @@ function renderWl(){
 }
 function wlRead(){ // 고치는 중인 값을 draft 에 담기 (종류·주인을 바꿔 다시 그려도 유지)
   const d = ui.wl?.draft; if (!d) return;
+  const fl = id => { const v = parseFloat(String($(id).value).replace(/[^0-9.]/g, '')); return isNaN(v) ? null : v; };
   if ($('wlName')) d.name = $('wlName').value;
-  if ($('wlInit')) d.init = moneyOf($('wlInit'));
+  if ($('wlInit')) d.init = moneyOf($('wlInit')) * ($('wlSign')?.value === '-' ? -1 : 1);
   if ($('wlSince')) d.since = $('wlSince').value;
   if ($('wlPayDay')) d.payDay = +$('wlPayDay').value || null;
   if ($('wlLink')) d.link = $('wlLink').value || null;
-  if ($('wlBonus')) d.bonus = Math.max(0, Math.min(100, parseFloat($('wlBonus').value) || 0)) || null;
+  if ($('wlBonus')) d.bonus = Math.max(0, Math.min(100, fl('wlBonus') || 0)) || null;
   if ($('wlOff')) d.off = $('wlOff').checked;
+  if ($('wlMinus')) d.minus = $('wlMinus').checked;
+  if ($('wlLimit')) d.limit = moneyOf($('wlLimit')) || null;
+  if ($('wlRate')) d.rate = fl('wlRate');
+  if ($('wlEnd')) d.end = $('wlEnd').value || null;
+  if ($('wlPaidN')) d.paidN0 = Math.round(fl('wlPaidN') || 0) || null;
+  if ($('wlCur')) d.cur = $('wlCur').value;
+  if ($('wlFx')) d.fxAmt = fl('wlFx');
+  if ($('wlCash')) d.cash = moneyOf($('wlCash')) || null;
+  if ($('wlPayFrom')) d.payFrom = $('wlPayFrom').value || null;
+  if ($('wlAuto')) d.auto = $('wlAuto').checked;
+  if ($('wlAutoFrom')) d.autoFrom = $('wlAutoFrom').value || TODAY;
+  if ($('wlCash')) d.hold = [...document.querySelectorAll('#wlBody [data-hi]')].map((r, i) => {
+    const g = k => r.querySelector(`[data-hk="${k}"]`), code = (g('code')?.value || '').replace(/\D/g, '');
+    const h = {...(d.hold?.[i] || {}), code, qty:parseFloat(String(g('qty')?.value).replace(/[^0-9.]/g, '')) || 0, avg:moneyOf(g('avg'))};
+    if (g('price')) h.price = moneyOf(g('price')) || null;
+    if (mkt.q[code]?.name) h.name = mkt.q[code].name;
+    return h;
+  });
 }
 function wlEdit(id){
   const w = id ? walletById(ui.wl.cat, id) : null;
+  const kind = wmTab(ui.wl.tab)[3] || 'credit';
   ui.wl.edit = w ? w.id : 'new';
-  ui.wl.draft = w ? {...w} : {name:'', kind:'credit', owner:myPid() === 'me' ? '' : myPid(), init:0, since:TODAY};
+  ui.wl.draft = w ? JSON.parse(JSON.stringify(w)) : {name:'', kind, owner:myPid() === 'me' ? '' : myPid(), init:0, since:TODAY,
+    ...(kind === 'saving' ? {sub:'deposit'} : kind === 'loan' ? {method:'equal', auto:true, autoFrom:TODAY} : {})};
   renderWl();
 }
 function wlSave(){
   wlRead(); const {cat, edit, draft:d} = ui.wl;
   d.name = (d.name || '').trim(); if (!d.name){ $('wlName').focus(); $('wlName').style.borderColor = 'var(--sun)'; return; }
+  if (d.kind === 'loan' && d.auto && (!d.end || !(+d.init > 0) || !d.payFrom)){ alert('자동 기록을 쓰려면 남은 원금·만기일·출금 통장을 넣어 주세요.'); return; }
   ensureWallets(cat); const store = db.wallet[cat];
   const w = {id:edit === 'new' ? 'w-' + uid() : edit, name:d.name, kind:d.kind, owner:d.owner || '', ord:d.ord ?? Date.now()};
-  if (d.kind === 'check'){ if (d.link) w.link = d.link; }
-  else { w.init = +d.init || 0; w.since = d.since || TODAY; if (d.kind === 'credit' && d.payDay) w.payDay = d.payDay; if (d.kind === 'local' && d.bonus) w.bonus = d.bonus; }
+  const keep = (...ks) => { for (const k of ks) if (d[k] != null && d[k] !== '' && d[k] !== false && !(Array.isArray(d[k]) && !d[k].length)) w[k] = d[k]; };
+  if (d.kind === 'check') keep('link');
+  else {
+    w.init = +d.init || 0; w.since = d.since || TODAY;
+    if (d.kind === 'credit') keep('payDay');
+    if (d.kind === 'local') keep('bonus');
+    if (d.kind === 'bank' && d.minus){ w.minus = true; keep('limit'); }
+    if (d.kind === 'saving'){
+      w.sub = d.sub || 'deposit';
+      if (['sub', 'deposit', 'pension'].includes(w.sub)) keep('paidN0');
+      if (w.sub !== 'pension') keep('rate');
+      if (['deposit', 'pot', 'group'].includes(w.sub)) keep('end');
+      if (w.sub === 'fx'){ w.cur = d.cur || 'USD'; keep('fxAmt'); }
+      if (w.sub === 'group') keep('members');
+      if (w.sub === 'pension'){ const hs = (d.hold || []).filter(h => /^\d{6}$/.test(h.code)); if (hs.length) w.hold = hs; keep('cash'); }
+    }
+    if (d.kind === 'loan'){ w.method = d.method || 'equal'; keep('rate', 'end', 'payDay', 'payFrom', 'auto', 'skips'); if (d.auto) w.autoFrom = d.autoFrom || TODAY; }
+  }
   if (d.off) w.off = true;
-  store[w.id] = w; save();
-  ui.wl.edit = null; ui.wl.draft = null; renderWl();
+  store[w.id] = w; ensurePlans(); save();
+  ui.wl.edit = null; ui.wl.draft = null; renderWl(); loadMarket(cat);
 }
 function wlDelete(){
   const {cat, edit} = ui.wl, w = walletById(cat, edit); if (!w) return;
-  if (walletUsed(cat, w.id)){ alert(`'${w.name}'은(는) 가계부 기록에 쓰여서 지울 수 없어요.\n대신 '숨기기'를 켜면 기록 창에서 보이지 않아요.`); return; }
+  if (walletUsed(cat, w.id)){ alert(`'${w.name}'은(는) 가계부 기록이나 정기 납입에 쓰여서 지울 수 없어요.\n대신 '숨기기'를 켜면 기록 창에서 보이지 않아요.`); return; }
   if (!confirm(`'${w.name}' 지갑을 삭제할까요?`)) return;
   delete db.wallet[cat][w.id]; save(); ui.wl.edit = null; renderWl();
 }
@@ -3827,6 +4122,101 @@ function wlPay(id){ // 신용카드 대금 납부 = 통장 → 카드 이체
   const bank = walletList(cat).find(x => x.kind === 'bank' && !x.off && x.owner === w.owner) || walletList(cat).find(x => x.kind === 'bank' && !x.off);
   $('wlModal').hidden = true; ui.wl = null; closeModals();
   openLgModal(cat, TODAY, null, {type:'move', from:bank?.id || null, to:id, amount:owe, memo:`${w.name} 대금`});
+}
+
+/* 정기 납입(약정) 등록·수정 */
+function wlpEdit(id){
+  const p = id ? db.lgplan?.[ui.wl.cat]?.[id] : null;
+  ui.wl.pedit = p ? p.id : 'new';
+  ui.wl.pdraft = p ? JSON.parse(JSON.stringify(p)) : {name:'', nature:'save', amount:0, units:1, freq:'month', day:null, from:lgDefWallet(ui.wl.cat, 'save'), to:null, category:'', start:TODAY, months:null, paid0:null, paidAmt0:null, autoFrom:TODAY};
+  renderWl();
+}
+function wlpRead(){
+  const d = ui.wl?.pdraft; if (!d) return;
+  const n = id => { const v = parseInt(String($(id)?.value ?? '').replace(/\D/g, ''), 10); return isNaN(v) ? null : v; };
+  if ($('wlpName')) d.name = $('wlpName').value;
+  if ($('wlpAmt')) d.amount = moneyOf($('wlpAmt'));
+  if ($('wlpUnits')) d.units = Math.max(1, n('wlpUnits') || 1);
+  if ($('wlpDay')) d.day = +$('wlpDay').value || null;
+  if ($('wlpFrom')) d.from = $('wlpFrom').value || null;
+  if ($('wlpTo')) d.to = $('wlpTo').value || null;
+  if ($('wlpStart')) d.start = $('wlpStart').value || TODAY;
+  if ($('wlpMonths')) d.months = n('wlpMonths');
+  if ($('wlpPaid0')) d.paid0 = n('wlpPaid0');
+  if ($('wlpPaidAmt0')) d.paidAmt0 = moneyOf($('wlpPaidAmt0')) || null;
+  if ($('wlpAutoFrom')) d.autoFrom = $('wlpAutoFrom').value || TODAY;
+  if ($('wlpOff')) d.off = $('wlpOff').checked;
+}
+function renderPlanEdit(){
+  const {cat, pedit} = ui.wl, d = ui.wl.pdraft, isNew = pedit === 'new';
+  $('wlTitle').textContent = `정기 납입 ${isNew ? '추가' : '수정'}`;
+  const ws = walletList(cat).filter(w => !w.off || w.id === d.from || w.id === d.to);
+  const f = (label, body, top) => `<div class="field" ${top ? 'style="align-items:start"' : ''}><label ${top ? 'style="padding-top:7px"' : ''}>${label}</label><div>${body}</div></div>`;
+  const opts = (act, map, sel) => `<div class="opts">${Object.entries(map).map(([k, l]) => `<button type="button" class="${sel === k ? 'on' : ''}" data-act="${act}" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const intIn = (id, v, unit, ph = '') => `<div class="row" style="flex-wrap:nowrap"><input type="text" id="${id}" inputmode="numeric" value="${v ?? ''}" placeholder="${ph}" style="width:90px" autocomplete="off"><span>${unit}</span></div>`;
+  const pr = isNew ? {n:+d.paid0 || 0, sum:+d.paidAmt0 || 0} : planProgress(cat, d), end = planEnd(d);
+  let html = f('이름', `<input type="text" id="wlpName" maxlength="24" value="${esc(d.name)}" placeholder="예: 청년적금, 교원라이프 1구좌, 주택청약" autocomplete="off">`)
+    + f('성격', opts('wlpNature', {save:'저축 (모으는 돈)', spend:'지출 (내고 끝나는 돈)'}, d.nature), true)
+    + f('1회 금액', `<div class="amt-wrap"><input type="text" class="money" id="wlpAmt" inputmode="numeric" value="${d.amount ? won(d.amount) : ''}" placeholder="0" autocomplete="off"><span>원</span></div>`)
+    + f('구좌 수', intIn('wlpUnits', d.units || 1, '구좌'))
+    + f('주기', opts('wlpFreq', {month:'매월', day:'매일 (한 달치를 말일에 모아 적기)'}, d.freq || 'month'), true);
+  if (d.freq !== 'day') html += f('납입일', `<select id="wlpDay"><option value="">가입일과 같은 날</option>${Array.from({length:31}, (_, i) => `<option value="${i + 1}" ${+d.day === i + 1 ? 'selected' : ''}>매월 ${i + 1}일</option>`).join('')}</select>`);
+  html += f('출금 지갑', `<select id="wlpFrom"><option value="">고르기</option>${ws.filter(w => w.kind !== 'saving' || d.nature === 'spend').map(w => `<option value="${w.id}" ${w.id === d.from ? 'selected' : ''}>${esc(walletName(cat, w.id))}</option>`).join('')}</select>`);
+  if (d.nature === 'spend') html += f('지출 항목', `<div class="opts">${LG_CATEGORIES.map(k => `<button type="button" class="${d.category === k ? 'on' : ''}" data-act="wlpCat" data-v="${k}">${k}</button>`).join('')}</div>`, true);
+  else html += f('저축 상품', `<select id="wlpTo"><option value="">고르지 않음</option>${ws.filter(w => w.kind === 'saving').map(w => `<option value="${w.id}" ${w.id === d.to ? 'selected' : ''}>${esc(walletName(cat, w.id))} · ${SV_SUB[w.sub] || ''}</option>`).join('')}</select>`)
+    + '<div class="lg-hint">저축·투자 탭에 상품을 먼저 만들어 두면 납입한 돈이 그 상품 잔액으로 쌓여요.</div>';
+  html += f('가입일', `<input type="date" id="wlpStart" value="${d.start || TODAY}">`)
+    + f('총 회차', intIn('wlpMonths', d.months, '회', '정하지 않음'))
+    + f('기납입', `<div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="wlpPaid0" inputmode="numeric" value="${d.paid0 ?? ''}" placeholder="0" style="width:64px" autocomplete="off"><span>회</span><div class="amt-wrap"><input type="text" class="money" id="wlpPaidAmt0" inputmode="numeric" value="${d.paidAmt0 ? won(d.paidAmt0) : ''}" placeholder="이미 낸 금액" autocomplete="off"><span>원</span></div></div>`)
+    + f('자동 기록', `<input type="date" id="wlpAutoFrom" value="${d.autoFrom || TODAY}">`)
+    + `<div class="lg-hint">자동 기록 시작일부터 납입일마다 가계부에 ${d.nature === 'spend' ? '지출' : '저축'}으로 적혀요. 그 전에 낸 돈은 기납입 회차·금액에 넣어 주세요. 자동으로 적힌 내역은 그달만 고치거나 지울 수 있어요.<br>
+      지금까지 <b>${pr.n}회 · ${won(pr.sum)}원</b>${+d.months ? ` · 남은 ${Math.max(0, d.months - pr.n)}회 ${won(Math.max(0, d.months - pr.n) * planAmt(d))}원` : ''}${end ? ` · 만기 ${end.replaceAll('-', '.')}` : ''}</div>`;
+  if (!isNew) html += f('그만두기', `<label class="toggle"><input type="checkbox" id="wlpOff" ${d.off ? 'checked' : ''}> 해지·완납 (더 이상 자동 기록 안 함)</label>`);
+  $('wlBody').innerHTML = html;
+  $('wlFoot').innerHTML = `${isNew ? '' : '<button class="btn danger" data-act="wlpDel">삭제</button>'}<div class="spacer"></div><button class="btn" data-act="wlBack">목록</button><button class="btn primary" data-act="wlpSave">✓ 저장</button>`;
+  if (isNew) setTimeout(() => $('wlpName')?.focus(), 30);
+}
+function wlpSave(){
+  wlpRead(); const {cat, pedit, pdraft:d} = ui.wl;
+  d.name = (d.name || '').trim(); if (!d.name){ $('wlpName').focus(); $('wlpName').style.borderColor = 'var(--sun)'; return; }
+  if (!(+d.amount > 0)){ $('wlpAmt').focus(); $('wlpAmt').style.borderColor = 'var(--sun)'; return; }
+  if (!d.from){ alert('출금 지갑을 골라 주세요.'); return; }
+  const p = {id:pedit === 'new' ? 'pl-' + uid() : pedit, name:d.name, nature:d.nature === 'spend' ? 'spend' : 'save', amount:+d.amount, units:Math.max(1, +d.units || 1), freq:d.freq === 'day' ? 'day' : 'month',
+    from:d.from, start:d.start || TODAY, autoFrom:d.autoFrom || TODAY, ord:d.ord ?? Date.now()};
+  if (p.freq === 'month' && d.day) p.day = d.day;
+  if (p.nature === 'save' && d.to) p.to = d.to;
+  if (p.nature === 'spend' && d.category) p.category = d.category;
+  for (const k of ['months', 'paid0', 'paidAmt0']) if (+d[k] > 0) p[k] = +d[k];
+  if (d.skips?.length) p.skips = d.skips;
+  if (d.off) p.off = true;
+  ((db.lgplan ||= {})[cat] ||= {})[p.id] = p; ensurePlans(); save();
+  ui.wl.pedit = null; ui.wl.pdraft = null; renderWl();
+}
+function wlpDelete(){
+  const {cat, pedit} = ui.wl, p = db.lgplan?.[cat]?.[pedit]; if (!p) return;
+  if (!confirm(`'${p.name}' 정기 납입을 삭제할까요?\n이미 가계부에 적힌 내역은 그대로 남아요.`)) return;
+  delete db.lgplan[cat][p.id]; save(); ui.wl.pedit = null; ui.wl.pdraft = null; renderWl();
+}
+
+/* 연표·통계: 자산 현황 (가계부 탭) */
+function assetCard(cid){
+  const st = walletStats(cid), cash = [], sav = [], debt = [];
+  for (const w of walletList(cid)){
+    const b = st[w.id]?.bal || 0; if (w.kind === 'check') continue;
+    if (w.kind === 'saving'){ const v = walletValue(w, st); if (v || !w.off) sav.push([w, v, v !== b ? `원금 ${won(b)} ${pctText(v, b)}` : SV_SUB[w.sub] || '']); }
+    else if (w.kind === 'credit'){ if (b < 0) debt.push([w, -b, '카드 결제 예정']); }
+    else if (w.kind === 'loan'){ if (b < 0) debt.push([w, -b, `대출${w.rate ? ` · 연 ${w.rate}%` : ''}`]); }
+    else if (b < 0) debt.push([w, -b, w.minus ? '마이너스 통장' : '잔액 부족']);
+    else if (b > 0) cash.push([w, b, kindLabel(w)]);
+  }
+  const sum = a => a.reduce((s, x) => s + x[1], 0), A = sum(cash), B = sum(sav), C = sum(debt);
+  const plans = lgPlans(cid).filter(p => !p.off), monthly = plans.reduce((s, p) => s + planAmt(p) * (p.freq === 'day' ? 30 : 1), 0);
+  const col = (t, a, tot) => `<div><h4>${t}<b>${won(tot)}원</b></h4>${a.length ? a.sort((x, y) => y[1] - x[1]).map(([w, v, s]) => `<div class="asset-li"><span>${esc(w.name)}${wlOwnerName(w.owner) ? `<small>${esc(wlOwnerName(w.owner))}</small>` : ''}${s ? `<em>${s}</em>` : ''}</span><b>${won(v)}</b></div>`).join('') : '<div class="asset-li"><span class="none">없음</span></div>'}</div>`;
+  return `<div class="card"><div class="card-h"><h3>자산 현황</h3><button class="link" data-act="wlOpen" data-cat="${cid}">지갑 관리</button></div>
+    <div class="desc">오늘 기준 · 지갑 잔액(기준일 + 가계부 기록)으로 계산해요. 연금저축은 평가금액, 외화는 오늘 환율이에요.</div>
+    <div class="asset-k"><div><small>현금·통장</small><b>${won(A)}</b></div><div><small>저축·투자</small><b>${won(B)}</b></div><div><small>부채</small><b class="down">${C ? '- ' : ''}${won(C)}</b></div><div class="net"><small>순자산</small><b>${won(A + B - C)}</b></div></div>
+    <div class="asset-cols">${col('현금·통장', cash, A)}${col('저축·투자', sav, B)}${col('부채', debt, C)}</div>
+    ${plans.length ? `<div class="asset-plan"><h4>정기 납입 <b>매월 약 ${won(monthly)}원</b></h4>${plans.map(p => { const pr = planProgress(cid, p); return `<span class="pill">${esc(p.name)} · ${pr.n}${+p.months ? `/${p.months}` : ''}회 · ${won(pr.sum)}원</span>`; }).join('')}</div>` : ''}</div>`;
 }
 
 /* ---------- 메모장 ---------- */
@@ -4864,18 +5254,32 @@ document.addEventListener('click', e => {
     case 'lgCat': { const v = t.closest('[data-v]').dataset.v; ui.lg.category = ui.lg.category === v ? '' : v; syncLgOpts(); return; } // 다시 누르면 선택 해제
     case 'lgOpt': { const b = t.closest('[data-k]'); const ty = b.dataset.v; if (ui.lg.type !== ty){ ui.lg.type = ty; const w = walletById(ui.lg.cat, ui.lg.wallet); if (!w || w.off){ ui.lg.wallet = null; delete ui.lg.g.wallet; } } syncLgOpts(); return; }
     case 'lgGroup': { const L = ui.lg, k = t.dataset.k, g = t.dataset.v; L.g[k] = g; // 종류를 바꾸면 상세 선택 초기화, 하나뿐이면 바로 선택
-      const ws = walletList(L.cat).filter(w => wlGroupOf(w) === g && (!w.off || w.id === L[k]) && !(k === 'to' && w.id === L.from));
-      if (wlGroupOf(walletById(L.cat, L[k])) !== g) L[k] = ws.length === 1 ? ws[0].id : null;
+      const ws = walletList(L.cat).filter(w => wlInGroup(w, g) && (!w.off || w.id === L[k]) && !(k === 'to' && w.id === L.from));
+      if (!wlInGroup(walletById(L.cat, L[k]), g)) L[k] = ws.length === 1 ? ws[0].id : null;
+      if (k === 'wallet' && L.type === 'out' && g === 'debt' && !L.category) L.category = '대출'; // 부채(대출·마이너스)에서 나간 돈은 보통 이자
       if (k === 'from' && L.to === L.from) L.to = null; if (k === 'to') L.gotTouched = false; syncLgOpts(); return; }
-    case 'lgWallet': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'from' && ui.lg.to === b.dataset.v) ui.lg.to = null; if (b.dataset.k === 'to') ui.lg.gotTouched = false; syncLgOpts(); return; }
+    case 'lgSto': { const v = t.closest('[data-v]').dataset.v; ui.lg.sto = ui.lg.sto === v ? null : v; syncLgOpts(); return; }
+    case 'lgWallet': { const b = t.closest('[data-k]'); ui.lg[b.dataset.k] = b.dataset.v; if (b.dataset.k === 'wallet' && ui.lg.type === 'out' && isDebtW(walletById(ui.lg.cat, b.dataset.v)) && ui.lg.g.wallet === 'debt' && !ui.lg.category) ui.lg.category = '대출'; if (b.dataset.k === 'from' && ui.lg.to === b.dataset.v) ui.lg.to = null; if (b.dataset.k === 'to') ui.lg.gotTouched = false; syncLgOpts(); return; }
     case 'lgSplit': { const amt = moneyOf($('lgAmount')); ui.lg.split = true; if (!ui.lg.wallet) ui.lg.wallet = lgDefWallet(ui.lg.cat, 'out'); ui.lg.pays = [{w:ui.lg.wallet, amt}, {w:lgDefWallet(ui.lg.cat, 'out') === ui.lg.wallet ? (walletList(ui.lg.cat).find(w => !w.off && w.id !== ui.lg.wallet)?.id || ui.lg.wallet) : lgDefWallet(ui.lg.cat, 'out'), amt:0}]; syncLgOpts(); return; }
     case 'lgSplitOff': { ui.lg.split = false; ui.lg.wallet = ui.lg.pays?.[0]?.w || ui.lg.wallet; ui.lg.pays = null; syncLgOpts(); return; }
     case 'lgPayAdd': ui.lg.pays.push({w:walletList(ui.lg.cat).find(w => !w.off && !ui.lg.pays.some(p => p.w === w.id))?.id || ui.lg.pays[0].w, amt:0}); syncLgOpts(); return;
     case 'lgPayDel': ui.lg.pays.splice(+t.closest('[data-i]').dataset.i, 1); syncLgOpts(); return;
     case 'wlOpen': openWallets(t.closest('[data-cat]')?.dataset.cat || ui.lg?.cat); return;
     case 'wlClose': wlClose(); return;
-    case 'wlNew': wlEdit(null); return;
-    case 'wlBack': ui.wl.edit = null; ui.wl.draft = null; renderWl(); return;
+    case 'wlNew': ui.wl.tab === 'plan' ? wlpEdit(null) : wlEdit(null); return;
+    case 'wlBack': Object.assign(ui.wl, {edit:null, draft:null, pedit:null, pdraft:null}); renderWl(); return;
+    case 'wlTab': ui.wl.tab = t.closest('[data-v]').dataset.v; try { localStorage.setItem('multicalendar.wlTab', ui.wl.tab); } catch {} renderWl(); return;
+    case 'wlSub': wlRead(); ui.wl.draft.sub = t.closest('[data-v]').dataset.v; renderWl(); loadMarket(ui.wl.cat); return;
+    case 'wlMethod': wlRead(); ui.wl.draft.method = t.closest('[data-v]').dataset.v; renderWl(); return;
+    case 'wlMem': { wlRead(); const v = t.closest('[data-v]').dataset.v, m = (ui.wl.draft.members ||= []); m.includes(v) ? m.splice(m.indexOf(v), 1) : m.push(v); renderWl(); return; }
+    case 'wlHoldAdd': { wlRead(); const code = t.closest('[data-code]')?.dataset.code || ''; (ui.wl.draft.hold ||= []).push({code, qty:0, avg:0}); renderWl(); if (code) loadMarket2(code); return; }
+    case 'wlHoldDel': wlRead(); ui.wl.draft.hold.splice(+t.closest('[data-i]').dataset.i, 1); renderWl(); return;
+    case 'wlQuote': if (ui.wl.edit) wlRead(); loadMarket2(null, true); return;
+    case 'wlpNature': wlpRead(); ui.wl.pdraft.nature = t.closest('[data-v]').dataset.v; renderWl(); return;
+    case 'wlpFreq': wlpRead(); ui.wl.pdraft.freq = t.closest('[data-v]').dataset.v; renderWl(); return;
+    case 'wlpCat': { wlpRead(); const v = t.closest('[data-v]').dataset.v; ui.wl.pdraft.category = ui.wl.pdraft.category === v ? '' : v; renderWl(); return; }
+    case 'wlpSave': wlpSave(); return;
+    case 'wlpDel': wlpDelete(); return;
     case 'wlSave': wlSave(); return;
     case 'wlDel': wlDelete(); return;
     case 'wlKind': wlRead(); ui.wl.draft.kind = t.closest('[data-v]').dataset.v; renderWl(); return;
@@ -5021,6 +5425,8 @@ document.addEventListener('click', e => {
 
   const wlr = t.closest('[data-wlid]');
   if (wlr && ui.wl){ wlEdit(wlr.dataset.wlid); return; }
+  const plr = t.closest('[data-plid]');
+  if (plr && ui.wl){ wlpEdit(plr.dataset.plid); return; }
   const lgEl = t.closest('[data-lg]');
   if (lgEl){ openLgModal(lgEl.dataset.lgcat, lgEl.dataset.lgdate, lgEl.dataset.lg); return; }
   const lgNew = t.closest('[data-lgnew]'); // 가계부 탭 주간·일간: 빈 곳 클릭 → 바로 등록
@@ -5094,6 +5500,10 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
+  if (ui.wl?.edit && (['wlMinus', 'wlCur', 'wlRate', 'wlEnd', 'wlPayDay', 'wlSince', 'wlInit', 'wlFx'].includes(t.id) || t.dataset.hk)){ // 지갑 수정 창: 바꾼 값으로 안내·평가금액 다시 계산
+    wlRead(); renderWl(); if (t.dataset.hk === 'code' || t.id === 'wlCur') loadMarket2(); return;
+  }
+  if (ui.wl?.pedit && ['wlpStart', 'wlpDay', 'wlpPaid0', 'wlpPaidAmt0', 'wlpAmt', 'wlpUnits', 'wlpMonths'].includes(t.id)){ wlpRead(); renderWl(); return; }
   if (t.id === 'evAllDay') return syncAllDay();
   if (t.id === 'evStart' && ui.rep){ if ($('evEnd').value < t.value) $('evEnd').value = t.value; repCollect(); return renderRep(); }
   if (['repN', 'repEndDate', 'repCount'].includes(t.id)){ repCollect(); return renderRep(); }
