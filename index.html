@@ -175,6 +175,12 @@ input,textarea,select{font:inherit;color:inherit}
 .summary{display:flex;gap:6px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--line);background:var(--bg-soft);font-size:12.5px;color:var(--text-sub);min-height:37px;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:2px 10px}
 .pill b{color:var(--text);font-weight:700}
+.pill.tg{cursor:pointer;border-color:var(--line-strong);transition:background .12s,opacity .12s}
+.pill.tg:hover{background:var(--accent-soft)}
+.pill.tg::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);flex:none}
+.pill.tg.off{background:transparent;border-style:dashed;color:var(--text-faint)}
+.pill.tg.off::before{background:transparent;box-shadow:inset 0 0 0 1.5px var(--text-faint)}
+.pill.tg.off .pico{color:var(--text-faint)}
 .pill .bar{width:44px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}
 .pill .bar i{display:block;height:100%}
 
@@ -2409,7 +2415,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cl
 const ui = { cursor: new Date(), tvScroll: null, selected: TODAY, panelOpen: false, editing: null, iconFor: null, evColor: null,
   shopSel: new Set(), shopFolder: 'all', shopFilter: null, shopNote: '', moodShow: new Set(), planShow: null, memoSel: null, memoNew: new Set(), readShow: new Set(), read: null };
 const catById = id => db.cats.find(c => c.id === id);
-const visibleCats = () => db.activeTab === 'all' ? db.cats : db.cats.filter(c => c.id === db.activeTab);
+// 전체 탭에서 끈 탭 (이 기기에만 저장). 요약줄의 버블을 눌러 켜고 끔
+const ALL_OFF_KEY = 'multicalendar.allOff';
+let allOff = new Set(); try { allOff = new Set(JSON.parse(localStorage.getItem(ALL_OFF_KEY)) || []); } catch {}
+function toggleAllOff(id){ allOff.has(id) ? allOff.delete(id) : allOff.add(id); try { localStorage.setItem(ALL_OFF_KEY, JSON.stringify([...allOff])); } catch {} }
+const visibleCats = () => db.activeTab === 'all' ? db.cats.filter(c => !allOff.has(c.id)) : db.cats.filter(c => c.id === db.activeTab);
 
 /* ---------- 렌더: 탭 & 요약 ---------- */
 function renderTabs(){
@@ -2441,8 +2451,13 @@ function renderSummary(){
   if (acS?.kind === 'goal') return renderGoalSummary(acS);
   if (acS?.kind === 'read') return renderReadSummary(acS);
   const {first, last, daysInMonth, elapsed} = monthRange();
-  const out = [];
-  for (const c of visibleCats()){
+  const out = [], isAll = db.activeTab === 'all';
+  for (const c of isAll ? db.cats : visibleCats()){
+    if (isAll && allOff.has(c.id)){ // 꺼 둔 탭: 이름만 흐리게
+      out.push(`<span class="pill tg off" data-act="allToggle" data-cat="${c.id}" title="눌러서 전체 탭에 다시 보이기">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)}</span>`); continue;
+    }
+    const n0 = out.length;
+    try {
     if (c.kind === 'schedule'){
       const n = evIn(first, last, [c.id]).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${n}건</b></span>`);
@@ -2488,6 +2503,9 @@ function renderSummary(){
     } else {
       const n = Object.entries(db.notes[c.id] || {}).filter(([d, v]) => d >= first && d <= last && Object.values(v).some(t => t && t.trim())).length;
       out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} <b>${n}/${daysInMonth}일</b> 기록</span>`);
+    }
+    } finally { // 전체 탭: 탭마다 첫 버블을 켜고 끄는 버튼으로
+      if (isAll && out.length > n0) out[n0] = out[n0].replace('<span class="pill"', `<span class="pill tg" data-act="allToggle" data-cat="${c.id}" title="눌러서 전체 탭에서 숨기기"`);
     }
   }
   $('summary').innerHTML = `<span style="font-weight:600;color:#555;margin-right:4px;white-space:nowrap;flex:none">${ui.cursor.getMonth()+1}월 요약</span>` + (out.join('') || '<span>탭을 추가해 보세요</span>');
@@ -4780,6 +4798,7 @@ document.addEventListener('click', e => {
 
   switch (act){
     case 'prev': case 'next': shiftView(act === 'prev' ? -1 : 1); return;
+    case 'allToggle': toggleAllOff(t.closest('[data-cat]').dataset.cat); renderAll(); return;
     case 'resetSample': {
       if (!confirm('지금까지의 기록을 지우고 샘플 데이터로 바꿀까요? 되돌릴 수 없어요.')) return;
       db = seed(); save(); ui.iconFor = null; renderCatList(); renderAll(); return;
