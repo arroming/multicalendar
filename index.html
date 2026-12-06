@@ -42,8 +42,11 @@ input,textarea,select{font:inherit;color:inherit}
 .lg-line.t-in{background:#e8effc}
 .lg-line.t-out{background:#fdecef}
 .lg-line.t-save{background:#e2f5ee}
-.lg-line.t-osub{background:none;color:#c7334f;font-weight:500;padding-left:12px;font-variant-numeric:tabular-nums}
-.lg-line.t-osub span{color:var(--text-sub)}
+/* 저축·입금·출금 숫자는 오른쪽 정렬, 항목별 지출은 이름 왼쪽 · 숫자 오른쪽 */
+.lg-line.t-save,.lg-line.t-in,.lg-line.t-out{text-align:right;font-variant-numeric:tabular-nums}
+.lg-line.t-osub{background:none;color:#c7334f;font-weight:500;padding-left:12px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:4px}
+.lg-line.t-osub span:first-child{color:var(--text-sub);overflow:hidden;text-overflow:ellipsis}
+.lg-line.t-osub span:last-child{flex:none}
 @media (max-width:820px){.lg-line.t-osub{padding-left:4px}}
 .lg-line.t-zero{background:#fff6dc;color:#9a6700;font-weight:700}
 .lg-cats button{height:30px;padding:0 12px;font-size:13px}
@@ -1479,7 +1482,7 @@ const LG_ALL = {...LG_TYPES, move:['이체', '#8a8f98']};
    ※ 이체는 수입·지출 합계에 들어가지 않음. 충전 혜택(got − amount)만 입금으로 계산 */
 const WL_KINDS = {bank:'통장', cash:'현금', credit:'신용카드', check:'체크카드', local:'지역화폐', point:'포인트', gift:'기프트카드', etc:'기타'};
 const WL_SKIP = ['하야미']; // 지갑 주인으로 고르지 않는 계정
-const LG_SIGN = {in:'+', out:'-', save:''};
+const LG_SIGN = {in:'+', out:'-', save:'↑'}; // 표시와 숫자 사이는 한 칸 띄움
 const won = n => Number(n || 0).toLocaleString('ko-KR');
 const ledgerOn = (cid, s) => ((db.ledger || {})[cid] || {})[s] || [];
 function ledgerTotals(list){
@@ -2647,11 +2650,11 @@ function cellItems(s, dow, opt = {}){
         html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>${list.length}건</div>`);
       } else {
         const t = ledgerTotals(list);
-        for (const k of ['save', 'in', 'out']){ const [l, col] = LG_TYPES[k]; if (t[k]) html.push(`<div class="lg-line t-${k}" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원${k === 'in' && t.bonus ? ` (충전 혜택 ${won(t.bonus)}원 포함)` : ''} · 눌러서 내역 보기">${LG_SIGN[k]}${won(t[k])}</div>`); }
+        for (const k of ['save', 'in', 'out']){ const [l, col] = LG_TYPES[k]; if (t[k]) html.push(`<div class="lg-line t-${k}" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원${k === 'in' && t.bonus ? ` (충전 혜택 ${won(t.bonus)}원 포함)` : ''} · 눌러서 내역 보기">${LG_SIGN[k]} ${won(t[k])}</div>`); }
         // 지출 아래에 항목별 합계 (항목을 고른 지출이 있을 때만, 나머지는 미분류)
         const cs = {}; for (const x of list) if (x.type === 'out' && +x.amount > 0){ const k = lgCatNorm(x.category) || '미분류'; cs[k] = (cs[k] || 0) + +x.amount; }
         if (Object.keys(cs).some(k => k !== '미분류'))
-          for (const k of [...LG_CATEGORIES, '미분류']) if (cs[k]) html.push(`<div class="lg-line t-osub" data-day="${s}" title="${k} ${won(cs[k])}원 · 눌러서 내역 보기"><span>${k}</span> -${won(cs[k])}</div>`);
+          for (const k of [...LG_CATEGORIES, '미분류']) if (cs[k]) html.push(`<div class="lg-line t-osub" data-day="${s}" title="${k} ${won(cs[k])}원 · 눌러서 내역 보기"><span>${k}</span><span>- ${won(cs[k])}</span></div>`);
       }
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
@@ -2813,7 +2816,7 @@ function renderPanel(){
       html += list.length ? `<div class="lg-sum">${Object.entries(LG_ALL).filter(([k]) => t[k]).map(([k, [l, col]]) => `<span>${l} <b style="color:${col}">${won(t[k])}원</b></span>`).join('')}</div>`
         + list.map(x => {
           const [l, col] = LG_ALL[x.type] || LG_TYPES.out;
-          return `<div class="lg-row" data-lg="${x.id}" data-lgcat="${c.id}" data-lgdate="${s}"><span class="lg-type" style="background:${col}">${l}</span><div class="lg-main"><div class="n">${esc(x.memo || l)}</div><div class="t">${esc(lgWalletText(c.id, x))}${x.fixed ? ' · 고정' : ''}${x.category ? ' · ' + esc(x.category) : ''}${x.src?.kind === 'shop' ? ' · 구매 목록' : ''}</div></div><span class="lg-amt" style="color:${col}">${LG_SIGN[x.type] || ''}${won(x.amount)}원</span></div>`;
+          return `<div class="lg-row" data-lg="${x.id}" data-lgcat="${c.id}" data-lgdate="${s}"><span class="lg-type" style="background:${col}">${l}</span><div class="lg-main"><div class="n">${esc(x.memo || l)}</div><div class="t">${esc(lgWalletText(c.id, x))}${x.fixed ? ' · 고정' : ''}${x.category ? ' · ' + esc(x.category) : ''}${x.src?.kind === 'shop' ? ' · 구매 목록' : ''}</div></div><span class="lg-amt" style="color:${col}">${LG_SIGN[x.type] ? LG_SIGN[x.type] + ' ' : ''}${won(x.amount)}원</span></div>`;
         }).join('') : `<div class="empty">기록된 내역이 없어요</div>`;
     } else if (c.kind === 'cycle'){
       html += `<button class="link" data-act="openCy" data-cat="${c.id}">기록하기</button></div>`;
