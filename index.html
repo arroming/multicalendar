@@ -107,6 +107,10 @@ input,textarea,select{font:inherit;color:inherit}
 .wl-hold input{min-width:0}
 .wl-hold .qn{grid-column:1 / -1;font-size:11.5px;color:var(--text-sub);margin-top:-3px;display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .wl-hold .qn input{width:96px;height:26px;font-size:12px}
+.unit-seg{display:inline-flex;flex:none;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden}
+.unit-seg button{border:0;background:#fff;padding:0 11px;height:34px;font-size:12.5px;font-weight:700;color:#666;cursor:pointer}
+.unit-seg button+button{border-left:1px solid var(--line-strong)}
+.unit-seg button.on{background:var(--accent);color:#fff}
 .up{color:#e9506f}.down{color:#3d72e3}
 .bal .up,.bal .down{margin-left:4px}
 .asset-k{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0 14px}
@@ -3774,7 +3778,7 @@ function lgDefWallet(cid, k){ // 처음 고를 지갑: 지난번에 쓴 지갑 �
 }
 function walletStats(cid){ // 지갑별 잔액(기준일부터 적은 기록으로 계산)과 이번 달 사용액. 신용카드·대출은 갚을 돈이 마이너스
   const ws = walletMap(cid), st = {}, mon = TODAY.slice(0, 7);
-  for (const w of Object.values(ws)) st[w.id] = {bal:(w.kind === 'credit' || w.kind === 'loan' ? -1 : 1) * (+w.init || 0), month:0};
+  for (const w of Object.values(ws)) st[w.id] = {bal:(w.kind === 'credit' || w.kind === 'loan' ? -1 : 1) * (w.initUnit === 'CUR' ? 0 : +w.init || 0), month:0};
   const tgt = id => { const w = ws[id]; return w?.kind === 'check' && w.link && ws[w.link] ? w.link : id; }; // 체크카드는 연결 통장에서 빠짐
   const add = (id, v, s) => { const t = tgt(id); if (st[t] && s >= (ws[t].since || '')) st[t].bal += v; };
   for (const [s, list] of Object.entries(db.ledger?.[cid] || {})) for (const x of list || []){
@@ -3817,6 +3821,26 @@ function loadMarket2(code, force){ // 수정 중인 연금저축의 종목도 �
   if (extra.length) mkt.extra = extra; if (force) mktTried.clear();
   loadMarket(ui.wl?.cat, force);
 }
+const FX_EVERY = {day:'매일', week:'매주', month:'매월'};
+const fxNum = v => (+v || 0).toLocaleString('ko-KR', {maximumFractionDigits:2});
+const fxEnd = w => { if ((w.endBy || 'date') === 'months'){ if (!+w.months || !w.start) return null; const d = new Date(w.start + 'T00:00'); d.setMonth(d.getMonth() + +w.months); d.setDate(d.getDate() - 1); return ymd(d); } return w.end || null; };
+function fxPeriods(w){ // 외화 모으기: 시작일부터 오늘(또는 종료일)까지 모은 횟수
+  if (!w.start || !w.every) return 0;
+  const end = fxEnd(w), last = end && end < TODAY ? end : TODAY; if (last < w.start) return 0;
+  const days = dayN(last) - dayN(w.start);
+  if (w.every === 'day') return days + 1;
+  if (w.every === 'week') return Math.floor(days / 7) + 1;
+  let n = 0, ym = w.start.slice(0, 7); const day = +w.start.slice(8, 10);
+  for (let i = 0; i < 1200; i++, ym = addMon(ym, 1)){ const d = dueOn(ym, day); if (d > last) break; if (d >= w.start) n++; }
+  return n;
+}
+function fxCalc(w, st){ // 모은 외화(통화 단위)와 오늘 환율로 바꾼 원화. 원화로 모은 돈은 오늘 환율로 어림해요
+  const rate = mkt.fx[w.cur || 'USD'] || 0, n = fxPeriods(w);
+  const toCur = (v, u) => u === 'CUR' ? v : rate ? v / rate : 0;
+  const ledgerKrw = (st?.[w.id]?.bal || 0) - (w.initUnit === 'CUR' ? 0 : +w.init || 0); // 저축 기록으로 더한 원화
+  const hold = w.every ? toCur(+w.init || 0, w.initUnit) + toCur((+w.amt || 0) * n, w.amtUnit) + (rate ? ledgerKrw / rate : 0) : +w.fxAmt || 0;
+  return {n, rate, hold, krw:Math.round(hold * rate)};
+}
 const odInterest = (w, bal) => Math.round(Math.max(0, -bal) * (+w.rate || 0) / 1200); // 마이너스 통장 한 달 예상 이자
 const holdPrice = h => +mkt.q[h.code]?.price || +h.price || 0;
 function pensionVal(w){ // 연금저축: 보유 종목 평가금액 + 예수금
@@ -3827,7 +3851,7 @@ function pensionVal(w){ // 연금저축: 보유 종목 평가금액 + 예수금
 function walletValue(w, st){ // 자산으로 볼 때의 금액(원). 연금저축은 평가금액, 외화는 오늘 환율로 바꾼 금액
   const bal = st[w.id]?.bal || 0;
   if (w.kind === 'saving' && w.sub === 'pension' && (w.hold || []).length) return pensionVal(w).v;
-  if (w.kind === 'saving' && w.sub === 'fx' && +w.fxAmt && mkt.fx[w.cur]) return Math.round(w.fxAmt * mkt.fx[w.cur]);
+  if (w.kind === 'saving' && w.sub === 'fx' && (w.every || +w.fxAmt) && mkt.fx[w.cur || 'USD']) return fxCalc(w, st).krw;
   return bal;
 }
 const pctText = (v, base) => { if (!base) return ''; const p = (v / base - 1) * 100; return `<span class="${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '+' : ''}${p.toFixed(1)}%</span>`; };
@@ -3936,10 +3960,12 @@ function wlRow(cat, w, st){
   } else if (w.kind === 'saving'){
     const v = walletValue(w, st);
     if (w.sub === 'pension' && (w.hold || []).length) bal = `평가 <b>${won(v)}원</b>${pctText(v, x.bal)} · 원금 ${won(x.bal)}`;
-    else if (w.sub === 'fx' && +w.fxAmt) bal = `${(+w.fxAmt).toLocaleString('ko-KR')} ${esc(w.cur || '')}<b>${mkt.fx[w.cur] ? `≈ ${won(v)}원` : `원금 ${won(x.bal)}원`}</b>`;
+    else if (w.sub === 'fx' && (w.every || +w.fxAmt)){ const c = fxCalc(w, st), cur = w.cur || 'USD';
+      bal = `${fxNum(c.hold)} ${esc(cur)}<b>${c.rate ? `≈ ${won(c.krw)}원` : '환율 불러오는 중'}</b>`;
+      if (w.every) sub.push(`${FX_EVERY[w.every]} ${w.amtUnit === 'CUR' ? `${fxNum(w.amt)} ${cur}` : `${won(w.amt)}원`}`, `${(w.start || '').replaceAll('-', '.')}~${(fxEnd(w) || '').replaceAll('-', '.')}`, `${c.n}회 모음`); }
     else bal = `모은 돈 <b>${won(x.bal)}원</b>`;
     const plans = lgPlans(cat).filter(p => p.to === w.id && !p.off);
-    sub.push(w.rate ? `연 ${w.rate}%` : '', +w.paidN0 ? `기납입 ${w.paidN0}회` : '', w.end ? `만기 ${w.end.replaceAll('-', '.')}` : '',
+    sub.push(w.rate && w.sub !== 'fx' ? `연 ${w.rate}%` : '', +w.paidN0 ? `기납입 ${w.paidN0}회` : '', w.end ? `만기 ${w.end.replaceAll('-', '.')}` : '',
       w.sub === 'group' && (w.members || []).length ? `${w.members.map(wlOwnerName).filter(Boolean).join('·')} 함께` : '',
       ...plans.map(p => `${p.freq === 'day' ? '매일' : '매월'} ${won(planAmt(p))}원 납입`));
   } else {
@@ -4005,9 +4031,26 @@ function renderWl(){
     const next = loanSchedule(d).find(s => s.d >= TODAY);
     html += `<div class="lg-hint">기준일에 남아 있던 원금이에요. 원금 상환은 이체(통장 → 대출)라 지출 합계에 안 들어가고, 이자만 지출(대출)로 계산돼요.${next ? `<br>다음 납부 <b>${next.d.replaceAll('-', '.')}</b> · 원금 ${won(next.pr)} + 이자 ${won(next.int)} = <b>${won(next.pr + next.int)}원</b>` : ''}</div>`;
   } else {
+    const fx = d.kind === 'saving' && d.sub === 'fx';
+    if (fx){
+      const cur = d.cur || 'USD', rate = mkt.fx[cur], endBy = d.endBy || 'date';
+      const unitIn = (id, v, k) => { const u = d[k] === 'CUR' ? 'CUR' : 'KRW';
+        return `<div class="row" style="flex-wrap:nowrap;gap:6px"><input type="text" id="${id}" inputmode="decimal" value="${+v ? (u === 'KRW' ? won(v) : v) : ''}" placeholder="0" style="flex:1;min-width:0;text-align:right" autocomplete="off">
+          <div class="unit-seg"><button type="button" class="${u === 'KRW' ? 'on' : ''}" data-act="wlUnit" data-k="${k}" data-v="KRW">KRW</button><button type="button" class="${u === 'CUR' ? 'on' : ''}" data-act="wlUnit" data-k="${k}" data-v="CUR">${esc(cur)}</button></div></div>`; };
+      html += f('기준일', chipsOf('wlEvery', FX_EVERY, d.every || 'day'), true)
+        + f('시작일', `<input type="date" id="wlStart" value="${d.start || TODAY}">`)
+        + f('종료', `<div class="row" style="flex-wrap:nowrap;gap:6px"><div class="unit-seg"><button type="button" class="${endBy === 'date' ? 'on' : ''}" data-act="wlEndBy" data-v="date">종료일</button><button type="button" class="${endBy === 'months' ? 'on' : ''}" data-act="wlEndBy" data-v="months">기간</button></div>`
+          + (endBy === 'date' ? `<input type="date" id="wlEnd" value="${d.end || ''}" style="flex:1;min-width:0">` : `<input type="text" id="wlMonths" inputmode="numeric" value="${d.months || ''}" placeholder="0" style="width:70px;text-align:right" autocomplete="off"><span>개월</span>`) + '</div>')
+        + (fxEnd(d) ? `<div class="lg-hint">${(d.start || TODAY).replaceAll('-', '.')} ~ ${fxEnd(d).replaceAll('-', '.')}</div>` : '<div class="lg-hint">종료일을 비워 두면 계속 모아요.</div>')
+        + f('통화', `<select id="wlCur">${FX_CURS.map(k => `<option ${cur === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`)
+        + f('모으는 금액', unitIn('wlAmt', d.amt, 'amtUnit'))
+        + f('기저축액', unitIn('wlFxInit', d.init, 'initUnit'));
+      const c = fxCalc({...d, every:d.every || 'day', start:d.start || TODAY, cur}, null);
+      html += `<div class="lg-hint">${rate ? `오늘 환율 1 ${esc(cur)} = ${rate.toFixed(rate < 10 ? 2 : 1)}원 · ` : '환율을 불러오는 중이에요 · '}지금까지 ${c.n}회 모아 약 <b>${fxNum(c.hold)} ${esc(cur)}</b>${rate ? ` (≈ ${won(c.krw)}원)` : ''}<br>원화로 모은 돈은 오늘 환율로 어림해서 외화로 바꿔 보여 줘요.</div>`;
+    }
     const label = d.kind === 'credit' ? '결제할 금액' : d.kind === 'saving' ? '기저축액' : '잔액';
     const neg = d.kind === 'bank' && d.minus;
-    html += f(label, neg ? `<div class="row" style="flex-wrap:nowrap"><select id="wlSign" style="width:auto"><option value="+">＋</option><option value="-" ${(+d.init || 0) < 0 ? 'selected' : ''}>－ (마이너스)</option></select>${money('wlInit', d.init)}</div>` : money('wlInit', d.init))
+    if (!fx) html += f(label, neg ? `<div class="row" style="flex-wrap:nowrap"><select id="wlSign" style="width:auto"><option value="+">＋</option><option value="-" ${(+d.init || 0) < 0 ? 'selected' : ''}>－ (마이너스)</option></select>${money('wlInit', d.init)}</div>` : money('wlInit', d.init))
       + f('기준일', `<input type="date" id="wlSince" value="${d.since || TODAY}">`)
       + `<div class="lg-hint">${d.kind === 'credit' ? '기준일에 이미 쓴(아직 결제 안 된) 금액이에요. 기준일부터 적은 사용·납부 기록으로 결제 예정 금액을 계산해요.' : d.kind === 'saving' ? '이미 납입 중인 상품이면 기준일까지 모은 돈(원금)을 넣어요. 기준일부터는 저축 기록(저축 상품을 고른 것)이 더해져요.' : '기준일에 들어 있던 금액이에요. 기준일부터 적은 기록으로 잔액을 계산해요.'}</div>`;
     if (d.kind === 'credit') html += f('결제일', dayOpts('wlPayDay', d.payDay));
@@ -4025,14 +4068,8 @@ function renderWl(){
     }
     if (d.kind === 'saving'){
       if (['sub', 'deposit', 'pension'].includes(d.sub)) html += f('기납입 회차', num('wlPaidN', d.paidN0 || '', '회'));
-      if (d.sub !== 'pension') html += f('금리', num('wlRate', d.rate, '% (연)'));
+      if (d.sub !== 'pension' && d.sub !== 'fx') html += f('금리', num('wlRate', d.rate, '% (연)'));
       if (['deposit', 'pot', 'group'].includes(d.sub)) html += f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`);
-      if (d.sub === 'fx'){
-        const rate = mkt.fx[d.cur || 'USD'];
-        html += f('통화', `<select id="wlCur">${FX_CURS.map(k => `<option ${(d.cur || 'USD') === k ? 'selected' : ''}>${k}</option>`).join('')}</select>`)
-          + f('보유 외화', num('wlFx', d.fxAmt || '', esc(d.cur || 'USD'), 120))
-          + `<div class="lg-hint">${rate ? `오늘 환율 1 ${esc(d.cur || 'USD')} = ${rate.toFixed(rate < 10 ? 2 : 1)}원${+d.fxAmt ? ` · 원화로 약 <b>${won(Math.round(d.fxAmt * rate))}원</b>` : ''}` : '환율을 불러오는 중이에요'} · 기저축액은 원화로 넣은 원금이에요.</div>`;
-      }
       if (d.sub === 'group') html += f('함께 쓰는 가족', `<div class="wl-owner">${owners.map(p => `<button type="button" class="${(d.members || []).includes(p.id) ? 'on' : ''}" data-act="wlMem" data-v="${p.id}"><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}</button>`).join('')}</div>`, true);
       if (d.sub === 'pension'){
         const hs = d.hold || [], pv = pensionVal(d);
@@ -4072,6 +4109,10 @@ function wlRead(){ // 고치는 중인 값을 draft 에 담기 (종류·주인�
   if ($('wlPaidN')) d.paidN0 = Math.round(fl('wlPaidN') || 0) || null;
   if ($('wlCur')) d.cur = $('wlCur').value;
   if ($('wlFx')) d.fxAmt = fl('wlFx');
+  if ($('wlStart')) d.start = $('wlStart').value || TODAY;
+  if ($('wlMonths')) d.months = Math.round(fl('wlMonths') || 0) || null;
+  if ($('wlAmt')) d.amt = fl('wlAmt');
+  if ($('wlFxInit')) d.init = fl('wlFxInit') || 0;
   if ($('wlCash')) d.cash = moneyOf($('wlCash')) || null;
   if ($('wlPayFrom')) d.payFrom = $('wlPayFrom').value || null;
   if ($('wlAuto')) d.auto = $('wlAuto').checked;
@@ -4108,9 +4149,10 @@ function wlSave(){
     if (d.kind === 'saving'){
       w.sub = d.sub || 'deposit';
       if (['sub', 'deposit', 'pension'].includes(w.sub)) keep('paidN0');
-      if (w.sub !== 'pension') keep('rate');
+      if (w.sub !== 'pension' && w.sub !== 'fx') keep('rate');
       if (['deposit', 'pot', 'group'].includes(w.sub)) keep('end');
-      if (w.sub === 'fx'){ w.cur = d.cur || 'USD'; keep('fxAmt'); }
+      if (w.sub === 'fx'){ Object.assign(w, {cur:d.cur || 'USD', every:d.every || 'day', start:d.start || TODAY, since:d.start || TODAY, endBy:d.endBy || 'date', amtUnit:d.amtUnit === 'CUR' ? 'CUR' : 'KRW', initUnit:d.initUnit === 'CUR' ? 'CUR' : 'KRW'}); w.init = +d.init || 0;
+        if (w.endBy === 'date') keep('end'); else keep('months'); keep('amt'); }
       if (w.sub === 'group') keep('members');
       if (w.sub === 'pension'){ const hs = (d.hold || []).filter(h => /^\d{6}$/.test(h.code)); if (hs.length) w.hold = hs; keep('cash'); }
     }
@@ -5279,6 +5321,9 @@ document.addEventListener('click', e => {
     case 'wlBack': Object.assign(ui.wl, {edit:null, draft:null, pedit:null, pdraft:null}); renderWl(); return;
     case 'wlTab': ui.wl.tab = t.closest('[data-v]').dataset.v; try { localStorage.setItem('multicalendar.wlTab', ui.wl.tab); } catch {} renderWl(); return;
     case 'wlSub': wlRead(); ui.wl.draft.sub = t.closest('[data-v]').dataset.v; renderWl(); loadMarket(ui.wl.cat); return;
+    case 'wlEvery': wlRead(); ui.wl.draft.every = t.closest('[data-v]').dataset.v; renderWl(); return;
+    case 'wlEndBy': wlRead(); ui.wl.draft.endBy = t.closest('[data-v]').dataset.v; renderWl(); return;
+    case 'wlUnit': { wlRead(); const b = t.closest('[data-k]'); ui.wl.draft[b.dataset.k] = b.dataset.v; renderWl(); return; }
     case 'wlMethod': wlRead(); ui.wl.draft.method = t.closest('[data-v]').dataset.v; renderWl(); return;
     case 'wlMem': { wlRead(); const v = t.closest('[data-v]').dataset.v, m = (ui.wl.draft.members ||= []); m.includes(v) ? m.splice(m.indexOf(v), 1) : m.push(v); renderWl(); return; }
     case 'wlHoldAdd': { wlRead(); const code = t.closest('[data-code]')?.dataset.code || ''; (ui.wl.draft.hold ||= []).push({code, qty:0, avg:0}); renderWl(); if (code) loadMarket2(code); return; }
@@ -5509,7 +5554,7 @@ document.addEventListener('input', e => {
 
 document.addEventListener('change', e => {
   const t = e.target;
-  if (ui.wl?.edit && (['wlMinus', 'wlCur', 'wlRate', 'wlEnd', 'wlPayDay', 'wlSince', 'wlInit', 'wlFx'].includes(t.id) || t.dataset.hk)){ // 지갑 수정 창: 바꾼 값으로 안내·평가금액 다시 계산
+  if (ui.wl?.edit && (['wlMinus', 'wlCur', 'wlRate', 'wlEnd', 'wlPayDay', 'wlSince', 'wlInit', 'wlFx', 'wlStart', 'wlMonths', 'wlAmt', 'wlFxInit'].includes(t.id) || t.dataset.hk)){ // 지갑 수정 창: 바꾼 값으로 안내·평가금액 다시 계산
     wlRead(); renderWl(); if (t.dataset.hk === 'code' || t.id === 'wlCur') loadMarket2(); return;
   }
   if (ui.wl?.pedit && ['wlpStart', 'wlpDay', 'wlpPaid0', 'wlpPaidAmt0', 'wlpAmt', 'wlpUnits', 'wlpMonths'].includes(t.id)){ wlpRead(); renderWl(); return; }
