@@ -3817,6 +3817,7 @@ function loadMarket2(code, force){ // 수정 중인 연금저축의 종목도 �
   if (extra.length) mkt.extra = extra; if (force) mktTried.clear();
   loadMarket(ui.wl?.cat, force);
 }
+const odInterest = (w, bal) => Math.round(Math.max(0, -bal) * (+w.rate || 0) / 1200); // 마이너스 통장 한 달 예상 이자
 const holdPrice = h => +mkt.q[h.code]?.price || +h.price || 0;
 function pensionVal(w){ // 연금저축: 보유 종목 평가금액 + 예수금
   let v = +w.cash || 0, cost = 0;
@@ -3943,7 +3944,8 @@ function wlRow(cat, w, st){
       ...plans.map(p => `${p.freq === 'day' ? '매일' : '매월'} ${won(planAmt(p))}원 납입`));
   } else {
     bal = `잔액 <b>${won(x.bal)}원</b>`;
-    if (w.kind === 'bank' && w.minus) sub.push(w.limit ? `한도 ${won(w.limit)}원` : '', x.bal < 0 ? `사용 중 ${won(-x.bal)}원` : '');
+    if (w.kind === 'bank' && w.minus) sub.push(w.limit ? `한도 ${won(w.limit)}원` : '', x.bal < 0 ? `사용 중 ${won(-x.bal)}원` : '', w.rate ? `연 ${w.rate}%` : '',
+      w.payDay ? `매월 ${w.payDay}일 이자` : '', x.bal < 0 && w.rate ? `예상 이자 약 ${won(odInterest(w, x.bal))}원` : '', w.end ? `만기 ${w.end.replaceAll('-', '.')}` : '');
     if (w.kind === 'local' && w.bonus) sub.push(`충전 혜택 ${w.bonus}%`);
   }
   if (w.off) sub.push('숨김');
@@ -4013,7 +4015,13 @@ function renderWl(){
       + '<div class="lg-hint">충전(이체)할 때 받은 금액을 이 비율만큼 더해서 미리 채워 줘요. 혜택만큼은 수입으로 계산돼요.</div>';
     if (d.kind === 'bank'){
       html += f('마이너스', `<label class="toggle"><input type="checkbox" id="wlMinus" ${d.minus ? 'checked' : ''}> 마이너스 통장 (부채 탭에도 보여요)</label>`);
-      if (d.minus) html += f('한도', money('wlLimit', d.limit)) + '<div class="lg-hint">잔액이 0보다 적으면 그만큼 부채로 계산해요. 이자는 기록 창의 출금 → 결제 \'부채\'에서 이 통장을 고르면 항목이 \'대출\'로 잡혀요.</div>';
+      if (d.minus){
+        const used = Math.max(0, -((walletStats(cat)[d.id]?.bal) ?? 0));
+        html += f('한도', money('wlLimit', d.limit)) + f('금리', num('wlRate', d.rate, '% (연)')) + f('이자 내는 날', dayOpts('wlPayDay', d.payDay))
+          + f('개설일', `<input type="date" id="wlOpened" value="${d.opened || ''}">`) + f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`)
+          + (used && d.rate ? `<div class="lg-hint">지금 사용 중 ${won(used)}원 · 한 달 이자 약 <b>${won(odInterest(d, -used))}원</b> (연 ${d.rate}% ÷ 12, 실제 이자는 날마다 쓴 금액으로 계산돼요)</div>` : '');
+      }
+      if (d.minus) html += '<div class="lg-hint">잔액이 0보다 적으면 그만큼 부채로 계산해요. 이자는 기록 창의 출금 → 결제 \'부채\'에서 이 통장을 고르면 항목이 \'대출\'로 잡혀요.</div>';
     }
     if (d.kind === 'saving'){
       if (['sub', 'deposit', 'pension'].includes(d.sub)) html += f('기납입 회차', num('wlPaidN', d.paidN0 || '', '회'));
@@ -4060,6 +4068,7 @@ function wlRead(){ // 고치는 중인 값을 draft 에 담기 (종류·주인�
   if ($('wlLimit')) d.limit = moneyOf($('wlLimit')) || null;
   if ($('wlRate')) d.rate = fl('wlRate');
   if ($('wlEnd')) d.end = $('wlEnd').value || null;
+  if ($('wlOpened')) d.opened = $('wlOpened').value || null;
   if ($('wlPaidN')) d.paidN0 = Math.round(fl('wlPaidN') || 0) || null;
   if ($('wlCur')) d.cur = $('wlCur').value;
   if ($('wlFx')) d.fxAmt = fl('wlFx');
@@ -4095,7 +4104,7 @@ function wlSave(){
     w.init = +d.init || 0; w.since = d.since || TODAY;
     if (d.kind === 'credit') keep('payDay');
     if (d.kind === 'local') keep('bonus');
-    if (d.kind === 'bank' && d.minus){ w.minus = true; keep('limit'); }
+    if (d.kind === 'bank' && d.minus){ w.minus = true; keep('limit', 'rate', 'payDay', 'opened', 'end'); }
     if (d.kind === 'saving'){
       w.sub = d.sub || 'deposit';
       if (['sub', 'deposit', 'pension'].includes(w.sub)) keep('paidN0');
@@ -4206,7 +4215,7 @@ function assetCard(cid){
     if (w.kind === 'saving'){ const v = walletValue(w, st); if (v || !w.off) sav.push([w, v, v !== b ? `원금 ${won(b)} ${pctText(v, b)}` : SV_SUB[w.sub] || '']); }
     else if (w.kind === 'credit'){ if (b < 0) debt.push([w, -b, '카드 결제 예정']); }
     else if (w.kind === 'loan'){ if (b < 0) debt.push([w, -b, `대출${w.rate ? ` · 연 ${w.rate}%` : ''}`]); }
-    else if (b < 0) debt.push([w, -b, w.minus ? '마이너스 통장' : '잔액 부족']);
+    else if (b < 0) debt.push([w, -b, w.minus ? `마이너스 통장${w.rate ? ` · 연 ${w.rate}%` : ''}${w.rate ? ` · 월 이자 약 ${won(odInterest(w, b))}` : ''}` : '잔액 부족']);
     else if (b > 0) cash.push([w, b, kindLabel(w)]);
   }
   const sum = a => a.reduce((s, x) => s + x[1], 0), A = sum(cash), B = sum(sav), C = sum(debt);
