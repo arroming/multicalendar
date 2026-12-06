@@ -3760,7 +3760,9 @@ function deleteLg(){
 
 /* ---------- 가계부 지갑 ---------- */
 const WL_DEFAULT = () => ({'w-cash':{id:'w-cash', name:'현금', kind:'cash', owner:'', since:TODAY, ord:0}, 'w-card':{id:'w-card', name:'카드', kind:'credit', owner:'', since:TODAY, ord:1}, 'w-etc':{id:'w-etc', name:'기타', kind:'etc', owner:'', since:TODAY, ord:2}});
-const walletMap = cid => { const m = db.wallet?.[cid]; return m && Object.keys(m).length ? m : WL_DEFAULT(); };
+const walletMap = cid => { const m = db.wallet?.[cid]; if (!m || !Object.keys(m).length) return WL_DEFAULT();
+  for (const w of Object.values(m)) if (w?.sub === 'pot') w.sub = 'group'; // '모으기'는 없애고 모임통장으로 합침
+  return m; };
 const walletById = (cid, id) => walletMap(cid)[id] || null;
 const WL_ORDER = Object.keys(WL_KINDS);
 const walletList = cid => Object.values(walletMap(cid)).filter(w => w?.id).sort((a, b) => WL_ORDER.indexOf(a.kind) - WL_ORDER.indexOf(b.kind) || (a.ord || 0) - (b.ord || 0) || String(a.name).localeCompare(String(b.name)));
@@ -3768,7 +3770,7 @@ function ensureWallets(cid){ if (!Object.keys(db.wallet?.[cid] || {}).length){ (
 const walletIdOf = x => x.wallet || ({cash:'w-cash', card:'w-card'}[x.method] || 'w-etc'); // 예전 기록은 수단 → 기본 지갑
 const paysOf = x => x.pays?.length ? x.pays : [{w:walletIdOf(x), amt:+x.amount || 0}];
 const wlOwnerName = pid => pid ? (famMembers().find(p => p.id === pid)?.name || '') : '';
-const SV_SUB = {sub:'주택청약', deposit:'적금·예금', pension:'연금저축', pot:'모으기', fx:'외화 모으기', group:'모임통장'};
+const SV_SUB = {sub:'주택청약', deposit:'적금·예금', pension:'연금저축', fx:'외화 모으기', group:'모임통장'};
 const LN_METHOD = {equal:'원리금균등', principal:'원금균등', bullet:'만기일시'};
 const FX_CURS = ['USD', 'JPY', 'EUR', 'CNY', 'GBP', 'AUD', 'CAD', 'HKD', 'SGD', 'VND', 'THB', 'TWD'];
 const kindLabel = w => w.kind === 'saving' ? (SV_SUB[w.sub] || '저축') : w.kind === 'bank' && w.minus ? '마이너스 통장' : WL_KINDS[w.kind] || '';
@@ -3961,7 +3963,7 @@ const WM_TABS = [
   ['credit', '신용카드', w => w.kind === 'credit', 'credit', '쓴 돈이 결제 예정 금액으로 쌓이고, 대금 납부(이체)로 줄어요.'],
   ['local', '지역화폐', w => w.kind === 'local', 'local', '충전 혜택 %를 넣으면 충전할 때 받은 금액을 미리 채워 줘요.'],
   ['point', '포인트·상품권', w => w.kind === 'point' || w.kind === 'gift', 'point', '포인트·기프트카드·상품권 잔액을 관리해요.'],
-  ['saving', '저축·투자', w => w.kind === 'saving', 'saving', '청약·적금·연금저축·모으기·외화·모임통장. 이미 모은 돈은 기저축액으로 넣어요.'],
+  ['saving', '저축·투자', w => w.kind === 'saving', 'saving', '청약·적금·연금저축·외화·모임통장. 이미 모은 돈은 기저축액으로 넣어요.'],
   ['debt', '부채', isDebtW, 'loan', '대출과 마이너스 통장. 대출은 상환 일정에 맞춰 원금·이자를 자동으로 적을 수 있어요.'],
   ['plan', '정기 납입', null, null, '적금·청약·상조·보험처럼 매달 정해진 돈을 내는 약정. 납입일마다 가계부에 자동으로 적혀요.'],
   ['cash', '현금·기타', w => w.kind === 'cash' || w.kind === 'etc', 'cash', ''],
@@ -4098,7 +4100,7 @@ function renderWl(){
     if (d.kind === 'saving'){
       if (['sub', 'deposit', 'pension'].includes(d.sub)) html += f('기납입 회차', num('wlPaidN', d.paidN0 || '', '회'));
       if (d.sub !== 'pension' && d.sub !== 'fx') html += f('금리', num('wlRate', d.rate, '% (연)'));
-      if (['deposit', 'pot', 'group'].includes(d.sub)) html += f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`);
+      if (['deposit', 'group'].includes(d.sub)) html += f('만기일', `<input type="date" id="wlEnd" value="${d.end || ''}">`);
       if (d.sub === 'group'){
         d.savers ||= (d.members || []).map(pid => ({id:uid(), pid, every:'month', day:1, amt:0, start:TODAY}));
         const sv = d.savers, tot = sv.reduce((t, s) => t + saverCount(s) * (+s.amt || 0), 0);
@@ -4204,7 +4206,7 @@ function wlSave(){
       w.sub = d.sub || 'deposit';
       if (['sub', 'deposit', 'pension'].includes(w.sub)) keep('paidN0');
       if (w.sub !== 'pension' && w.sub !== 'fx') keep('rate');
-      if (['deposit', 'pot', 'group'].includes(w.sub)) keep('end');
+      if (['deposit', 'group'].includes(w.sub)) keep('end');
       if (w.sub === 'fx'){ Object.assign(w, {cur:d.cur || 'USD', every:d.every || 'day', start:d.start || TODAY, since:d.start || TODAY, endBy:d.endBy || 'date', amtUnit:d.amtUnit === 'CUR' ? 'CUR' : 'KRW', initUnit:d.initUnit === 'CUR' ? 'CUR' : 'KRW'}); w.init = +d.init || 0;
         if (w.endBy === 'date') keep('end'); else keep('months'); keep('amt'); }
       if (w.sub === 'group'){ const sv = (d.savers || []).filter(s => s.pid || s.name); if (sv.length) w.savers = sv; }
