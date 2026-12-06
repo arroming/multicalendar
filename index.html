@@ -42,6 +42,9 @@ input,textarea,select{font:inherit;color:inherit}
 .lg-line.t-in{background:#e8effc}
 .lg-line.t-out{background:#fdecef}
 .lg-line.t-save{background:#e2f5ee}
+.lg-line.t-osub{background:none;color:#c7334f;font-weight:500;padding-left:12px;font-variant-numeric:tabular-nums}
+.lg-line.t-osub span{color:var(--text-sub)}
+@media (max-width:820px){.lg-line.t-osub{padding-left:4px}}
 .lg-line.t-zero{background:#fff6dc;color:#9a6700;font-weight:700}
 .lg-cats button{height:30px;padding:0 12px;font-size:13px}
 @media (max-width:820px){.lg-line .zs{display:none}}
@@ -2645,6 +2648,10 @@ function cellItems(s, dow, opt = {}){
       } else {
         const t = ledgerTotals(list);
         for (const k of ['save', 'in', 'out']){ const [l, col] = LG_TYPES[k]; if (t[k]) html.push(`<div class="lg-line t-${k}" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원${k === 'in' && t.bonus ? ` (충전 혜택 ${won(t.bonus)}원 포함)` : ''} · 눌러서 내역 보기">${LG_SIGN[k]}${won(t[k])}</div>`); }
+        // 지출 아래에 항목별 합계 (항목을 고른 지출이 있을 때만, 나머지는 미분류)
+        const cs = {}; for (const x of list) if (x.type === 'out' && +x.amount > 0){ const k = lgCatNorm(x.category) || '미분류'; cs[k] = (cs[k] || 0) + +x.amount; }
+        if (Object.keys(cs).some(k => k !== '미분류'))
+          for (const k of [...LG_CATEGORIES, '미분류']) if (cs[k]) html.push(`<div class="lg-line t-osub" data-day="${s}" title="${k} ${won(cs[k])}원 · 눌러서 내역 보기"><span>${k}</span> -${won(cs[k])}</div>`);
       }
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
