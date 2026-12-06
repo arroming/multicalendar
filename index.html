@@ -42,6 +42,9 @@ input,textarea,select{font:inherit;color:inherit}
 .lg-line.t-in{background:#e8effc}
 .lg-line.t-out{background:#fdecef}
 .lg-line.t-save{background:#e2f5ee}
+.lg-line.t-zero{background:#fff6dc;color:#9a6700;font-weight:700}
+.lg-cats button{height:30px;padding:0 12px;font-size:13px}
+@media (max-width:820px){.lg-line .zs{display:none}}
 .opts{display:flex;gap:6px;flex-wrap:wrap}
 .opts button{height:34px;padding:0 16px;border:1px solid var(--line-strong);border-radius:17px;background:#fff;font-weight:600;color:#555}
 .opts button.on{background:var(--accent);border-color:var(--accent);color:#fff}
@@ -1215,6 +1218,7 @@ input,textarea,select{font:inherit;color:inherit}
       <div class="field"><label>날짜</label><input type="date" id="lgDate"></div>
       <div class="field"><label>구분</label><div class="opts" id="lgType"></div></div>
       <div class="field"><label id="lgAmtLbl">금액</label><div class="amt-wrap"><input type="text" id="lgAmount" inputmode="numeric" placeholder="0" autocomplete="off"><span>원</span></div></div>
+      <div class="field" id="lgCatRow" style="align-items:start"><label style="padding-top:6px">항목</label><div class="opts lg-cats" id="lgCats"></div></div>
       <div id="lgWallets"></div>
       <div class="field" id="lgFixedRow"><label>고정</label><label class="toggle"><input type="checkbox" id="lgFixed"> 고정 입출금 (월급·월세·적금처럼 매달 나가고 들어오는 돈)</label></div>
       <div class="field"><label>내용</label><input type="text" id="lgMemo" placeholder="예: 마트 장보기 (안 써도 돼요)" maxlength="40"></div>
@@ -1483,6 +1487,13 @@ function ledgerTotals(list){
   }
   return t;
 }
+// 무지출: 가계부를 처음 쓴 날부터 어제까지, 지출이 없는 날 (오늘은 아직 안 끝나서 빼요)
+function noSpendDays(cid, from, to){
+  const days = Object.keys(db.ledger?.[cid] || {}).filter(d => db.ledger[cid][d]?.length).sort(); if (!days.length) return [];
+  const out = [], a = Math.max(dayN(from), dayN(days[0])), b = Math.min(dayN(to), dayN(TODAY) - 1);
+  for (let n = a; n <= b; n++){ const d = fromN(n); if (!ledgerOn(cid, d).some(x => x.type === 'out' && +x.amount > 0)) out.push(d); }
+  return out;
+}
 const ledgerIn = (cid, from, to) => Object.entries((db.ledger || {})[cid] || {}).filter(([d]) => d >= from && d <= to).flatMap(([, v]) => v);
 /* 여성(생리 주기)
    - 생리일로 기록한 날이 이어지면(하루 비어도) 한 번의 생리로 묶음
@@ -1551,7 +1562,9 @@ function cyChip(cid, s, dow, opt = {}){ // 달력 칸 표시 (이어진 날은 �
    - 매달 목록: 달마다 새로 채우는 목록 (장보기·생필품). 상단 ‹ 월 › 로 그달 항목을 봄
    - 기한 목록: 목표일이 있는 목록 (크리스마스 선물 등). 달과 상관없이 모든 항목을 보여 주고 D-day 표시
    - 구매 결정 → 가계부에 '출금 · 비정기 · 분류(목록의 가계부 분류)'로 항목마다 한 건씩 기록 */
-const LG_CATEGORIES = ['식비', '생필품', '주거·통신', '교통', '의료·건강', '교육', '의류·미용', '문화·여가', '선물·경조사', '기타'];
+const LG_CATEGORIES = ['주거', '보험', '대출', '통신', '구독', '식비', '쇼핑', '교육', '문화', '행사']; // 지출 항목
+const LG_CAT_OLD = {'주거·통신':'주거', '생필품':'쇼핑', '의류·미용':'쇼핑', '문화·여가':'문화', '선물·경조사':'행사'}; // 예전 분류 → 새 항목
+const lgCatNorm = v => LG_CATEGORIES.includes(v) ? v : (LG_CAT_OLD[v] || '');
 const SH_TYPES = {monthly:'매달 목록', deadline:'기한 목록'};
 const shopOf = cid => ((db.shop ||= {})[cid] ||= {lists:{}, items:{}, reps:{}});
 const monthKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}`;
@@ -2477,8 +2490,12 @@ function renderSummary(){
       }
     } else if (c.kind === 'ledger'){
       const t = ledgerTotals(ledgerIn(c.id, first, last));
-      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${Object.entries(LG_TYPES).map(([k, [l]]) => `${l} <b>${won(t[k])}</b>`).join(' · ')}</span>`);
-      if (db.activeTab === c.id){ const owe = walletList(c.id).filter(w => w.kind === 'credit' && !w.off).reduce((a, w) => a + Math.max(0, -(walletStats(c.id)[w.id]?.bal || 0)), 0);
+      const ns = noSpendDays(c.id, first, last).length;
+      out.push(`<span class="pill">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.name)} ${['save', 'in', 'out'].map(k => `${LG_TYPES[k][0]} <b>${won(t[k])}</b>`).join(' · ')} · 무지출 <b>${ns}일</b></span>`);
+      if (db.activeTab === c.id){
+        const cs = {}; for (const x of ledgerIn(c.id, first, last)) if (x.type === 'out'){ const k = lgCatNorm(x.category) || '미분류'; cs[k] = (cs[k] || 0) + (+x.amount || 0); }
+        const parts = [...LG_CATEGORIES, '미분류'].filter(k => cs[k]).map(k => `${k} <b>${won(cs[k])}</b>`);
+        if (parts.length) out.push(`<span class="pill" title="이달 지출 항목별 합계">지출 항목 · ${parts.join(' · ')}</span>`); const owe = walletList(c.id).filter(w => w.kind === 'credit' && !w.off).reduce((a, w) => a + Math.max(0, -(walletStats(c.id)[w.id]?.bal || 0)), 0);
         out.push(`<span class="pill wl-pill" data-act="wlOpen" data-cat="${c.id}">💳 지갑 관리${owe ? ` · 카드 결제 예정 <b>${won(owe)}</b>` : ''}</span>`); }
     } else if (c.kind === 'cycle'){
       const info = cycleInfo(c.id); const np = nextPred(info);
@@ -2617,13 +2634,17 @@ function cellItems(s, dow, opt = {}){
         for (const it of filled) html.push(`<div class="note-line" title="${esc(it.name+': '+v[it.id])}"><span>${esc(it.name)}</span>${esc(v[it.id])}</div>`);
       }
     } else if (c.kind === 'ledger'){
-      const list = ledgerOn(c.id, s); if (!list.length) continue;
+      const list = ledgerOn(c.id, s);
+      if (!isAll && !list.some(x => x.type === 'out' && +x.amount > 0)){ // 무지출: 그달 몇 번째 무지출 날인지
+        const ns = noSpendDays(c.id, s.slice(0, 8) + '01', s);
+        if (ns.at(-1) === s) html.push(`<div class="lg-line t-zero" data-day="${s}" title="이달 무지출 ${ns.length}일째">무지출<span class="zs"> 성공</span> ${ns.length}일<span class="zs">!</span></div>`);
+      }
+      if (!list.length) continue;
       if (isAll){
         html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>${list.length}건</div>`);
       } else {
         const t = ledgerTotals(list);
-        for (const [k, [l, col]] of Object.entries(LG_TYPES)) if (t[k]) html.push(`<div class="lg-line t-${k}" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원${k === 'in' && t.bonus ? ` (충전 혜택 ${won(t.bonus)}원 포함)` : ''} · 눌러서 내역 보기">${LG_SIGN[k]}${won(t[k])}</div>`);
-        if (t.move) html.push(`<div class="lg-line t-move" data-day="${s}" title="이체 ${won(t.move)}원 (수입·지출에 안 들어가요) · 눌러서 내역 보기">⇄${won(t.move)}</div>`);
+        for (const k of ['save', 'in', 'out']){ const [l, col] = LG_TYPES[k]; if (t[k]) html.push(`<div class="lg-line t-${k}" data-day="${s}" style="color:${col}" title="${l} ${won(t[k])}원${k === 'in' && t.bonus ? ` (충전 혜택 ${won(t.bonus)}원 포함)` : ''} · 눌러서 내역 보기">${LG_SIGN[k]}${won(t[k])}</div>`); }
       }
     } else if (c.kind === 'cycle'){
       if (isAll){ if (cyDays(c.id)[s]) html.push(`<div class="chip soft">${svgIcon(iconOf(c), 'currentColor', 'cico')}<span class="cname">${esc(c.name)} </span>생리</div>`); }
@@ -3556,7 +3577,7 @@ function openLgModal(catId, date, id, preset = null){
   const x = id ? ledgerOn(c.id, date).find(e => e.id === id) : null;
   const pre = (!x && preset) || {};
   const type = x?.type || pre.type || 'out';
-  ui.lg = {cat:c.id, date, id:x ? x.id : null, type,
+  ui.lg = {cat:c.id, date, id:x ? x.id : null, type, category:lgCatNorm(x?.category ?? pre.category),
     wallet:x && x.type !== 'move' ? walletIdOf(x) : null, split:(x?.pays?.length || 0) > 1, pays:x?.pays?.length > 1 ? x.pays.map(p => ({...p})) : null,
     from:x?.from || pre.from || null, to:x?.to || pre.to || null, got:x?.got || null, gotTouched:!!x?.got};
   ui.lg.g = {}; // 결제 2단계: 처음엔 종류만 고를 수 있고, 종류를 고르면 상세 지갑이 열림
@@ -3574,6 +3595,8 @@ function syncLgOpts(){
   $('lgType').innerHTML = Object.entries(LG_ALL).map(([k, [l]]) => `<button type="button" class="${L.type === k ? 'on' : ''}" data-act="lgOpt" data-k="type" data-v="${k}">${l}</button>`).join('');
   $('lgAmtLbl').textContent = L.type === 'move' ? '보낸 금액' : '금액';
   $('lgFixedRow').style.display = L.type === 'move' ? 'none' : '';
+  $('lgCatRow').style.display = L.type === 'out' ? '' : 'none';
+  $('lgCats').innerHTML = LG_CATEGORIES.map(k => `<button type="button" class="${L.category === k ? 'on' : ''}" data-act="lgCat" data-v="${k}">${k}</button>`).join('');
   const amtIn = $('lgAmount'); amtIn.readOnly = L.type === 'out' && L.split;
   const chips = (k, sel, opt = {}) => {
     const ws = walletList(cid).filter(w => (!w.off || w.id === sel) && (!opt.not || w.id !== opt.not));
@@ -3639,7 +3662,8 @@ function saveLg(){
   const old = store[ui.lg.date] || []; const i = ui.lg.id ? old.findIndex(e => e.id === ui.lg.id) : -1;
   // 분류(category)·구매 목록 연결(src) 등 이 창에 없는 값은 그대로 유지
   const entry = {...(i >= 0 ? old[i] : {}), id:L.id || uid(), type:L.type, amount, fixed:L.type !== 'move' && $('lgFixed').checked, memo:$('lgMemo').value.trim()};
-  for (const k of ['method', 'wallet', 'pays', 'from', 'to', 'got']) delete entry[k];
+  for (const k of ['method', 'wallet', 'pays', 'from', 'to', 'got', 'category']) delete entry[k];
+  if (L.type === 'out' && L.category) entry.category = L.category;
   if (L.type === 'move'){ Object.assign(entry, {from:L.from, to:L.to}); if (L.got && L.got !== amount) entry.got = L.got; }
   else if (L.type === 'out'){ entry.pays = L.split ? L.pays.map(p => ({w:p.w, amt:+p.amt})) : [{w:L.wallet, amt:amount}]; entry.wallet = entry.pays[0].w; }
   else entry.wallet = L.wallet;
@@ -4568,7 +4592,7 @@ function openShList(cid, id){
   $('shListName').value = l?.name || ''; $('shListName').style.borderColor = '';
   $('shListDue').value = l?.due || '';
   $('shListCat').innerHTML = LG_CATEGORIES.map(c => `<option>${c}</option>`).join('');
-  $('shListCat').value = l?.lgCategory || '식비';
+  $('shListCat').value = lgCatNorm(l?.lgCategory) || '식비';
   $('shListDelete').style.visibility = l ? 'visible' : 'hidden';
   syncShListType(); $('shListModal').hidden = false;
   setTimeout(() => $('shListName').focus(), 30);
@@ -4612,7 +4636,7 @@ function openShBuy(cid, ids, date){
   $('shBuyLedger').innerHTML = lgs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
   $('shBuyLedgerRow').style.display = lgs.length > 1 ? '' : 'none';
   $('shBuyRows').innerHTML = items.map(it => {
-    const l = sh.lists[it.listId]; const cat0 = l?.lgCategory || '기타';
+    const l = sh.lists[it.listId]; const cat0 = lgCatNorm(l?.lgCategory) || '쇼핑';
     return `<div class="sh-buy-row" data-id="${it.id}"><div class="nm"><input type="text" class="bn" value="${esc(it.name)}" maxlength="40" aria-label="제품명"><small>${esc(l?.name || '')}${it.qty > 1 ? ` · ${it.qty}개` : ''}${it.budget ? ` · 예산 ${won(it.budget)}원` : ''}</small></div>
       <select class="bc" aria-label="가계부 분류">${LG_CATEGORIES.map(c => `<option ${c === cat0 ? 'selected' : ''}>${c}</option>`).join('')}</select>
       <div class="amt-wrap"><input type="text" class="ba money" inputmode="numeric" value="${it.budget ? won(it.budget) : ''}" placeholder="0" aria-label="구매 금액" autocomplete="off"><span>원</span></div></div>`;
@@ -4827,6 +4851,7 @@ document.addEventListener('click', e => {
       return;
     }
     case 'newLg': openLgModal(t.closest('[data-cat]').dataset.cat, ui.selected); return;
+    case 'lgCat': { const v = t.closest('[data-v]').dataset.v; ui.lg.category = ui.lg.category === v ? '' : v; syncLgOpts(); return; } // 다시 누르면 선택 해제
     case 'lgOpt': { const b = t.closest('[data-k]'); const ty = b.dataset.v; if (ui.lg.type !== ty){ ui.lg.type = ty; const w = walletById(ui.lg.cat, ui.lg.wallet); if (!w || w.off){ ui.lg.wallet = null; delete ui.lg.g.wallet; } } syncLgOpts(); return; }
     case 'lgGroup': { const L = ui.lg, k = t.dataset.k, g = t.dataset.v; L.g[k] = g; // 종류를 바꾸면 상세 선택 초기화, 하나뿐이면 바로 선택
       const ws = walletList(L.cat).filter(w => wlGroupOf(w) === g && (!w.off || w.id === L[k]) && !(k === 'to' && w.id === L.from));
