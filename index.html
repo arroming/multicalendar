@@ -1245,6 +1245,10 @@ input,textarea,select{font:inherit;color:inherit}
 .mrow em{font-style:normal;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mfoot{display:flex;justify-content:space-between;gap:12px;width:100%;margin-top:8px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--text-sub);text-align:left}
 .mfoot span:last-child{font-weight:600;white-space:nowrap}.mfoot:hover{color:var(--text)}
+.qrow{display:flex;gap:8px;margin-top:10px}
+.qrow .qadd{flex:1;min-width:0;margin:0}
+.qrow .hbtn{min-height:42px;padding:0 14px}
+.glinks{display:flex;flex-direction:column;gap:10px}
 .hcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
 .hcol{display:flex;flex-direction:column;gap:18px;min-width:0}
 /* 할 일 */
@@ -1417,6 +1421,52 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .topbar{padding-right:56px}
   .su-box{border-radius:24px 24px 0 0;padding:24px 18px}
   .gm .st4{grid-template-columns:86px minmax(0,1fr) 70px}
+  /* 손가락으로 누르기 좋은 크기 */
+  .hlink{padding:12px 0 12px 12px;margin:-10px 0}
+  .pseg button{height:40px}
+  .td-m{min-height:40px;display:flex;flex-direction:column;justify-content:center}
+  .mfoot{min-height:48px;align-items:center;padding-top:8px}
+  .gst .bt{min-height:40px}
+  .topbar .btn{height:40px}.topbar .btn.icon{width:40px}
+  .side .userbtn{top:10px;height:40px;padding:0 6px}
+  .modal-head .x,.panel-head .x{width:40px;height:40px;flex:none}
+  .modal-foot .btn{height:44px;padding:0 18px}
+  .panel-body .link{padding:12px 6px;margin:-12px -6px}
+  .panel-head h2{white-space:nowrap}
+  .panel-head .sub{min-width:0}
+  .subbar .seg button,.whof button{height:34px}
+  .subbar .summary button.pill{height:34px;padding:0 12px;border-radius:17px}
+  /* 16px 보다 작으면 아이폰이 화면을 확대함 */
+  .home input,.gm input,.gm textarea,.gm select,.setup input,.setup textarea,.setup select{font-size:16px !important}
+  /* 화면 위에 떠 있는 프로필 단추가 내용을 가리지 않게 */
+  .side .userbtn{transition:opacity .15s}
+  .app.scrolled:is([data-scr=today],[data-scr=goal],[data-scr=rec]) .side .userbtn{opacity:0;pointer-events:none;visibility:hidden}
+  /* 캘린더: 겹쳐 보기를 한 줄 넓게 */
+  .app[data-scr=cal] .subbar{flex-wrap:wrap;gap:0 8px;padding:6px 0 0 16px}
+  .app[data-scr=cal] .subbar .summary{order:3;flex:1 0 100%;padding:6px 16px 8px 0}
+  .whof{padding-right:16px;min-width:0;overflow-x:auto;scrollbar-width:none}
+  /* 목표: 목록 → 고른 목표 → 함께 보기 */
+  .gcols{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+  .gcols .glist{display:contents}
+  .gcols .hcol{order:2;margin-top:8px}
+  .gcols .glinks{order:3}
+  .gdt{scroll-margin-top:12px}
+  .gprog{grid-template-columns:116px minmax(0,1fr);gap:0 16px}
+  .gprog>div:first-child{grid-row:1/3}
+  .gprog>div:last-child{display:contents}
+  .gprog .gnum{align-self:end}
+  .gprog .glog,.gprog .glogs{grid-column:1/-1}
+  .glog input{flex:1;min-width:80px}
+  .gdt .meta{word-break:keep-all}
+  /* 기록: 휴대폰에서도 한 줄에 두 개 */
+  .rcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rcard{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px}
+  .rcard:last-child:nth-child(odd){flex-direction:row;align-items:center}
+  .rcard>span:first-child{width:38px;height:38px;border-radius:12px}
+  .rcard small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+  .su-close{right:16px;top:14px}
+  .setup{padding-bottom:0}
+  .su-box{min-height:calc(100dvh - 184px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -4187,7 +4237,7 @@ function todayHtml(){
   const seg = `<div class="pseg gray" role="group" aria-label="볼 기간">${[['today', '오늘'], ['q', '3개월'], ['y', '올해']].map(([k, l]) => `<button data-h="hero" data-v="${k}" class="${ui.heroMode === k ? 'on' : ''}" aria-pressed="${ui.heroMode === k}">${l}</button>`).join('')}</div>`;
   const hero = `<section class="hero" id="hero"><div class="hero-top"><div class="hero-day"><span class="av">${avatarHtml(cloud.me?.avatar, myName())}</span><div><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</b><span>${esc([holidayOf(TODAY), wxShort()].filter(Boolean).join(' · '))}</span></div></div>${seg}<div class="hero-say">${say ? `<small>${famSay() ? '우리 가족의 한 문장' : '나의 한 문장'}</small><b>${esc(say)}</b>` : ''}</div></div>
     ${boardHtml()}</section>`;
-  const tasks = `<section class="hcard"><div class="hc-h"><h2>오늘 할 일</h2><button class="hlink" data-h="newTodo">자세히 추가</button></div>${todos.map(([, x]) => todoRow(x)).join('')}${todos.length ? '' : '<div class="hnone">아직 오늘 할 일이 없어요.</div>'}<input class="qadd" id="qTodo" maxlength="60" autocomplete="off" placeholder="할 일을 적고 Enter" aria-label="오늘 할 일 추가"></section><section class="hcard"><div class="hc-h"><h2>오늘 습관</h2><button class="hlink" data-h="habits">추가·수정</button></div>${habits.map(([c, it]) => habitRow(c, it, TODAY)).join('') || '<div class="hnone">매일 하고 싶은 일을 습관으로 등록해 보세요.</div>'}</section>`;
+  const tasks = `<section class="hcard"><div class="hc-h"><h2>오늘 할 일</h2><button class="hlink" data-h="newTodo">자세히 추가</button></div>${todos.map(([, x]) => todoRow(x)).join('')}${todos.length ? '' : '<div class="hnone">아직 오늘 할 일이 없어요.</div>'}<div class="qrow"><input class="qadd" id="qTodo" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="할 일 적기" aria-label="오늘 할 일 추가"><button class="hbtn line" data-h="quick">추가</button></div></section><section class="hcard"><div class="hc-h"><h2>오늘 습관</h2><button class="hlink" data-h="habits">추가·수정</button></div>${habits.map(([c, it]) => habitRow(c, it, TODAY)).join('') || '<div class="hnone">매일 하고 싶은 일을 습관으로 등록해 보세요.</div>'}</section>`;
   const sched = `<section class="hcard"><div class="hc-h"><h2>오늘 일정</h2><button class="hlink" data-h="go" data-v="cal">캘린더 보기</button></div>${evs.map(evRow).join('') || '<div class="hnone">오늘은 일정이 없어요.</div>'}</section>`;
   const my = mc && moodOf(mc.id, myPid(), TODAY), others = mc ? famMembers().filter(p => !p.me) : [];
   const fam = mc ? `<section class="hcard"><div class="hc-h"><h2>오늘의 기분</h2><button class="hlink" data-h="tab" data-id="${mc.id}">기분 기록 보기</button></div><div class="mpick" role="group" aria-label="오늘 내 기분">${MOODS.map(m => `<button data-h="mood" data-cat="${mc.id}" data-v="${m.k}" class="${my?.m === m.k ? 'on' : ''}" aria-pressed="${my?.m === m.k}">${moodSvg(m.k, 40)}<small>${m.label}</small></button>`).join('')}</div>${my ? `<input class="qadd" id="qMood" data-cat="${mc.id}" maxlength="60" autocomplete="off" value="${esc(my.note || '')}" placeholder="한 줄 메모 (안 써도 돼요)" aria-label="기분 메모">` : ''}
@@ -4214,7 +4264,7 @@ function goalHtml(){
   const img = mine().img, hasImg = me && ['am', 'noon', 'pm'].some(k => img[k]);
   const sayC = `<section class="hcard sayl"><div><small>${me ? '나의 한 문장 · 나만 봐요' : '우리 가족의 한 문장'}</small>${ui.say ? `<input id="sayIn" maxlength="60" value="${esc(say)}" placeholder="예: 함께 더 많이 움직이는 해">` : `<b>${say ? esc(say) : '<span style="color:var(--text-sub);font-weight:500">아직 정하지 않았어요</span>'}</b>`}${hasImg && !ui.say ? `<p class="hnote">${[['am', '아침'], ['noon', '낮'], ['pm', '밤']].filter(([k]) => img[k]).map(([k, l]) => `<b style="font-size:12.5px">${l}</b> ${esc(img[k])}`).join('<br>')}</p>` : ''}</div><button class="hbtn line" data-h="${ui.say ? 'saySave' : 'sayEdit'}">${ui.say ? '저장' : say ? '고치기' : '적기'}</button></section>`;
   const list = `<div class="glist">${own.map(x => goalCard(x, x === g)).join('')}${pub.length ? `<div class="glab">가족이 공개한 목표</div>${pub.map(x => goalCard(x, x === g)).join('')}` : ''}<button class="hbtn line" data-h="goalNew">＋ ${me ? '내' : '가족'} 목표 추가</button>
-    <div class="glab">함께 보기</div>${db.cats.filter(c => ['goal', 'habit'].includes(c.kind)).map(c => `<button class="hbtn line" data-h="tab" data-id="${c.id}">${c.kind === 'goal' ? '기간 ' : ''}${esc(c.name)} ${c.kind === 'goal' ? '전체 보기' : '기록 보기'}</button>`).join('')}<button class="hbtn line" data-h="habits">습관 추가·수정</button></div>`;
+    <div class="glinks"><div class="glab">함께 보기</div>${db.cats.filter(c => ['goal', 'habit'].includes(c.kind)).map(c => `<button class="hbtn line" data-h="tab" data-id="${c.id}">${c.kind === 'goal' ? '기간 ' : ''}${esc(c.name)} ${c.kind === 'goal' ? '전체 보기' : '기록 보기'}</button>`).join('')}<button class="hbtn line" data-h="habits">습관 추가·수정</button></div></div>`;
   return head + sayC + `<div class="gcols">${list}<div class="hcol">${g ? goalDetail(g) : `<section class="hcard"><h2>${me ? '나의 목표' : '가족 목표'}를 2개 이상 정해 보세요</h2><div class="hnone">${me ? '처음에는 나만 볼 수 있어요. 원하면 가족에게 공개할 수 있어요.' : '가족이 함께 이루고 싶은 일을 적어요. 모두가 함께 보고 채워 가요.'}</div><button class="hbtn" data-h="goalNew">목표 추가</button></section>`}</div></div>`;
 }
 function goalDetail(g){
@@ -4225,8 +4275,8 @@ function goalDetail(g){
   return `<section class="hcard gdt"><div class="hc-h" style="align-items:flex-start;margin:0"><div style="flex:1;min-width:0"><span class="meta">${goalD(g.from)} ~ ${goalD(g.to)} · ${MODES[g.mode][0]}</span><h2 class="tt">${esc(g.title)} ${g.scope === 'me' ? `<span class="priv">${secret ? '나만 보기' : '가족에게 공개'}</span>` : ''}</h2></div>${edit ? `<button class="hbtn line" data-h="goalEdit" data-id="${g.id}">고치기</button>` : ''}</div>
       <div class="gprog"><div>${miniArc(p, now)}</div><div><div class="gnum">${goalNum(g)}</div><div class="meta">${msg}</div>${log}</div></div></section>
     <section class="hcard"><div class="hc-h"><h2>3개월씩 네 걸음</h2></div><div class="gsteps">${st}</div></section>
-    <div class="gsub"><section class="hcard"><div class="hc-h"><h2>할 일</h2>${edit ? `<button class="hlink" data-h="newTodo" data-id="${g.id}">자세히 추가</button>` : ''}</div>${td.map(x => todoRow(x, {date:true, nog:true})).join('') || '<div class="hnone">이 목표를 위한 할 일이 없어요.</div>'}${edit ? `<input class="qadd" id="qGoalTodo" data-id="${g.id}" maxlength="60" autocomplete="off" placeholder="오늘 할 일을 적고 Enter" aria-label="할 일 추가">` : ''}</section>
-      <section class="hcard"><div class="hc-h"><h2>습관</h2>${edit ? `<button class="hlink" data-h="habits" data-id="${g.id}">추가·수정</button>` : ''}</div>${hb.map(([c, it]) => habitRow(c, it, TODAY, {nog:true})).join('') || '<div class="hnone">이 목표를 위해 자주 할 일을 적어 보세요.</div>'}${edit ? `<input class="qadd" id="qHabit" data-id="${g.id}" maxlength="30" autocomplete="off" placeholder="습관을 적고 Enter" aria-label="습관 추가">` : ''}</section></div>
+    <div class="gsub"><section class="hcard"><div class="hc-h"><h2>할 일</h2>${edit ? `<button class="hlink" data-h="newTodo" data-id="${g.id}">자세히 추가</button>` : ''}</div>${td.map(x => todoRow(x, {date:true, nog:true})).join('') || '<div class="hnone">이 목표를 위한 할 일이 없어요.</div>'}${edit ? `<div class="qrow"><input class="qadd" id="qGoalTodo" data-id="${g.id}" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="오늘 할 일 적기" aria-label="할 일 추가"><button class="hbtn line" data-h="quick">추가</button></div>` : ''}</section>
+      <section class="hcard"><div class="hc-h"><h2>습관</h2>${edit ? `<button class="hlink" data-h="habits" data-id="${g.id}">추가·수정</button>` : ''}</div>${hb.map(([c, it]) => habitRow(c, it, TODAY, {nog:true})).join('') || '<div class="hnone">이 목표를 위해 자주 할 일을 적어 보세요.</div>'}${edit ? `<div class="qrow"><input class="qadd" id="qHabit" data-id="${g.id}" enterkeyhint="done" maxlength="30" autocomplete="off" placeholder="습관 적기" aria-label="습관 추가"><button class="hbtn line" data-h="quick">추가</button></div>` : ''}</section></div>
     ${secret ? `<p class="hnote" style="margin:0 4px">${priv.on ? '나만 보는 목표는 내 계정에 저장돼서 다른 기기에서도 나만 볼 수 있어요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'} 이어 둔 할 일과 습관의 이름은 가족 캘린더에도 보여요.</p>` : `<section class="hcard"><div class="hc-h" style="margin:0"><h2>응원 ${ch.length ? `<span style="font-weight:500;color:var(--text-sub);font-size:14px">${esc(ch.map(m => m.name).join(', '))}</span>` : ''}</h2><button class="hbtn line" data-h="cheer" data-id="${g.id}" aria-pressed="${(g.cheer || []).includes(myPid())}">${(g.cheer || []).includes(myPid()) ? '응원했어요' : '응원하기'}</button></div></section>`}`;
 }
 const fmtMon = s => `${+s.slice(2, 4)}.${+s.slice(5, 7)}월`;
@@ -4253,7 +4303,7 @@ function recHtml(){
 }
 function renderHome(){
   if (!isHome()) return; const el = $('home'), top = el.scrollTop, a = document.activeElement, keep = a && el.contains(a) && a.id && a.matches('input') ? {id:a.id, v:a.value} : null;
-  el.innerHTML = `<div class="hm-in">${ui.scr === 'today' ? todayHtml() : ui.scr === 'goal' ? goalHtml() : recHtml()}</div>`; el.scrollTop = top;
+  el.innerHTML = `<div class="hm-in">${ui.scr === 'today' ? todayHtml() : ui.scr === 'goal' ? goalHtml() : recHtml()}</div>`; el.scrollTop = top; homeTop();
   if (keep && $(keep.id)){ $(keep.id).value = keep.v; $(keep.id).focus({preventScroll:true}); }
 }
 
@@ -4314,7 +4364,7 @@ function renderGm(msg = ''){
   const g = ui.gm, at = k => `data-gm="${k}"`;
   $('gmTitle').textContent = (g.scope === 'fam' ? '가족 목표' : '나의 목표') + (g.id ? ' 고치기' : ' 추가'); $('gmDel').style.visibility = g.id ? 'visible' : 'hidden';
   $('gmBody').innerHTML = `<label class="l" for="gmT">목표</label><input type="text" id="gmT" maxlength="50" ${at('title')} value="${esc(g.title)}" placeholder="예: 책 20권 읽기">
-    ${g.scope === 'me' ? `<label class="l">누가 볼 수 있나요?</label><div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="gmOpen" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="gmOpen" data-v="1">가족에게 공개</button></div>${g.open ? '' : '<p class="hnote">나만 보는 목표는 지금 이 기기에만 저장돼요.</p>'}` : ''}
+    ${g.scope === 'me' ? `<label class="l">누가 볼 수 있나요?</label><div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="gmOpen" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="gmOpen" data-v="1">가족에게 공개</button></div>${g.open ? '' : `<p class="hnote">${priv.on ? '내 계정에 저장돼요. 가족에게는 보이지 않아요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'}</p>`}` : ''}
     <label class="l">어떻게 셀까요?</label>${modeSeg(g.mode, 'data-h="gmMode"')}<p class="hnote">${MODES[g.mode][1]}</p>${numRow(g, at)}${g.mode === 'count' ? `<label class="toggle" style="margin-top:10px"><input type="checkbox" data-gmauto ${g.auto ? 'checked' : ''}> 이어 둔 할 일·습관을 체크할 때도 1씩 올리기</label>` : ''}
     <label class="l" for="gmF">시작하는 날</label><input type="date" id="gmF" ${at('from')} value="${g.from}"><p class="hnote">시작한 날부터 1년 동안의 목표예요.</p>
     <label class="l">3개월마다 어디까지 갈까요?</label>${g.steps.map((s, i) => `<div class="st4 ${g.mode === 'done' ? 'no' : ''}"><span>${fmtMon(s.from)} ~ ${fmtMon(s.to)}</span><input type="text" maxlength="60" data-gs="${i}.t" value="${esc(s.t || '')}" placeholder="${i ? '나중에 적어도 돼요' : '첫 3개월에 할 일'}" aria-label="${i + 1}번째 3개월">${g.mode === 'done' ? '' : `<input type="number" step="any" data-gs="${i}.n" value="${esc(s.n ?? '')}" placeholder="${+g.target ? nf(stepN(g, i)) : '숫자'}" aria-label="${i + 1}번째 3개월 목표 숫자">`}</div>`).join('')}
@@ -4379,8 +4429,8 @@ const H_ACT = {
   mood:b => { const st = (((db.mood ||= {})[b.dataset.cat] ||= {})[myPid()] ||= {}); st[TODAY] = {m:b.dataset.v, note:st[TODAY]?.note || '', name:myName(), at:Date.now()}; save(); renderHome(); },
   lgNew:b => { ui.selected = TODAY; openLgModal(b.dataset.cat, TODAY); }, side:() => { ui.sideOff = !ui.sideOff; try { localStorage.setItem('multicalendar.sideOff', ui.sideOff ? '1' : ''); } catch {} renderCalSide(); },
   hero:b => { ui.heroMode = b.dataset.v; renderHome(); }, todo:b => toggleTodo(b.dataset.id), habit:b => { toggleHabit(b.dataset.cat, b.dataset.date, b.dataset.id); renderAll(); },
-  newTodo:b => openGoalItem(needGoalCat(), '', null, TODAY, b.dataset.id), goalOpen:b => { const g = getGoal(b.dataset.id); if (!g) return; ui.goalTab = g.scope === 'me' && g.pid === myPid() ? 'me' : 'fam'; ui.goalPick[ui.goalTab] = g.id; go('goal'); },
-  goalTab:b => { ui.goalTab = b.dataset.v; ui.say = null; renderHome(); }, goalSel:b => { ui.goalPick[ui.goalTab] = b.dataset.id; renderHome(); }, goalNew:() => openGm(null, ui.goalTab), goalEdit:b => openGm(b.dataset.id),
+  quick:b => quickAdd(b.previousElementSibling), newTodo:b => openGoalItem(needGoalCat(), '', null, TODAY, b.dataset.id), goalOpen:b => { const g = getGoal(b.dataset.id); if (!g) return; ui.goalTab = g.scope === 'me' && g.pid === myPid() ? 'me' : 'fam'; ui.goalPick[ui.goalTab] = g.id; go('goal'); },
+  goalTab:b => { ui.goalTab = b.dataset.v; ui.say = null; renderHome(); }, goalSel:b => { ui.goalPick[ui.goalTab] = b.dataset.id; renderHome(); if (isMobile()) document.querySelector('.gdt')?.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }, goalNew:() => openGm(null, ui.goalTab), goalEdit:b => openGm(b.dataset.id),
   sayEdit:() => { ui.say = 1; renderHome(); $('sayIn').focus(); }, saySave:() => saySave(),
   step:b => { const g = getGoal(b.dataset.id), s = g.steps[+b.dataset.i]; s.done = !s.done; putGoal(g); renderHome(); },
   cheer:b => { const g = getGoal(b.dataset.id), a = (g.cheer ||= []), i = a.indexOf(myPid()); i >= 0 ? a.splice(i, 1) : a.push(myPid()); g.updated = Date.now(); save(); renderHome(); },
@@ -4416,14 +4466,19 @@ document.addEventListener('keydown', e => {
   if (t.id === 'logV') return logAdd(t.closest('.glog').querySelector('[data-id]').dataset.id);
   if (t.id === 'hbNew') return hbAdd();
   if (t.closest('#gmModal')) return saveGm();
-  if (!['qTodo', 'qGoalTodo', 'qHabit'].includes(t.id) || !v) return;
+  if (['qTodo', 'qGoalTodo', 'qHabit'].includes(t.id)) quickAdd(t);
+});
+function quickAdd(t){ // 오늘·목표 화면의 한 줄 추가
+  const v = t.value.trim(); if (!v){ t.focus(); return; }
   t.value = ''; const g = t.dataset.id && getGoal(t.dataset.id);
   if (t.id === 'qTodo') addTodo(v, TODAY);
   else if (t.id === 'qGoalTodo') addTodo(v, TODAY, {goal:g.id, who:g.scope === 'fam' ? [] : [myPid()]});
   else { let c = db.cats.find(c => c.kind === 'habit'); if (!c){ c = {id:'c-' + uid(), name:'습관', kind:'habit', icon:'check', items:[]}; db.cats.push(c); }
     const old = c.items.find(it => it.name === v && isMine(it.who)); if (old) old.goal = g.id; else c.items.push({id:uid(), name:v, goal:g.id, ...(g.scope === 'me' ? {who:[myPid()]} : {})}); }
   save(); renderAll();
-});
+}
+const homeTop = () => document.querySelector('.app').classList.toggle('scrolled', $('home').scrollTop > 24);
+$('home').addEventListener('scroll', homeTop, {passive:true});
 addEventListener('resize', () => { if (!$('setup').hidden) drawSu(ui.suP); });
 
 /* ---------- 탭(카테고리) 관리 ---------- */
