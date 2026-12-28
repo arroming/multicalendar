@@ -24,6 +24,7 @@ PC와 모바일 브라우저 모두에서 사용할 수 있습니다.
 
 Supabase 설정: `supabase/schema.sql`을 SQL Editor에서 실행하고, 익명 로그인(Anonymous sign-ins)을 켠 뒤
 `index.html`의 `SUPABASE_URL`, `SUPABASE_KEY`(공개용 publishable/anon 키)를 채웁니다.
+이어서 `supabase/002`~`006` SQL 파일도 번호 순서대로 실행합니다. (006: 나만 보는 목표를 내 계정에 저장)
 
 ## 앞으로 확장할 기능
 
