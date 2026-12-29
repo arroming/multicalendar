@@ -1357,10 +1357,122 @@ input,textarea,select{font:inherit;color:inherit}
 .gm .st4.no{grid-template-columns:104px minmax(0,1fr)}
 .setup{position:fixed;inset:0;z-index:48;overflow-y:auto;background:var(--page);padding-bottom:40px}
 .setup[hidden]{display:none}
-.su-sky{position:relative;height:220px;overflow:hidden}
-.su-sky svg{position:absolute;inset:0;width:100%;height:100%}
 .su-close{position:absolute;right:24px;top:20px;z-index:1;height:40px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.7);font-weight:600}
-.su-box{position:relative;max-width:720px;margin:-36px auto 0;background:#fff;border-radius:24px;padding:32px 36px}
+/* 목표 첫 화면 */
+.gin{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:calc(100dvh - 48px);border-radius:28px;overflow:hidden;background:#fafafa linear-gradient(#ececec 1px,transparent 1px) 0 0/90px 90px;text-align:center}
+.gin::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ececec 1px,transparent 1px) 0 0/90px 90px}
+.gin>*{position:relative}
+.gin-t{padding:clamp(48px,11vh,120px) 20px 24px}
+.gin h1{margin:0;font-size:clamp(32px,4.6vw,60px);line-height:1.18;letter-spacing:-.04em;font-weight:800;color:#111;word-break:keep-all}
+.gin p{margin:20px auto 28px;max-width:30em;font-size:17px;line-height:1.6;color:#444;word-break:keep-all;text-wrap:balance}
+.gin-b{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill-b{height:54px;padding:0 32px;border-radius:27px;background:#111;color:#fff;font-size:17px;font-weight:700}
+.pill-b:hover{background:#333}
+.pill-b.line{background:#fff;color:#111;box-shadow:inset 0 0 0 1px #d5d5d5}
+.pill-b.line:hover{background:#f3f3f3}
+.gin-c{display:flex;justify-content:space-around;align-items:flex-end;gap:3%;width:100%;padding:0 3%}
+.gin-c svg{display:block;flex:1;min-width:0;max-width:250px;overflow:visible}
+@media (prefers-reduced-motion:no-preference){.gin-c svg{animation:pop-up .7s cubic-bezier(.2,1.2,.4,1) backwards}.gin-c svg:nth-child(2){animation-delay:.08s}.gin-c svg:nth-child(3){animation-delay:.16s}.gin-c svg:nth-child(4){animation-delay:.24s}}
+@keyframes pop-up{from{transform:translateY(60%)}to{transform:none}}
+/* 로그인 뒤 고르기 */
+.auth .ch-b{display:flex;align-items:center;justify-content:center;gap:10px}
+.auth .ch-b+.ch-b{margin-top:10px}
+.ch-r{padding:4px 10px;border-radius:12px;background:#d6ea5c;color:#111;font-size:13px;font-weight:700}
+/* 만다라트 */
+.md{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.md-c{aspect-ratio:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;border-radius:16px;background:var(--page);text-align:center;overflow:hidden;color:var(--ink)}
+.md-c b{font-size:15px;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.md-c small{font-size:12.5px;color:#4c5259}
+.md-c i{font-style:normal;font-size:24px;line-height:1;color:var(--text-sub)}
+.md-c.fill{background:var(--c)}
+.md-c.fill small{color:#2d3138}
+button.md-c:hover:not(:disabled){box-shadow:inset 0 0 0 2px #c3c9d0}
+button.md-c.on,button.md-c.on:hover{box-shadow:inset 0 0 0 3px var(--ink)}
+.md-c.mid{background:var(--ink);color:#fff}
+.md-c.mid[style]{background:var(--c);color:#111}
+.md.sm{max-width:480px;gap:6px}
+.md.sm .md-c{aspect-ratio:auto;min-height:92px;border-radius:12px;padding:8px}
+.md.sm .md-c b{font-size:14px}
+.gm .md textarea.md-c.in{display:block;height:92px;min-height:92px;resize:none;border:1px solid var(--line-strong);background:#fff;font-size:14px;line-height:1.4;text-align:left}
+.md-c.act{background:var(--page)}.md-c.no{background:none;border:1px dashed var(--line-strong)}
+.gm label.l span,.su-box label.l span{font-weight:500;color:var(--text-sub);font-size:13px;margin-left:4px}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line-strong);background:#fff;font-weight:600;color:var(--ink)}
+.cats button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.cats button.on{background:var(--c);border-color:var(--ink);color:#111}
+.cats button.on::before{background:var(--ink)}
+.ctag{display:inline-block;padding:2px 8px;margin-right:6px;border-radius:9px;background:var(--c);color:#111;font-size:12px;font-weight:600;line-height:1.4}
+/* 함께 볼 그룹 */
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.yn button{min-height:72px;padding:0 12px;border-radius:18px;background:var(--page);font-size:17px;font-weight:700;color:var(--ink)}
+.yn button.on{background:var(--ink);color:#fff}
+/* 3개월 카드 */
+.qs{margin:0 -36px 20px}
+.qs-t{position:relative;display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:6px calc(50% - 210px) 10px}
+.qs-t::-webkit-scrollbar{display:none}
+.qs-c{flex:0 0 420px;min-height:430px;scroll-snap-align:center;border-radius:26px;background:var(--c);padding:22px 24px 24px;color:#111;display:flex;flex-direction:column;transform:scale(.9);transition:transform .25s;cursor:pointer}
+.qs-c.on{transform:none;cursor:default}
+.qs-h{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto}
+.qs-ch{width:92px}.qs-ch svg{display:block;overflow:visible}
+.qs-p{padding:6px 12px;border-radius:14px;background:rgba(255,255,255,.55);font-size:13px;font-weight:700}
+.qs-c h2{margin:18px 0 0;font-size:34px;line-height:1.15;letter-spacing:-.04em}
+.qs-c p{margin:4px 0 14px;font-size:15px}
+.qs-g{padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.6);margin-top:8px}
+.qs-g small{display:block;font-size:12.5px}.qs-g b{display:block;font-size:15px;margin-bottom:8px;word-break:break-word}
+.qs-g>div{display:flex;gap:8px}
+.qs-g input[type=text]{flex:1;min-width:0;border:0 !important}
+.qs-g input[type=number]{width:92px !important;flex:none;border:0 !important}
+.qs-n{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
+.qs-n .hbtn{width:44px;height:44px;padding:0;border-radius:50%;font-size:22px}
+.qs-n .hbtn:disabled{opacity:.35;cursor:default}
+.qs-d{display:flex}
+.qs-d button{width:36px;height:32px;display:grid;place-items:center}
+.qs-d button::before{content:"";width:22px;height:4px;border-radius:2px;background:#d3d8de;transition:.2s}
+.qs-d button.on::before{width:30px;background:var(--ink)}
+/* 목표 정하기 상자 */
+.su-box.wide{max-width:1040px}
+.su-box.wide .qs{overflow:hidden}
+.su-ch{position:absolute;right:44px;bottom:100%;width:104px;pointer-events:none}
+.su-ch svg{display:block;overflow:visible}
+.su-bar{display:flex;gap:6px;margin-bottom:22px}
+.su-bar i{flex:1;height:5px;border-radius:3px;background:#e5e8ec}
+.su-bar i.on{background:var(--ink)}
+.md-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;--cell:clamp(76px,calc((100dvh - 584px)/3),132px)}
+.md-r{display:flex;flex-direction:column}
+.md-h{display:flex;align-items:center;gap:12px;height:44px;margin-bottom:10px}
+.md-h>div{flex:1;min-width:0}
+.md-h b{display:block;font-size:17px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-h small{display:block;font-size:13px;color:var(--text-sub);line-height:1.4}
+.md-h .hlink{flex:none}
+.md-h>.md-n{width:36px;height:36px;border-radius:12px;font-size:17px;background:var(--c);color:#111}
+.md-n{flex:none;display:grid;place-items:center;font-weight:700}
+.md-c>.md-n{position:absolute;left:8px;top:8px;min-width:20px;height:20px;border-radius:7px;font-size:12.5px;color:#4c5259;background:rgba(255,255,255,.6)}
+button.md-c{position:relative}
+.md-w .md .md-c,.md-w .md.acts textarea.md-c.in{aspect-ratio:auto;height:var(--cell);min-height:0}
+.md-w .md-c b{-webkit-line-clamp:3}
+.md.acts textarea.md-c.in{display:block;resize:none;font-size:14px;line-height:1.4;padding:10px;border-color:transparent;background:color-mix(in srgb,var(--c) 26%,#fff);text-align:left}
+.md.goals .md-c.fill{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.md.goals .md-c.drag{position:relative;z-index:2;pointer-events:none;cursor:grabbing;box-shadow:0 14px 30px rgba(20,25,40,.22)}
+.md.goals.dragging{cursor:grabbing}
+button.md-c.drop,button.md-c.drop:hover,.mv button.md-c[data-j]:not(.on){box-shadow:inset 0 0 0 2px var(--ink)}
+button.md-c.drop{opacity:.75}
+.md-w .cats button{height:32px;padding:0 11px;font-size:14px;gap:6px}
+.md-w .gm label.l{margin:12px 0 5px}
+.md-m{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.md-m .nums{margin:0;flex:1 1 100%}
+.rep-n{display:flex;align-items:center;gap:8px;font-weight:600}
+.rep-n .pseg{padding:3px}.rep-n .pseg button{height:30px;padding:0 11px}
+.rep-n .stp{display:flex;align-items:center}
+.rep-n .stp button{width:36px;height:36px;border-radius:50%;background:var(--page);font-size:18px;font-weight:600}
+.rep-n .stp button:hover{background:#e5e8ec}
+.rep-n .stp b{min-width:44px;text-align:center}
+.md-r .su-foot{margin-top:auto}
+.md-r .su-err{margin-top:6px}
+.su-box.wide.two{max-width:1160px;margin-top:92px;margin-bottom:0;padding:24px 32px}
+.two .su-bar{margin-bottom:14px}.two .su-ch{width:80px}
+.su-box.two h1{margin:0 0 12px;font-size:23px}
+.setup input[type=text].big{height:60px;font-size:20px;font-weight:600}
+.su-box{position:relative;max-width:720px;margin:128px auto 40px;background:#fff;border-radius:24px;padding:32px 36px}
 .su-box .n{font-size:13px;font-weight:600;color:var(--text-sub)}
 .su-box h1{font-size:25px;letter-spacing:-.5px;margin:4px 0 6px;word-break:keep-all}
 .su-box>p{margin:0 0 20px;color:var(--text-sub);font-size:15px;line-height:1.6;word-break:keep-all}
@@ -1458,15 +1570,38 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .gprog .glog,.gprog .glogs{grid-column:1/-1}
   .glog input{flex:1;min-width:80px}
   .gdt .meta{word-break:keep-all}
+  /* 목표 첫 화면 · 만다라트 · 3개월 카드 */
+  .hm-in>.gin{margin:0}
+  .gin{border-radius:0;min-height:calc(100dvh - 84px - env(safe-area-inset-bottom));margin-bottom:-24px}
+  .gin-t{padding-top:clamp(56px,13vh,120px)}
+  .gin-c svg:first-child,.gin-c svg:last-child{display:none}
+  .hm-h .pseg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+  .hm-h .pseg button{flex:none;white-space:nowrap}
+  .su-ch{right:20px;width:84px}
+  .md-w{grid-template-columns:minmax(0,1fr);gap:28px;--cell:104px}
+  .md-w .md .md-c{padding:6px;border-radius:14px}
+  .md-w .md-c b{font-size:14px;-webkit-line-clamp:3}
+  .md-w .md.goals .md-c{padding-top:22px}.md-w .md.goals .md-c.mid{padding-top:6px}
+  .md-c>.md-n{left:6px;top:6px}
+  .md-w .cats button{height:40px;padding:0 13px}
+  .rep-n{flex-wrap:wrap}.rep-n .pseg button,.rep-n .stp button{height:40px;min-width:40px}
+  .su-box.wide.two{margin-top:96px;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
+  .md-ed{scroll-margin-top:16px;padding-top:4px}
+  .md.sm .md-c{padding:7px 6px}
+  .gm .md textarea.md-c.in{height:104px;padding:7px 8px}
+  .cats button{height:40px}.opts button{height:40px}
+  .qs{margin:0 -18px 18px}
+  .qs-t{gap:10px;padding:6px 9vw 10px}
+  .qs-c{flex-basis:82vw;min-height:390px;padding:18px;transform:scale(.95)}
+  .qs-c h2{font-size:30px}
   /* 기록: 휴대폰에서도 한 줄에 두 개 */
   .rcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .rcard{flex-direction:column;align-items:flex-start;gap:10px;padding:14px 16px}
   .rcard:last-child:nth-child(odd){flex-direction:row;align-items:center}
   .rcard>span:first-child{width:38px;height:38px;border-radius:12px}
   .rcard small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
-  .su-close{right:16px;top:14px}
-  .setup{padding-bottom:0}
-  .su-box{min-height:calc(100dvh - 184px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+  .su-close{left:16px;right:auto;top:14px}
+  .su-box{margin:96px 0 0;min-height:calc(100dvh - 96px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
 </style>
 </head>
@@ -1589,7 +1724,6 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <!-- 목표 처음 정하기 -->
 <div class="setup" id="setup" role="dialog" aria-modal="true" aria-label="목표 처음 정하기" hidden>
   <button class="su-close" data-h="suClose">나중에 이어서</button>
-  <div class="su-sky" id="suSky"><svg aria-hidden="true"></svg></div>
   <div class="su-box" id="suBox"></div>
 </div>
 
@@ -2662,7 +2796,7 @@ function accessRow(c){
     ${ms.map(p => `<button type="button" data-act="accWho" data-id="${p.id}" class="${on(p) ? 'on' : ''}" ${p.me ? 'disabled title="관리자는 항상 모든 탭을 봐요"' : ''}><span class="av mini">${avatarHtml(p.avatar, p.name)}</span>${esc(p.name)}${p.me ? ' <small>관리자</small>' : ''}</button>`).join('')}
   </div></div>`;
 }
-async function enterFamily(me){
+async function enterFamily(me, pick){ // pick: 방금 등록·로그인한 경우 → 어디로 갈지 고르기
   cloud.me = me; rememberName(me.name, me.avatar);
   try { localStorage.removeItem(LOCAL_ONLY_KEY); } catch {}
   showAuth('loading');
@@ -2675,10 +2809,12 @@ async function enterFamily(me){
     db = useLocal ? local : emptyDb(); db.activeTab = prefs.activeTab || 'all'; db.view = prefs.view || 'month';
     cloud.synced = new Map(); save();
   } else applyServer(map);
-  loadMembers(); loadRole(); privSync();
+  loadMembers(); loadRole(); const pv = privSync();
   if (ensureRepeats() | ensurePlans()) save();
   if (!cloud.channel) subscribeRealtime();
-  hideAuth(); renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
+  if (pick) await Promise.race([pv, new Promise(ok => setTimeout(ok, 4000))]); // 내 목표를 받아 와야 추천을 바로 표시
+  if (pick) showAuth('choose'); else hideAuth();
+  renderUser(); renderAll(); setSync(cloud.timer ? 'saving' : 'ok');
 }
 async function logout(){
   if (!confirm(`${cloud.me.name}님, 로그아웃할까요?`)) return;
@@ -2748,8 +2884,11 @@ function renderAuth(msg = ''){
     body = `<div class="dots" id="dots">${[0,1,2,3].map(i => `<i class="${i < auth.pin.length ? 'on' : ''}"></i>`).join('')}</div>
       <div class="keypad">${[1,2,3,4,5,6,7,8,9].map(n => `<button data-key="${n}">${n}</button>`).join('')}<button class="blank"></button><button data-key="0">0</button><button class="del" data-key="del" aria-label="지우기">⌫</button></div>`;
     links = `<button data-auth="back">처음으로</button>`;
+  } else if (s === 'choose'){
+    const rec = planTodo(); title = `안녕하세요, ${myName()}님`; sub = '어디부터 시작할까요?';
+    body = `<button class="big ${rec ? 'primary' : 'ghost'} ch-b" data-auth="goPlan">${planYear()}년 계획 먼저 세우기${rec ? '<span class="ch-r">추천</span>' : ''}</button><button class="big ${rec ? 'ghost' : 'primary'} ch-b" data-auth="goMain">메인화면 바로가기</button>`;
   }
-  if (s !== 'loading' && s !== 'pin2' && s !== 'intro') links += `<button data-auth="local">로그인 없이 이 기기에서만 쓰기</button>`;
+  if (!['loading', 'pin2', 'intro', 'choose'].includes(s)) links += `<button data-auth="local">로그인 없이 이 기기에서만 쓰기</button>`;
   $('auth').dataset.step = s;
   $('authTitle').textContent = title; $('authSub').textContent = sub;
   $('authBody').innerHTML = body; $('authLinks').innerHTML = links; $('authMsg').textContent = msg;
@@ -2783,7 +2922,7 @@ async function submitPin(){
       auth.step = back; auth.pin = ''; auth.pin1 = '';
       renderAuth((AUTH_ERR[data.error] || (() => '다시 해 볼까요?'))(auth.name, data)); return shakeDots();
     }
-    await enterFamily(data);
+    await enterFamily(data, true);
   } catch (err){
     console.warn(err);
     auth.step = 'pin'; auth.pin = ''; auth.pin1 = '';
@@ -2818,6 +2957,7 @@ $('auth').addEventListener('click', e => {
     auth.step = 'pin'; auth.pin = ''; renderAuth();
   }
   else if (a === 'login'){ Object.assign(auth, {mode:'login', step:'name'}); renderAuth(); }
+  else if (a === 'goPlan' || a === 'goMain'){ hideAuth(); ui.goalTab = 'me'; go(a === 'goPlan' ? 'goal' : 'today'); }
   else if (a === 'back') showAuth('who');
   else if (a === 'nameNext') nameNext();
   else if (a === 'clearName'){ const i = $('authName'); i.value = ''; auth.name = ''; i.focus(); }
@@ -4001,10 +4141,10 @@ function renderRep(){
       steps:[{t, n, from, to, done}] (3개월씩 네 단계), log:[{id, d, v, by}], cheer:[pid], by, created, updated}
      가족의 한 문장: {id:'say-fam', lv:'say', title}
    나만 보는 목표·나의 한 문장은 가족 기록과 따로, 내 계정에만 저장 (mine, 006 SQL) */
-const MODES = {done:['완료로 세기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
+const MODES = {done:['한 번에 이루기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
 const NAV = [['today', '오늘', '<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4.6 6.6l1.5 1.5M19.4 6.6l-1.5 1.5M3 20h18"/>'], ['goal', '목표', '<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'],
   ['cal', '캘린더', '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'], ['rec', '기록', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>']];
-Object.assign(ui, {scr:'today', heroMode:'today', stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'fam', goalPick:{}, say:null});
+Object.assign(ui, {scr:'today', heroMode:'today', stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
 db.activeTab = 'all'; // 앱은 늘 '오늘'에서 시작
 const isHome = () => ['today', 'goal', 'rec'].includes(ui.scr);
 function go(scr){
@@ -4034,7 +4174,7 @@ function mine(){
 }
 function saveMine(){ keepMine(true); if (cloud.me && priv.on !== false) schedulePriv(800); }
 function keepMine(warn){ try { localStorage.setItem(mineKey(), JSON.stringify(mine())); } catch { if (warn) alert('이 기기의 저장 공간이 부족해서 저장하지 못했어요.'); } }
-const priv = {on:null, busy:false, again:false, timer:null}; // on: true 서버 저장 중, false 006 SQL 실행 전
+const priv = {on:null, tried:false, busy:false, again:false, timer:null}; // on: true 서버 저장 중, false 006 SQL 실행 전
 const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(k => [k, x[k]])) : x); // 서버를 다녀오면 항목 순서가 바뀌므로 순서를 맞춰 비교
 function mineRows(m){ // 정하는 중인 초안(draft)은 기기에만
   const o = new Map(Object.values(m.goals).map(g => ['goal:' + g.id, g]));
@@ -4080,12 +4220,12 @@ async function privSync(){
     }
     keepMine();
   } catch (err){ console.warn('private sync failed', err); if (cloud.me === me && !priv.timer) schedulePriv(15000); }
-  finally { priv.busy = false; if (priv.again){ priv.again = false; schedulePriv(300); } }
+  finally { priv.busy = false; if (cloud.me === me && !priv.tried){ priv.tried = true; if (isHome()) rerenderSoft(); } if (auth.step === 'choose' && !$('auth').hidden) renderAuth(); if (priv.again){ priv.again = false; schedulePriv(300); } }
 }
 function forgetMine(pid){ // 로그아웃: 서버에 다 저장된 것만 이 기기에서 지움
   const k = 'multicalendar.mine.' + pid; let m = null; try { m = JSON.parse(localStorage.getItem(k)); } catch {}
   if (m && m.srv && !m.draft && !privDirty({goals:{}, img:{}, say:'', ...m})) try { localStorage.removeItem(k); } catch {}
-  clearTimeout(priv.timer); priv.timer = null; priv.on = null; mineBox = null; minePid = null;
+  clearTimeout(priv.timer); priv.timer = null; priv.on = null; priv.tried = false; mineBox = null; minePid = null;
 }
 
 /* 할 일 · 습관 */
@@ -4126,7 +4266,7 @@ function habitRow(c, it, s, o = {}){
 const sharedGoals = () => goalCats().flatMap(c => Object.values(db.goal?.[c.id] || {}).filter(g => g?.lv === 'goal'));
 const gSort = (a, b) => (a.from < b.from ? -1 : a.from > b.from ? 1 : 0) || (a.created || 0) - (b.created || 0);
 const famGoals = () => sharedGoals().filter(g => g.scope === 'fam').sort(gSort);
-const myGoals = () => [...Object.values(mine().goals), ...sharedGoals().filter(g => g.scope === 'me' && g.pid === myPid())].sort(gSort);
+const myGoals = () => [...Object.values(mine().goals).filter(g => g.lv === 'goal'), ...sharedGoals().filter(g => g.scope === 'me' && g.pid === myPid())].sort(gSort);
 const openGoals = () => sharedGoals().filter(g => g.scope === 'me' && g.pid !== myPid()).sort(gSort);
 const getGoal = id => mine().goals[id] || sharedGoals().find(g => g.id === id) || null;
 const canEditGoal = g => g.scope === 'fam' || g.pid === myPid();
@@ -4147,8 +4287,8 @@ function makeSteps(from, old = []){ return [0, 1, 2, 3].map(i => ({...(old[i] ||
 const goalSince = g => { const c = ymd(new Date(g.created || Date.now())); return c < g.from ? c : g.from; };
 const goalTodos = g => allTodos().filter(([, x]) => x.goal === g.id).map(([, x]) => x).sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : goalSort(a, b));
 const goalHabits = g => db.cats.filter(c => c.kind === 'habit').flatMap(c => c.items.filter(it => it.goal === g.id).map(it => [c, it]));
-function goalHits(g){ // 이 목표에 이어 둔 할 일 완료 + 습관 체크 횟수
-  const since = goalSince(g); let n = goalTodos(g).filter(x => x.done && x.done >= since).length;
+function goalHits(g, from = ''){ // 이 목표에 이어 둔 할 일 완료 + 습관 체크 횟수
+  const since = from > goalSince(g) ? from : goalSince(g); let n = goalTodos(g).filter(x => x.done && x.done >= since).length;
   for (const [c, it] of goalHabits(g)) for (const [d, arr] of Object.entries(db.habits?.[c.id] || {})) if (d >= since && d <= g.to)
     n += g.scope === 'me' ? (habIds(arr, g.pid).includes(it.id) ? 1 : 0) : (arr || []).filter(x => String(x).split('@')[0] === it.id).length;
   return n;
@@ -4171,27 +4311,6 @@ const pctTxt = p => Math.round(p * 100) + '%';
 /* 해 그림 */
 const arcAt = (p, [cx, hy, rx, ry]) => { const a = Math.PI * (0.96 - 0.92 * p); return [cx + rx * Math.cos(a), hy - ry * Math.sin(a)]; };
 const arcPath = (p, g) => Array.from({length:41}, (_, i) => (i ? 'L' : 'M') + arcAt(p * i / 40, g).map(n => n.toFixed(1)).join(' ')).join('');
-const mix3 = (list, p) => { const m = list.length - 1, k = Math.min(m - 1, Math.floor(p * m)), f = p * m - k, h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), a = h(list[k]), b = h(list[k + 1]); return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',')})`; };
-const hillsSvg = (W, H, hy, far, near) => `<path d="M0 ${hy + 2}C${W * .18} ${hy - 26} ${W * .34} ${hy - 14} ${W * .5} ${hy + 6}S${W * .82} ${hy - 20} ${W} ${hy - 4}V${H}H0Z" fill="${far}"/><path d="M0 ${hy + 34}C${W * .25} ${hy + 6} ${W * .5} ${hy + 44} ${W * .7} ${hy + 22}S${W * .92} ${hy + 14} ${W} ${hy + 26}V${H}H0Z" fill="${near}"/>`;
-const STAR = 'M0 -10L2.6 -3.2L10 -3L4.2 1.6L6.2 8.6L0 4.6L-6.2 8.6L-4.2 1.6L-10 -3L-2.6 -3.2Z';
-const skyBg = p => mix3(['#f9d3bd', '#ecd8e6', '#c3e1fa', '#f0d6d6', '#ffc096'], p);
-function skySvg(W, H, g, r, p, o = {}){
-  const night = o.night, sun = mix3(['#ff8f5a', '#ffc93c', '#ff6f3c'], p), [x, y] = arcAt(p, g);
-  let s = `<path d="${arcPath(1, g)}" fill="none" stroke="${night ? '#d5dbee' : '#fff'}" stroke-opacity="${night ? .45 : .7}" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"/>`;
-  if (!night && p > 0) s += `<path d="${arcPath(p, g)}" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`;
-  for (const q of o.stops || []){ const [a, b] = arcAt(q, g); s += night ? `<path transform="translate(${a} ${b}) scale(1.5)" d="${STAR}" fill="#ffd97a"/>` : `<circle cx="${a}" cy="${b}" r="6" fill="${p >= q - .01 ? '#fff' : 'rgba(255,255,255,.35)'}" stroke="#fff" stroke-width="2.5"/>`; }
-  if (o.now != null){ const [a, b] = arcAt(o.now, g); s += `<circle cx="${a}" cy="${b}" r="8" fill="#fff" stroke="#3b4048" stroke-width="2.5"/>`; }
-  if (!night) s += `<circle cx="${x}" cy="${y}" r="${r * 1.55}" fill="${sun}" fill-opacity=".25"/><circle cx="${x}" cy="${y}" r="${r}" fill="${sun}"/>`;
-  return s + hillsSvg(W, H, g[1], night ? '#36406a' : mix3(['#dba596', '#c4b1b5', '#a8cbb8', '#c9a9a4', '#dc8f76'], p), night ? '#1d2445' : mix3(['#bd8280', '#9c969c', '#7fae96', '#9a8580', '#ab625c'], p));
-}
-const rafs = {};
-function sunMove(key, from, to, draw){ // 해를 부드럽게 옮김 (움직임을 줄인 기기에서는 바로)
-  cancelAnimationFrame(rafs[key]); draw(from);
-  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return draw(to);
-  const t0 = performance.now();
-  const step = now => { const k = Math.min(1, Math.max(0, now - t0) / 900); draw(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) rafs[key] = requestAnimationFrame(step); };
-  rafs[key] = requestAnimationFrame(step);
-}
 const miniArc = (p, now) => { const g = [64, 62, 52, 50], [x, y] = arcAt(p, g), n = now == null ? null : arcAt(now, g);
   return `<svg viewBox="0 0 128 72" role="img" aria-label="진행률 ${pctTxt(p)}"><path d="${arcPath(1, g)}" fill="none" stroke="#e5e8ec" stroke-width="5" stroke-linecap="round"/>${p ? `<path d="${arcPath(p, g)}" fill="none" stroke="#ffb45c" stroke-width="5" stroke-linecap="round"/>` : ''}${n ? `<circle cx="${n[0]}" cy="${n[1]}" r="5" fill="#fff" stroke="#767b82" stroke-width="2"/>` : ''}<circle cx="${x}" cy="${y}" r="9" fill="#ff8a3d"/><text x="64" y="60" text-anchor="middle" font-size="17" font-weight="700" fill="#3b4048">${pctTxt(p)}</text></svg>`; };
 
@@ -4217,8 +4336,8 @@ const STICKERS = [
 const stickerSvg = i => `<svg viewBox="0 0 100 100" aria-hidden="true">${STICKERS[i % STICKERS.length]}</svg>`;
 function boardHtml(){
   if (ui.heroMode !== 'today'){ // 3개월·올해: 목표마다 얼마나 왔는지
-    const q = ui.heroMode === 'q', gs = [...famGoals(), ...myGoals()].filter(g => g.to >= TODAY);
-    return `<div class="st-cnt"><b>${q ? '이번 3개월 목표' : '올해 목표'} ${gs.length}개</b></div>` + (gs.length ? `<div class="st-goals">${gs.map(g => { const p = q ? stepPct(g, curStep(g)) : goalPct(g); return `<button data-h="goalOpen" data-id="${g.id}"><span><b>${esc(g.title)}</b><small>${g.scope === 'fam' ? '우리 가족' : '나'}</small></span><i><u style="width:${p * 100}%"></u></i><em>${pctTxt(p)}</em></button>`; }).join('')}</div>` : '<div class="hnone">아직 정한 목표가 없어요.</div>');
+    const q = ui.heroMode === 'q', gs = [...myGoals(), ...famGoals()].filter(g => g.to >= TODAY);
+    return `<div class="st-cnt"><b>${q ? '이번 3개월 목표' : '올해 목표'} ${gs.length}개</b></div>` + (gs.length ? `<div class="st-goals">${gs.map(g => { const p = q ? stepPct(g, curStep(g)) : goalPct(g); return `<button data-h="goalOpen" data-id="${g.id}"><span><b>${esc(g.title)}</b><small>${esc(goalWho(g))}</small></span><i><u style="width:${p * 100}%"></u></i><em>${pctTxt(p)}</em></button>`; }).join('')}</div>` : '<div class="hnone">아직 정한 목표가 없어요.</div>');
   }
   const {todos, habits} = todayTasks(), n = todos.length + habits.length, k = todos.filter(([, x]) => x.done).length + habits.filter(([c, it]) => habDone(c.id, TODAY).includes(it.id)).length;
   const fresh = ui.stN != null && k > ui.stN, day = dayN(TODAY); ui.stN = k; // 방금 붙인 스티커만 톡 붙는 움직임
@@ -4230,7 +4349,7 @@ const wxShort = () => { const w = wxOf(TODAY); return w ? `${wxCode(w.c)[2]}${w.
 function evRow(e){ return `<button class="evl" ${evAttr(e)}><time>${e.allDay || e.start !== e.end ? '종일' : esc(e.startTime)}</time><i style="background:${evColor(e)}"></i><span style="flex:1;min-width:0"><b>${esc(e.title)}</b>${e.place ? `<small>${esc(e.place)}</small>` : ''}</span>${whoAvs(e)}</button>`; }
 const eventsAll = s => eventsOn(s, db.cats.filter(c => c.kind === 'schedule').map(c => c.id));
 function goalTile(g){ const i = curStep(g), st = g.steps[i];
-  return `<button class="gt" data-h="goalOpen" data-id="${g.id}"><small>${g.scope === 'fam' ? '우리 가족' : esc(g.pid === myPid() ? '나' : g.name || '가족')}</small>${miniArc(stepPct(g, i), elapsed01(st.from, st.to))}<b>${esc(g.title)}</b></button>`; }
+  return `<button class="gt" data-h="goalOpen" data-id="${g.id}"><small>${esc(goalWho(g))}</small>${miniArc(stepPct(g, i), elapsed01(st.from, st.to))}<b>${esc(g.title)}</b></button>`; }
 function todayHtml(){
   const d = parse(TODAY), {todos, habits} = todayTasks(), evs = eventsAll(TODAY), say = famSay() || mine().say;
   const mc = db.cats.find(c => c.kind === 'mood');
@@ -4243,9 +4362,9 @@ function todayHtml(){
   const fam = mc ? `<section class="hcard"><div class="hc-h"><h2>오늘의 기분</h2><button class="hlink" data-h="tab" data-id="${mc.id}">기분 기록 보기</button></div><div class="mpick" role="group" aria-label="오늘 내 기분">${MOODS.map(m => `<button data-h="mood" data-cat="${mc.id}" data-v="${m.k}" class="${my?.m === m.k ? 'on' : ''}" aria-pressed="${my?.m === m.k}">${moodSvg(m.k, 40)}<small>${m.label}</small></button>`).join('')}</div>${my ? `<input class="qadd" id="qMood" data-cat="${mc.id}" maxlength="60" autocomplete="off" value="${esc(my.note || '')}" placeholder="한 줄 메모 (안 써도 돼요)" aria-label="기분 메모">` : ''}
     ${others.length ? `<div class="fam" style="margin-top:12px">${others.map(p => { const v = moodOf(mc.id, p.id, TODAY), m = v && MOOD_BY[v.m]; return `<div>${m ? moodSvg(v.m, 52) : `<span class="av">${avatarHtml(p.avatar, p.name)}</span>`}<b>${esc(p.name)}</b><small>${m ? m.label : '아직이에요'}</small>${v?.note ? `<small>${esc(v.note)}</small>` : ''}</div>`; }).join('')}</div>` : ''}</section>` : '';
   const meals = db.cats.filter(c => c.kind === 'note' && (iconOf(c) === 'meal' || /식단|식사/.test(c.name))).map(c => { const v = (db.notes[c.id] || {})[TODAY] || {}; return `<section class="hcard"><div class="hc-h"><h2>오늘의 ${esc(c.name)}</h2><button class="hlink" data-h="tab" data-id="${c.id}">${esc(c.name)} 보기</button></div>${noteItems(c).map(it => `<label class="meal"><span>${esc(it.name)}</span><input id="hn-${c.id}-${it.id}" data-hnote="${c.id}" data-hitem="${it.id}" value="${esc(v[it.id] || '')}" placeholder="무엇을 먹었나요?" autocomplete="off"></label>`).join('')}</section>`; }).join('');
-  const gs = [...famGoals().slice(0, 2), ...myGoals().slice(0, 2)];
+  const gs = [...myGoals().slice(0, 2), ...famGoals().slice(0, 2)];
   const goals = gs.length ? `<div class="hc-h" style="margin:4px 4px -6px"><h2>이번 3개월 목표</h2><button class="hlink" data-h="go" data-v="goal">모두 보기</button></div><div class="g2">${gs.map(goalTile).join('')}</div>`
-    : `<section class="hcard"><h2>올해 목표</h2><div class="hnone">1년 뒤의 하루를 떠올리고, 나와 가족의 목표를 정해 보세요.</div><button class="hbtn" data-h="setup">${mine().draft ? '이어서 정하기' : '목표 정하기'}</button></section>`;
+    : `<section class="hcard"><h2>올해 목표</h2><div class="hnone">1년 뒤의 하루를 떠올리고, 나와 가족의 목표를 정해 보세요.</div><button class="hbtn" data-h="go" data-v="goal">${mine().draft ? '이어서 정하기' : '목표 정하기'}</button></section>`;
   const lc = db.cats.find(c => c.kind === 'ledger'), sc = db.cats.find(c => c.kind === 'shop'), m1 = TODAY.slice(0, 7);
   const xs = lc ? ledgerOn(lc.id, TODAY) : [], tt = ledgerTotals(xs), mt = lc ? ledgerTotals(ledgerIn(lc.id, m1 + '-01', m1 + '-31')) : {};
   const money = lc ? `<section class="hcard"><div class="hc-h"><h2>오늘 지출·수입</h2><button class="hlink" data-h="lgNew" data-cat="${lc.id}">＋ 추가</button></div><div class="mny"><div><small>지출</small><b style="color:#c7334f">${won(tt.out || 0)}원</b></div><div><small>수입</small><b style="color:#2f5fcf">${won(tt.in || 0)}원</b></div></div>
@@ -4255,26 +4374,73 @@ function todayHtml(){
   return hero + `<div class="hcols"><div class="hcol">${tasks}${sched}</div><div class="hcol">${fam}${meals}</div><div class="hcol">${goals}${money}${shop}</div></div>`;
 }
 
+/* 카테고리: [색, 목표 예시, 실천 예시] */
+const CATS = {'저금':['#ffc94a', '예: 비상금 500만원 모으기', '월급날 자동이체'], '운동':['#ff9a55', '예: 5km 달리기', '주 3번 30분 걷기'], '건강':['#a9dc76', '예: 건강검진 받고 관리하기', '물 2L 마시기'], '공부':['#8fcbff', '예: 자격증 하나 따기', '매일 단어 20개'], '독서':['#c9b2ff', '예: 책 20권 읽기', '자기 전 20쪽'], '일':['#b8c4d4', '예: 새 프로젝트 맡아 보기', '주간 회고 쓰기'], '여행':['#7fdcd0', '예: 새로운 도시 두 곳 가기', '여행 적금 들기'], '취미':['#ffa9c9', '예: 기타로 한 곡 연주하기', '주말 1시간 연습'], '관계':['#ffb3a1', '예: 부모님과 한 달에 한 번 식사', '생일 먼저 챙기기'], '집안일':['#e0cda9', '예: 방 하나씩 정리하기', '하루 10분 비우기']};
+const catCol = c => CATS[c]?.[0] || '#d9dee4';
+const catTag = g => g.cat ? `<span class="ctag" style="--c:${catCol(g.cat)}">${esc(g.cat)}</span>` : '';
+
+/* 함께 보는 그룹: 가족은 가족 기록에, 나머지는 초대 기능이 생길 때까지 내 계정에만 */
+const GRP = {fam:['가족', '우리 가족', '댕댕이네'], friend:['친구', '친구들', '아침 러닝 모임'], love:['연인', '우리 둘', '콩떡 커플'], etc:['기타', '우리 모임', '퇴근 후 스터디']};
+const famName = () => goalCats().map(c => db.goal?.[c.id]?.['grp-fam']).find(Boolean)?.title || '우리 가족';
+function setFamName(v){ const cid = needGoalCat(); ((db.goal ||= {})[cid] ||= {})['grp-fam'] = {id:'grp-fam', lv:'grp', title:v, from:TODAY, to:TODAY, pid:myPid(), by:myName(), updated:Date.now()}; save(); }
+const groupCall = n => /^우리/.test(n) ? n : '우리 ' + n;
+const myGroups = () => Object.values(mine().goals).filter(g => g.lv === 'grp').sort((a, b) => a.created - b.created);
+function addGroup(type, name){
+  const old = myGroups().find(g => g.gtype === type && g.title === name); if (old) return old.id;
+  const g = {...newGoal({title:name, mode:'done', scope:'me'}), id:'grp-' + uid(), lv:'grp', gtype:type, say:'', updated:Date.now()}; mine().goals[g.id] = g; saveMine(); return g.id;
+}
+const goalTabs = () => [['me', '나'], ['fam', famName()], ...myGroups().map(g => [g.id, g.title])];
+const tabOf = g => g.scope === 'fam' || g.pid !== myPid() ? 'fam' : g.grp && mine().goals[g.grp] ? g.grp : 'me';
+const soloGoals = () => myGoals().filter(g => tabOf(g) === 'me');
+const goalWho = g => g.scope === 'fam' ? famName() : g.pid !== myPid() ? g.name || '가족' : goalTabs().find(([k]) => k === tabOf(g))[1];
+const planYear = () => defFrom().slice(0, 4);
+const planTodo = () => !myGoals().length || !!mine().draft; // 목표를 아직 다 정하지 않은 사람
+
+/* 캐릭터: 색 덩어리 몸 + 선으로 그린 물건 (240×260) */
+const INK = 'fill="none" stroke="#111" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"', LINE = INK.replace('none', '#fff');
+const smile = (x, y, w = 26) => `<g ${INK}><path d="M${x - 34} ${y}q${w / 2} -20 ${w} 0M${x + 8} ${y}q${w / 2} -20 ${w} 0M${x - 12} ${y + 20}q12 12 24 0"/></g>`;
+const CHARS = [
+  // 저금: 곰 귀 언덕 + 돼지 저금통
+  `<g fill="#ff8a3d"><circle cx="62" cy="72" r="30"/><circle cx="168" cy="72" r="30"/><path d="M14 260V152C14 92 58 60 115 60S216 92 216 152V260Z"/></g>${smile(112, 130)}<g ${LINE}><circle cx="170" cy="150" r="19"/><path d="M170 142v16"/><path d="M112 214c0-24 24-38 54-38 12 0 22 2 30 7l18-8-2 22c6 5 9 9 11 15h12v22h-14c-4 7-9 11-15 14v12h-20v-8h-36v8h-20v-14c-12-8-18-19-18-32Z"/><path d="M150 188h32"/></g><circle cx="203" cy="208" r="3.5" fill="#111"/><circle cx="104" cy="226" r="17" fill="#ff8a3d"/>`,
+  // 운동: 역기를 든 콩
+  `<g fill="none" stroke="#b886ff" stroke-width="34" stroke-linecap="round"><path d="M70 160C36 140 34 100 44 62M170 160C204 140 206 100 196 62"/></g><path fill="#b886ff" d="M50 260V158C50 108 78 78 120 78S190 108 190 158V260Z"/>${smile(118, 142)}<g ${LINE}><path d="M6 48H234"/><rect x="18" y="18" width="18" height="60" rx="8"/><rect x="204" y="18" width="18" height="60" rx="8"/><rect x="2" y="30" width="14" height="36" rx="6"/><rect x="224" y="30" width="14" height="36" rx="6"/></g><g fill="#b886ff"><circle cx="46" cy="50" r="17"/><circle cx="194" cy="50" r="17"/></g>`,
+  // 독서·공부: 구름 머리 + 펼친 책
+  `<g fill="#cbe317"><circle cx="72" cy="112" r="46"/><circle cx="122" cy="82" r="54"/><circle cx="172" cy="114" r="44"/><path d="M34 260C34 200 52 150 120 150S208 200 208 260Z"/><rect x="60" y="100" width="124" height="80" rx="30"/></g>${smile(120, 116)}<g ${LINE}><path d="M122 200C100 182 66 180 36 188V246C66 238 100 240 122 256C144 240 178 238 208 246V188C178 180 144 182 122 200Z"/><path d="M122 200V256M56 204c16-3 32-1 46 5M56 222c16-3 32-1 46 5M188 204c-16-3-32-1-46 5M188 222c-16-3-32-1-46 5" stroke-width="4"/></g><g fill="#cbe317"><circle cx="34" cy="218" r="15"/><circle cx="210" cy="218" r="15"/></g>`,
+  // 여행: 둥근 산 + 여행 가방, 종이비행기
+  `<path fill="#ff9fc6" d="M8 260C20 190 62 78 108 78C150 78 192 188 206 260Z"/>${smile(106, 154)}<g ${LINE}><path d="M158 30L230 4L204 66L188 44Z"/><path d="M188 44L230 4"/><path d="M150 58q-16 14-34 10" stroke-dasharray="1 11"/><rect x="144" y="190" width="78" height="62" rx="12"/><path d="M168 190v-14h30v14M164 190v62M202 190v62"/></g><circle cx="150" cy="184" r="16" fill="#ff9fc6"/>`,
+];
+const charSvg = i => `<svg viewBox="0 0 240 260" aria-hidden="true">${CHARS[i]}</svg>`;
+
+/* 목표 첫 화면: 아직 목표가 하나도 없는 사람 */
+function goalIntro(){
+  const n = cloud.me ? `${esc(myName())}님` : '', shared = famGoals().length + openGoals().length;
+  return `<section class="gin"><div class="gin-t"><h1>안녕하세요${n ? ` ${n}` : ''},<br>만나서 반가워요.</h1><p>지금부터 한 해를 제대로 보낼 수 있는 계획을 함께 만들어보아요.</p><div class="gin-b"><button class="pill-b" data-h="setup">시작</button>${shared ? `<button class="pill-b line" data-h="goalTab" data-v="fam">${esc(famName())} 목표 보기</button>` : ''}</div></div><div class="gin-c">${[0, 1, 2, 3].map(charSvg).join('')}</div></section>`;
+}
+
 /* 목표 화면 */
-function goalCard(g, on){ return `<button class="gcard ${on ? 'on' : ''}" data-h="goalSel" data-id="${g.id}" aria-pressed="${on}">${miniArc(goalPct(g), elapsed01(g.from, g.to))}<span style="min-width:0"><b>${esc(g.title)}</b><small>${g.pid !== myPid() && g.scope === 'me' ? esc(g.name || '가족') + ' · ' : ''}${g.mode === 'done' ? `할 일 ${goalTodos(g).filter(x => x.done).length} / ${goalTodos(g).length}` : `${nf(goalVal(g))} ${g.mode === 'num' ? '→' : '/'} ${nf(g.target)}${esc(g.unit || '')}`}</small></span></button>`; }
+function goalCard(g, on){ return `<button class="gcard ${on ? 'on' : ''}" data-h="goalSel" data-id="${g.id}" aria-pressed="${on}">${miniArc(goalPct(g), elapsed01(g.from, g.to))}<span style="min-width:0"><b>${esc(g.title)}</b><small>${catTag(g)}${g.pid !== myPid() && g.scope === 'me' ? esc(g.name || '가족') + ' · ' : ''}${g.mode === 'done' ? `할 일 ${goalTodos(g).filter(x => x.done).length} / ${goalTodos(g).length}` : isRep(g) ? `${repTxt(g)} · ${repNow(g)}` : `${nf(goalVal(g))} ${g.mode === 'num' ? '→' : '/'} ${nf(g.target)}${esc(g.unit || '')}`}</small></span></button>`; }
 function goalHtml(){
-  const me = ui.goalTab === 'me', own = me ? myGoals() : famGoals(), pub = me ? [] : openGoals(), all = [...own, ...pub];
-  const g = all.find(x => x.id === ui.goalPick[ui.goalTab]) || all[0], say = me ? mine().say : famSay(), ready = famGoals().length >= 2 && myGoals().length >= 2;
-  const head = `<div class="hm-h"><h1>목표</h1><div class="pseg gray">${[['fam', '우리 가족'], ['me', '나']].map(([k, l]) => `<button data-h="goalTab" data-v="${k}" class="${ui.goalTab === k ? 'on' : ''}" aria-pressed="${ui.goalTab === k}">${l}</button>`).join('')}</div><span class="spacer"></span>${ready ? '' : `<button class="hbtn" data-h="setup">${mine().draft ? '이어서 정하기' : '처음부터 차근차근 정하기'}</button>`}</div>`;
+  if (!goalTabs().some(([k]) => k === ui.goalTab)) ui.goalTab = 'me';
+  const tab = ui.goalTab, me = tab === 'me', fam = tab === 'fam', G = mine().goals[tab];
+  if (me && !myGoals().length) return cloud.me && !priv.tried ? '<div class="hnone" style="text-align:center;padding-top:20vh">내 목표를 불러오고 있어요…</div>' : goalIntro();
+  const own = me ? soloGoals() : fam ? famGoals() : myGoals().filter(g => tabOf(g) === tab), pub = fam ? openGoals() : [], all = [...own, ...pub];
+  const g = all.find(x => x.id === ui.goalPick[ui.goalTab]) || all[0], say = me ? mine().say : fam ? famSay() : G.say;
+  const head = `<div class="hm-h"><h1>목표</h1><div class="pseg gray">${goalTabs().map(([k, l]) => `<button data-h="goalTab" data-v="${k}" class="${ui.goalTab === k ? 'on' : ''}" aria-pressed="${ui.goalTab === k}">${esc(l)}</button>`).join('')}</div><span class="spacer"></span>${mine().draft ? '<button class="hbtn" data-h="setup">이어서 정하기</button>' : '<button class="hbtn line" data-h="setupGrp">＋ 함께 볼 그룹</button>'}</div>`;
   const img = mine().img, hasImg = me && ['am', 'noon', 'pm'].some(k => img[k]);
-  const sayC = `<section class="hcard sayl"><div><small>${me ? '나의 한 문장 · 나만 봐요' : '우리 가족의 한 문장'}</small>${ui.say ? `<input id="sayIn" maxlength="60" value="${esc(say)}" placeholder="예: 함께 더 많이 움직이는 해">` : `<b>${say ? esc(say) : '<span style="color:var(--text-sub);font-weight:500">아직 정하지 않았어요</span>'}</b>`}${hasImg && !ui.say ? `<p class="hnote">${[['am', '아침'], ['noon', '낮'], ['pm', '밤']].filter(([k]) => img[k]).map(([k, l]) => `<b style="font-size:12.5px">${l}</b> ${esc(img[k])}`).join('<br>')}</p>` : ''}</div><button class="hbtn line" data-h="${ui.say ? 'saySave' : 'sayEdit'}">${ui.say ? '저장' : say ? '고치기' : '적기'}</button></section>`;
-  const list = `<div class="glist">${own.map(x => goalCard(x, x === g)).join('')}${pub.length ? `<div class="glab">가족이 공개한 목표</div>${pub.map(x => goalCard(x, x === g)).join('')}` : ''}<button class="hbtn line" data-h="goalNew">＋ ${me ? '내' : '가족'} 목표 추가</button>
+  const sayC = `<section class="hcard sayl"><div><small>${me ? '나의 한 문장 · 나만 봐요' : fam ? esc(famName()) + '의 한 문장' : esc(G.title) + '의 한 문장 · 나만 봐요'}</small>${ui.say && !me ? `<input id="gnIn" maxlength="12" value="${esc(fam ? famName() : G.title)}" aria-label="그룹 이름" style="margin-bottom:8px">` : ''}${ui.say ? `<input id="sayIn" aria-label="한 문장" maxlength="60" value="${esc(say)}" placeholder="예: 함께 더 많이 움직이는 해">` : `<b>${say ? esc(say) : '<span style="color:var(--text-sub);font-weight:500">아직 정하지 않았어요</span>'}</b>`}${hasImg && !ui.say ? `<p class="hnote">${[['am', '아침'], ['noon', '낮'], ['pm', '밤']].filter(([k]) => img[k]).map(([k, l]) => `<b style="font-size:12.5px">${l}</b> ${esc(img[k])}`).join('<br>')}</p>` : ''}</div>${ui.say && G ? '<button class="hbtn line" data-h="grpDel">그룹 지우기</button>' : ''}<button class="hbtn line" data-h="${ui.say ? 'saySave' : 'sayEdit'}">${ui.say ? '저장' : say ? '고치기' : '적기'}</button></section>`;
+  const list = `<div class="glist">${own.map(x => goalCard(x, x === g)).join('')}${pub.length ? `<div class="glab">가족이 공개한 목표</div>${pub.map(x => goalCard(x, x === g)).join('')}` : ''}<button class="hbtn line" data-h="goalNew">＋ ${me ? '내 목표' : '함께할 목표'} 추가</button>
     <div class="glinks"><div class="glab">함께 보기</div>${db.cats.filter(c => ['goal', 'habit'].includes(c.kind)).map(c => `<button class="hbtn line" data-h="tab" data-id="${c.id}">${c.kind === 'goal' ? '기간 ' : ''}${esc(c.name)} ${c.kind === 'goal' ? '전체 보기' : '기록 보기'}</button>`).join('')}<button class="hbtn line" data-h="habits">습관 추가·수정</button></div></div>`;
-  return head + sayC + `<div class="gcols">${list}<div class="hcol">${g ? goalDetail(g) : `<section class="hcard"><h2>${me ? '나의 목표' : '가족 목표'}를 2개 이상 정해 보세요</h2><div class="hnone">${me ? '처음에는 나만 볼 수 있어요. 원하면 가족에게 공개할 수 있어요.' : '가족이 함께 이루고 싶은 일을 적어요. 모두가 함께 보고 채워 가요.'}</div><button class="hbtn" data-h="goalNew">목표 추가</button></section>`}</div></div>`;
+  return head + sayC + `<div class="gcols">${list}<div class="hcol">${g ? goalDetail(g) : `<section class="hcard"><h2>${me ? '나의 목표' : '함께할 목표'}를 정해 보세요</h2><div class="hnone">${me ? '처음에는 나만 볼 수 있어요. 원하면 가족에게 공개할 수 있어요.' : fam ? '가족이 함께 이루고 싶은 일을 적어요. 모두가 함께 보고 채워 가요.' : '함께 이루고 싶은 일을 적어요. 지금은 나만 볼 수 있어요.'}</div><button class="hbtn" data-h="goalNew">목표 추가</button></section>`}</div></div>`;
 }
 function goalDetail(g){
   const edit = canEditGoal(g), i = curStep(g), p = goalPct(g), now = elapsed01(g.from, g.to), td = goalTodos(g), hb = goalHabits(g), ch = famMembers().filter(m => (g.cheer || []).includes(m.id)), secret = g.scope === 'me' && !g.open;
-  const st = g.steps.map((s, k) => `<div class="gst ${k === i ? 'now' : ''} ${s.done ? 'done' : ''}"><small>${fmtMon(s.from)} ~ ${fmtMon(s.to)}${k === i ? ' · 지금' : ''}</small><b>${esc(s.t || (g.mode === 'done' ? '아직 정하지 않았어요' : `${nf(stepN(g, k))}${g.unit || ''}까지`))}</b><small>${pctTxt(stepPct(g, k))}</small>${edit ? `<button class="bt" data-h="step" data-id="${g.id}" data-i="${k}" role="checkbox" aria-checked="${!!s.done}"><span class="td-ck">${CK}</span>해냈어요</button>` : ''}</div>`).join('');
+  const st = g.steps.map((s, k) => `<div class="gst ${k === i ? 'now' : ''} ${s.done ? 'done' : ''}"><small>${fmtMon(s.from)} ~ ${fmtMon(s.to)}${k === i ? ' · 지금' : ''}</small><b>${esc(s.t || (g.mode === 'done' ? '아직 정하지 않았어요' : isRep(g) ? repTxt(g) : `${nf(stepN(g, k))}${g.unit || ''}까지`))}</b><small>${pctTxt(stepPct(g, k))}</small>${edit ? `<button class="bt" data-h="step" data-id="${g.id}" data-i="${k}" role="checkbox" aria-checked="${!!s.done}"><span class="td-ck">${CK}</span>해냈어요</button>` : ''}</div>`).join('');
   const log = !edit || g.mode === 'done' ? '' : `<div class="glog">${g.mode === 'count' ? `<button class="hbtn" data-h="logAdd" data-id="${g.id}" data-v="1">＋ 1${esc(g.unit || '회')}</button><input type="number" step="any" id="logV" placeholder="여러 번" aria-label="더할 횟수"><button class="hbtn line" data-h="logAdd" data-id="${g.id}">더하기</button>` : `<input type="number" step="any" id="logV" placeholder="지금 ${esc(g.unit || '숫자')}" aria-label="지금 숫자"><button class="hbtn" data-h="logAdd" data-id="${g.id}">기록</button>`}</div>${g.log?.length ? `<div class="glogs">${goalLog(g).slice(0, 6).map(x => `<span>${fmtShort(x.d)} ${g.mode === 'count' ? '+' : ''}${nf(x.v)}${esc(g.unit || '')}<button data-h="logDel" data-id="${g.id}" data-l="${x.id}" aria-label="이 기록 지우기">✕</button></span>`).join('')}</div>` : ''}`;
   const msg = g.from > TODAY ? `${goalD(g.from)}에 시작해요` : p >= 1 ? '목표에 다 왔어요' : p >= now - .02 ? '이맘때 자리보다 앞서 있어요' : '흰 점이 이맘때 자리예요';
-  return `<section class="hcard gdt"><div class="hc-h" style="align-items:flex-start;margin:0"><div style="flex:1;min-width:0"><span class="meta">${goalD(g.from)} ~ ${goalD(g.to)} · ${MODES[g.mode][0]}</span><h2 class="tt">${esc(g.title)} ${g.scope === 'me' ? `<span class="priv">${secret ? '나만 보기' : '가족에게 공개'}</span>` : ''}</h2></div>${edit ? `<button class="hbtn line" data-h="goalEdit" data-id="${g.id}">고치기</button>` : ''}</div>
-      <div class="gprog"><div>${miniArc(p, now)}</div><div><div class="gnum">${goalNum(g)}</div><div class="meta">${msg}</div>${log}</div></div></section>
+  return `<section class="hcard gdt"><div class="hc-h" style="align-items:flex-start;margin:0"><div style="flex:1;min-width:0">${catTag(g)}<span class="meta">${goalD(g.from)} ~ ${goalD(g.to)} · ${modeTxt(g)}</span><h2 class="tt">${esc(g.title)} ${g.scope === 'me' ? `<span class="priv">${secret ? '나만 보기' : '가족에게 공개'}</span>` : ''}</h2></div>${edit ? `<button class="hbtn line" data-h="goalEdit" data-id="${g.id}">고치기</button>` : ''}</div>
+      <div class="gprog"><div>${miniArc(p, now)}</div><div><div class="gnum">${goalNum(g)}</div><div class="meta">${isRep(g) ? `<b>${repNow(g)}</b> · ` : ''}${msg}</div>${log}</div></div></section>
     <section class="hcard"><div class="hc-h"><h2>3개월씩 네 걸음</h2></div><div class="gsteps">${st}</div></section>
+    ${edit || g.acts?.length ? `<section class="hcard"><div class="hc-h"><h2>목표를 위한 실천</h2>${edit ? `<button class="hlink" data-h="goalEdit" data-id="${g.id}">${g.acts?.length ? '고치기' : '8칸 채우기'}</button>` : ''}</div>${g.acts?.length ? `<div class="md sm">${mdPos(Array.from({length:8}, (_, i) => { const a = g.acts[i], x = a && td.find(x => x.title === a && !x.done) || a && td.find(x => x.title === a); return a ? `<button class="md-c act" ${edit ? `data-h="actTodo" data-id="${g.id}" data-i="${i}"` : 'disabled'}><b>${esc(a)}</b><small>${x ? x.done ? '✓ 해냈어요' : '할 일에 있어요' : edit ? '＋ 할 일로' : ''}</small></button>` : '<div class="md-c no"></div>'; }), `<div class="md-c mid" style="--c:${catCol(g.cat)}"><b>${esc(g.title)}</b></div>`)}</div>` : '<div class="hnone">목표를 이루려면 무엇을 하면 좋을지 8칸에 적어 보세요. 누르면 할 일로 옮길 수 있어요.</div>'}</section>` : ''}
     <div class="gsub"><section class="hcard"><div class="hc-h"><h2>할 일</h2>${edit ? `<button class="hlink" data-h="newTodo" data-id="${g.id}">자세히 추가</button>` : ''}</div>${td.map(x => todoRow(x, {date:true, nog:true})).join('') || '<div class="hnone">이 목표를 위한 할 일이 없어요.</div>'}${edit ? `<div class="qrow"><input class="qadd" id="qGoalTodo" data-id="${g.id}" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="오늘 할 일 적기" aria-label="할 일 추가"><button class="hbtn line" data-h="quick">추가</button></div>` : ''}</section>
       <section class="hcard"><div class="hc-h"><h2>습관</h2>${edit ? `<button class="hlink" data-h="habits" data-id="${g.id}">추가·수정</button>` : ''}</div>${hb.map(([c, it]) => habitRow(c, it, TODAY, {nog:true})).join('') || '<div class="hnone">이 목표를 위해 자주 할 일을 적어 보세요.</div>'}${edit ? `<div class="qrow"><input class="qadd" id="qHabit" data-id="${g.id}" enterkeyhint="done" maxlength="30" autocomplete="off" placeholder="습관 적기" aria-label="습관 추가"><button class="hbtn line" data-h="quick">추가</button></div>` : ''}</section></div>
     ${secret ? `<p class="hnote" style="margin:0 4px">${priv.on ? '나만 보는 목표는 내 계정에 저장돼서 다른 기기에서도 나만 볼 수 있어요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'} 이어 둔 할 일과 습관의 이름은 가족 캘린더에도 보여요.</p>` : `<section class="hcard"><div class="hc-h" style="margin:0"><h2>응원 ${ch.length ? `<span style="font-weight:500;color:var(--text-sub);font-size:14px">${esc(ch.map(m => m.name).join(', '))}</span>` : ''}</h2><button class="hbtn line" data-h="cheer" data-id="${g.id}" aria-pressed="${(g.cheer || []).includes(myPid())}">${(g.cheer || []).includes(myPid()) ? '응원했어요' : '응원하기'}</button></div></section>`}`;
@@ -4353,72 +4519,174 @@ function saveHb(){
 }
 
 /* 목표 추가·고치기 창 */
-const modeSeg = (cur, attr) => `<div class="opts">${Object.entries(MODES).map(([k, [l]]) => `<button type="button" class="${cur === k ? 'on' : ''}" ${attr} data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
-const numRow = (g, at) => g.mode === 'done' ? '' : `<div class="nums">${g.mode === 'num' ? `<div><small>지금 숫자</small><input type="number" step="any" ${at('start')} value="${esc(g.start ?? '')}" aria-label="지금 숫자"></div>` : ''}<div><small>목표</small><input type="number" step="any" ${at('target')} value="${esc(g.target ?? '')}" aria-label="목표 숫자"></div><div><small>단위</small><input type="text" maxlength="6" ${at('unit')} value="${esc(g.unit ?? '')}" placeholder="${g.mode === 'num' ? 'kg' : '회'}" aria-label="단위"></div></div>`;
-function openGm(id, scope){
-  const g = id && getGoal(id);
-  ui.gm = g ? JSON.parse(JSON.stringify(g)) : {scope, open:false, title:'', mode:'done', unit:'', start:'', target:'', from:defFrom(), steps:makeSteps(defFrom())};
+const REP = {d:['하루', 365], w:['주', 52], m:['월', 12], y:['연', 1]}, isRep = g => g.mode === 'count' && !!g.rep;
+const repTxt = g => `${REP[g.rep.per][0]} ${g.rep.n}회`;
+const modeTxt = g => isRep(g) ? repTxt(g) : MODES[g.mode][0];
+function repNow(g){ // 이번 주기에 한 횟수
+  const d = parse(TODAY), p = g.rep.per, a = p === 'd' ? TODAY : p === 'w' ? shiftDay(TODAY, -d.getDay()) : p === 'm' ? TODAY.slice(0, 7) + '-01' : g.from;
+  return `${{d:'오늘', w:'이번 주', m:'이번 달', y:'올해'}[p]} ${nf((g.log || []).filter(x => x.d >= a && x.d <= TODAY).reduce((t, x) => t + (+x.v || 0), 0) + (g.auto ? goalHits(g, a) : 0))} / ${g.rep.n}회`;
+}
+function modeSeg(g, attr){ // 숫자로 세기·전체 횟수는 예전에 그렇게 정한 목표에만 보임
+  const cur = isRep(g) ? 'rep' : g.mode; if (cur === 'num' || cur === 'count') g.oldMode = cur;
+  return `<div class="opts">${[['done', '한 번에 이루기'], ['rep', '반복하기'], ...(g.oldMode ? [[g.oldMode, MODES[g.oldMode][0]]] : [])].map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" ${attr} data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+}
+function setMode(g, v){ g.mode = v === 'rep' ? 'count' : v; g.rep = v === 'rep' ? {per:'m', n:1} : null; }
+function setRep(g, b){ if (b.dataset.p) g.rep.per = b.dataset.p; else g.rep.n = Math.max(1, Math.min(99, g.rep.n + +b.dataset.n)); }
+const numRow = (g, at, rep) => g.mode === 'done' ? '' : isRep(g) ? `<div class="rep-n"><div class="pseg gray" role="group" aria-label="반복하는 기간">${Object.entries(REP).map(([k, [l]]) => `<button type="button" class="${g.rep.per === k ? 'on' : ''}" ${rep} data-p="${k}" aria-pressed="${g.rep.per === k}">${l}</button>`).join('')}</div><div class="stp"><button type="button" ${rep} data-n="-1" aria-label="한 번 줄이기">−</button><b>${g.rep.n}회</b><button type="button" ${rep} data-n="1" aria-label="한 번 늘리기">＋</button></div></div>` : `<div class="nums">${g.mode === 'num' ? `<div><small>지금 숫자</small><input type="number" step="any" ${at('start')} value="${esc(g.start ?? '')}" aria-label="지금 숫자"></div>` : ''}<div><small>목표</small><input type="number" step="any" ${at('target')} value="${esc(g.target ?? '')}" aria-label="목표 숫자"></div><div><small>단위</small><input type="text" maxlength="6" ${at('unit')} value="${esc(g.unit ?? '')}" placeholder="${g.mode === 'num' ? 'kg' : '회'}" aria-label="단위"></div></div>`;
+function openGm(id, tab){
+  const g = id && getGoal(id), scope = tab === 'fam' ? 'fam' : 'me', grp = /^grp-/.test(tab || '') ? tab : '';
+  ui.gm = g ? JSON.parse(JSON.stringify(g)) : {scope, grp, open:false, title:'', cat:'', acts:[], mode:'done', unit:'', start:'', target:'', from:defFrom(), steps:makeSteps(defFrom())}; ui.gm.acts = Array.from({length:8}, (_, i) => ui.gm.acts?.[i] || '');
   renderGm(); $('gmModal').hidden = false; if (!g) setTimeout(() => $('gmBody').querySelector('input')?.focus(), 30);
 }
 function renderGm(msg = ''){
   const g = ui.gm, at = k => `data-gm="${k}"`;
-  $('gmTitle').textContent = (g.scope === 'fam' ? '가족 목표' : '나의 목표') + (g.id ? ' 고치기' : ' 추가'); $('gmDel').style.visibility = g.id ? 'visible' : 'hidden';
-  $('gmBody').innerHTML = `<label class="l" for="gmT">목표</label><input type="text" id="gmT" maxlength="50" ${at('title')} value="${esc(g.title)}" placeholder="예: 책 20권 읽기">
-    ${g.scope === 'me' ? `<label class="l">누가 볼 수 있나요?</label><div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="gmOpen" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="gmOpen" data-v="1">가족에게 공개</button></div>${g.open ? '' : `<p class="hnote">${priv.on ? '내 계정에 저장돼요. 가족에게는 보이지 않아요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'}</p>`}` : ''}
-    <label class="l">어떻게 셀까요?</label>${modeSeg(g.mode, 'data-h="gmMode"')}<p class="hnote">${MODES[g.mode][1]}</p>${numRow(g, at)}${g.mode === 'count' ? `<label class="toggle" style="margin-top:10px"><input type="checkbox" data-gmauto ${g.auto ? 'checked' : ''}> 이어 둔 할 일·습관을 체크할 때도 1씩 올리기</label>` : ''}
+  $('gmTitle').textContent = (g.scope === 'fam' ? famName() + ' 목표' : g.grp && mine().goals[g.grp] ? mine().goals[g.grp].title + ' 목표' : '나의 목표') + (g.id ? ' 고치기' : ' 추가'); $('gmDel').style.visibility = g.id ? 'visible' : 'hidden';
+  $('gmBody').innerHTML = `<label class="l" for="gmT">목표</label><input type="text" id="gmT" maxlength="50" ${at('title')} value="${esc(g.title)}" placeholder="${esc((CATS[g.cat] || CATS['독서'])[1])}"><label class="l">카테고리</label>${catPick(g, 'data-h="gmCat"')}
+    ${g.scope === 'me' && !g.grp ? `<label class="l">누가 볼 수 있나요?</label><div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="gmOpen" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="gmOpen" data-v="1">가족에게 공개</button></div>${g.open ? '' : `<p class="hnote">${priv.on ? '내 계정에 저장돼요. 가족에게는 보이지 않아요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'}</p>`}` : ''}
+    <label class="l">어떻게 셀까요?</label>${modeSeg(g, 'data-h="gmMode"')}<p class="hnote" style="margin-bottom:8px">${isRep(g) ? '한 번 할 때마다 목표 화면에서 ＋1을 눌러요' : MODES[g.mode][1]}</p>${numRow(g, at, 'data-h="gmRep"')}${g.mode === 'count' ? `<label class="toggle" style="margin-top:10px"><input type="checkbox" data-gmauto ${g.auto ? 'checked' : ''}> 이어 둔 할 일·습관을 체크할 때도 1씩 올리기</label>` : ''}
     <label class="l" for="gmF">시작하는 날</label><input type="date" id="gmF" ${at('from')} value="${g.from}"><p class="hnote">시작한 날부터 1년 동안의 목표예요.</p>
-    <label class="l">3개월마다 어디까지 갈까요?</label>${g.steps.map((s, i) => `<div class="st4 ${g.mode === 'done' ? 'no' : ''}"><span>${fmtMon(s.from)} ~ ${fmtMon(s.to)}</span><input type="text" maxlength="60" data-gs="${i}.t" value="${esc(s.t || '')}" placeholder="${i ? '나중에 적어도 돼요' : '첫 3개월에 할 일'}" aria-label="${i + 1}번째 3개월">${g.mode === 'done' ? '' : `<input type="number" step="any" data-gs="${i}.n" value="${esc(s.n ?? '')}" placeholder="${+g.target ? nf(stepN(g, i)) : '숫자'}" aria-label="${i + 1}번째 3개월 목표 숫자">`}</div>`).join('')}
+    <label class="l">3개월마다 어디까지 갈까요?</label>${g.steps.map((s, i) => `<div class="st4 ${g.mode === 'done' || isRep(g) ? 'no' : ''}"><span>${fmtMon(s.from)} ~ ${fmtMon(s.to)}</span><input type="text" maxlength="60" data-gs="${i}.t" value="${esc(s.t || '')}" placeholder="${i ? '나중에 적어도 돼요' : '첫 3개월에 할 일'}" aria-label="${i + 1}번째 3개월">${g.mode === 'done' || isRep(g) ? '' : `<input type="number" step="any" data-gs="${i}.n" value="${esc(s.n ?? '')}" placeholder="${+g.target ? nf(stepN(g, i)) : '숫자'}" aria-label="${i + 1}번째 3개월 목표 숫자">`}</div>`).join('')}
+    <label class="l">이 목표를 위해 할 일 8가지 <span>안 채워도 돼요</span></label>${actsGrid(g, i => `data-ga="${i}"`)}
     <div class="su-err">${msg}</div>`;
 }
-const goalBad = g => !String(g.title || '').trim() ? '목표를 적어 주세요.' : g.mode !== 'done' && (g.target === '' || g.target == null || !isFinite(+g.target)) ? '목표 숫자를 적어 주세요.' : g.mode === 'num' && (g.start === '' || g.start == null) ? '지금 숫자를 적어 주세요.' : g.mode === 'num' && +g.start === +g.target ? '지금 숫자와 목표 숫자를 다르게 적어 주세요.' : g.mode === 'count' && +g.target <= 0 ? '목표 횟수를 1 이상으로 적어 주세요.' : '';
-function newGoal(o){ const id = 'lg-' + uid(), from = o.from || defFrom();
-  return {id, lv:'goal', scope:o.scope, open:!!o.open, auto:o.mode === 'count' && !!o.auto, pid:myPid(), name:myName(), title:o.title.trim(), mode:o.mode, unit:(o.unit || '').trim() || (o.mode === 'count' ? '회' : ''), start:o.mode === 'num' ? +o.start : 0, target:o.mode === 'done' ? 0 : +o.target, from, to:shiftDay(monAfter(from, 12), -1), steps:makeSteps(from, o.steps), log:[], cheer:[], created:Date.now()}; }
+const goalBad = g => !String(g.title || '').trim() ? '목표를 적어 주세요.' : isRep(g) ? '' : g.mode !== 'done' && (g.target === '' || g.target == null || !isFinite(+g.target)) ? '목표 숫자를 적어 주세요.' : g.mode === 'num' && (g.start === '' || g.start == null) ? '지금 숫자를 적어 주세요.' : g.mode === 'num' && +g.start === +g.target ? '지금 숫자와 목표 숫자를 다르게 적어 주세요.' : g.mode === 'count' && +g.target <= 0 ? '목표 횟수를 1 이상으로 적어 주세요.' : '';
+function newGoal(o){ const id = 'lg-' + uid(), from = o.from || defFrom(), rep = isRep(o) ? {per:o.rep.per, n:o.rep.n} : null;
+  return {id, lv:'goal', scope:o.scope, open:!!o.open, auto:o.mode === 'count' && !!o.auto, pid:myPid(), name:myName(), title:o.title.trim(), cat:(o.cat || '').trim(), acts:(o.acts || []).some(a => a?.trim()) ? Array.from({length:8}, (_, i) => (o.acts[i] || '').trim()) : [], ...(o.grp ? {grp:o.grp} : {}), mode:o.mode, ...(rep ? {rep} : {}), unit:rep ? '회' : (o.unit || '').trim() || (o.mode === 'count' ? '회' : ''), start:o.mode === 'num' ? +o.start : 0, target:rep ? rep.n * REP[rep.per][1] : o.mode === 'done' ? 0 : +o.target, from, to:shiftDay(monAfter(from, 12), -1), steps:makeSteps(from, rep ? (o.steps || []).map(x => ({...x, n:''})) : o.steps), log:[], cheer:[], created:Date.now()}; }
 function saveGm(){
   const g = ui.gm, bad = goalBad(g) || (!g.from ? '시작하는 날을 골라 주세요.' : ''); if (bad) return renderGm(bad);
   const old = g.id && getGoal(g.id), n = newGoal(g);
   if (old) Object.assign(n, {id:old.id, pid:old.pid, name:old.name, log:old.log || [], cheer:old.cheer || [], created:old.created}); // 창을 연 사이 가족이 남긴 기록은 지키기
-  putGoal(n); ui.goalTab = n.scope; ui.goalPick[n.scope] = n.id; ui.scr = 'goal'; db.activeTab = 'all'; closeModals(); renderAll();
+  putGoal(n); ui.goalTab = tabOf(n); ui.goalPick[ui.goalTab] = n.id; ui.scr = 'goal'; db.activeTab = 'all'; closeModals(); renderAll();
 }
 function deleteGm(){
   const g = ui.gm; if (!g.id || !confirm(`'${g.title}' 목표를 지울까요?\n이어 둔 할 일과 습관 기록은 그대로 남아요.`)) return;
   dropGoal(g.id); saveMine(); save(); closeModals(); renderAll();
 }
 
-/* 목표 처음 정하기: 여섯 걸음, 언제든 멈췄다 이어서 */
-const blankG = () => ({title:'', mode:'done', unit:'', start:'', target:'', open:false});
-function openSetup(){
-  const m = mine(); m.draft ||= {step:0, img:{...m.img}, say:m.say || '', my:[], fsay:famSay(), fam:[], from:defFrom(), plan:{}};
-  const d = m.draft; if (!d.fsay) d.fsay = famSay();
-  while (d.my.length + myGoals().length < 2) d.my.push(blankG()); while (d.fam.length + famGoals().length < 2) d.fam.push(blankG());
-  ui.suP = 0; $('setup').hidden = false; renderSetup();
+/* 목표 처음 정하기: 떠올리기 → 한 문장 → 만다라트 → 함께 볼 그룹 → 그룹 목표 → 3개월 카드. 언제든 멈췄다 이어서 */
+const blankG = () => ({title:'', cat:'', mode:'done', unit:'', start:'', target:'', open:false, acts:Array(8).fill('')});
+const eight = (old = []) => Array.from({length:8}, (_, i) => ({...blankG(), ...(old[i] || {})}));
+const suSteps = d => ['img', 'say', 'my', 'grp', ...(d.grp.on ? ['gr'] : []), 'plan'];
+function openSetup(step){
+  const m = mine(); let d = m.draft;
+  if (d && d.v !== 2) d = m.draft = {v:2, step:'img', img:d.img || {}, say:d.say || '', my:eight((d.my || []).filter(g => g.title)), grp:{on:(d.fam || []).some(g => g.title) || null, type:'fam', name:''}, gr:eight((d.fam || []).filter(g => g.title)), from:d.from || defFrom(), plan:{}}; // 예전에 쓰다 만 것
+  d ||= m.draft = {v:2, step:step || 'img', img:{...m.img}, say:m.say || '', my:eight(), grp:{on:step === 'grp' || null, type:'', name:''}, gr:eight(), from:defFrom(), plan:{}};
+  ui.md = {}; ui.mdMove = false; ui.qs = 0; $('setup').hidden = false; $('setup').scrollTop = 0; renderSetup();
 }
-const SETUP = [['1년 뒤의 하루를 떠올려 봐요', '그날의 아침과 낮, 밤에 무엇을 하고 있을지 편하게 적어요. 나만 볼 수 있어요.'], ['나의 한 문장', '어떤 한 해를 보내고 싶은지 한 문장으로 적어요.'], ['나의 목표', '2개 이상 정해요. 처음에는 나만 볼 수 있고, 원하면 가족에게 공개해요.'],
-  ['우리 가족의 한 문장', '가족이 모여 각자의 한 문장을 읽고, 함께 한 문장을 정해요.'], ['우리 가족의 목표', '함께 이루고 싶은 일을 2개 이상 정해요.'], ['첫 3개월과 첫 실천', '3개월 뒤에 어디까지 가 있을지, 그리고 가장 먼저 할 일 하나를 적어요.']];
+const yearEnd = from => shiftDay(monAfter(from, 12), -1);
+const longDay = s => `${+s.slice(0, 4)}년 ${+s.slice(5, 7)}월 ${+s.slice(8)}일`;
+const suGrpName = d => groupCall(d.grp.type === 'fam' ? d.grp.name || famName() : d.grp.name || GRP[d.grp.type]?.[1] || '그룹');
+const suHas = k => k === 'my' ? soloGoals() : mine().draft.grp.type === 'fam' ? famGoals() : [];
+const SU_CHAR = {img:3, say:2, my:0, grp:1, gr:1, plan:3};
+function suText(k, d){ return {
+  img:[`${longDay(yearEnd(d.from))}의 나를 떠올려 봐요`, '한 해를 잘 보낸 그날, 아침과 낮과 밤에 무엇을 하고 있을까요? 나만 볼 수 있어요.'],
+  say:['어떤 한 해를 보내고 싶나요?', '원하는 모습이나 목표를 한 문장으로 적어봐요. 짧은 단어로도 충분해요.'],
+  my:['구체적인 목표를 세워 봐요', ''],
+  grp:['함께 볼 그룹을 추가할까요?', '나의 목표와 따로, 함께 이루고 싶은 목표를 세울 수 있어요.'],
+  gr:[`${suGrpName(d)}의 목표를 세워 봐요`, ''],
+  plan:['3개월씩 나눠 봐요', '옆으로 넘기면서 언제까지 어디쯤 가 있을지 적어요. 지금 안 떠오르면 비워 둬도 돼요.'] }[k]; }
+
+/* 만다라트 */
+const mdPos = (cells, mid) => [...cells.slice(0, 4), mid, ...cells.slice(4)].join('');
+function catPick(g, attr){
+  const own = g.cat && !CATS[g.cat];
+  return `<div class="cats" role="group" aria-label="카테고리">${Object.entries(CATS).map(([k, [c]]) => `<button type="button" class="${g.cat === k ? 'on' : ''}" style="--c:${c}" ${attr} data-v="${k}" aria-pressed="${g.cat === k}">${k}</button>`).join('')}<button type="button" class="${own ? 'on' : ''}" style="--c:${catCol('')}" ${attr} data-v="*" aria-pressed="${!!own}">${own ? esc(g.cat) : '직접 입력'}</button></div>`;
+}
+function askCat(cur){ const v = prompt('카테고리 이름을 적어 주세요. (10자 이내)', CATS[cur] ? '' : cur || ''); return v == null ? cur : v.trim().slice(0, 10); }
+const actsGrid = (g, at, full) => `<div class="md ${full ? 'acts' : 'sm'}" style="--c:${catCol(g.cat)}">${mdPos(Array.from({length:8}, (_, i) => `<textarea class="md-c in" maxlength="40" rows="2" ${at(i)} placeholder="${i ? '할 일 ' + (i + 1) : esc((CATS[g.cat] || CATS['운동'])[2])}" aria-label="할 일 ${i + 1}">${esc(g.acts?.[i] || '')}</textarea>`), `<div class="md-c mid" data-mdt style="--c:${catCol(g.cat)}"><b>${esc(g.title) || '목표'}</b></div>`)}</div>`;
+const mdCell = (g, i) => `<span class="md-n">${i + 1}</span>${g.title.trim() || g.cat ? `<small>${esc(g.cat || '')}</small><b>${esc(g.title)}</b>` : `<i>＋</i><small>목표</small>`}`;
+function mandalart(k, foot){ // 왼쪽: 목표 8칸 + 고른 칸의 내용 / 오른쪽: 그 목표를 위해 할 일 8칸
+  const d = mine().draft, has = suHas(k).slice(0, 8), free = d[k].slice(0, 8 - has.length), n = has.length;
+  if (ui.md[k] == null) ui.md[k] = Math.min(n, 7); const sel = ui.md[k], mv = ui.mdMove;
+  const cell = (g, i) => `<button type="button" class="md-c ${g.title.trim() ? 'fill' : ''} ${sel === i ? 'on' : ''}" style="--c:${catCol(g.cat)}" data-h="mdSel" data-k="${k}" data-i="${i}" ${i < n ? '' : `data-j="${i - n}"`} aria-pressed="${sel === i}">${mdCell(g, i)}</button>`;
+  const all = [...has, ...free], mid = k === 'my' ? d.say.trim() || `나의 ${d.from.slice(0, 4)}년` : suGrpName(d), g = all[sel], j = sel - n, p = `${k}.${j}`, lock = j < 0;
+  return `<div class="md-w ${mv ? 'mv' : ''}"><div><div class="md-h"><div><b>${k === 'my' ? '나의 목표' : '함께할 목표'} 8가지</b><small>${mv ? '옮길 자리를 눌러 주세요' : '칸을 끌면 자리를 바꿀 수 있어요'}</small></div>${lock ? '' : `<button type="button" class="hlink" data-h="mdMove" aria-pressed="${!!mv}">${mv ? '취소' : '자리 옮기기'}</button>${g.title || g.cat ? `<button type="button" class="hlink" data-h="suClear" data-k="${p}">비우기</button>` : ''}`}</div>
+    <div class="md goals">${mdPos(all.map(cell), `<div class="md-c mid"><b>${esc(mid)}</b></div>`)}</div>
+    <div class="md-ed gm">${lock ? '<p class="hnote">이미 정한 목표예요. 고치기는 목표 화면에서 할 수 있어요.</p>' : `<label class="l">카테고리</label>${catPick(g, `data-h="suCat" data-k="${p}"`)}
+    <label class="l" for="mdT">목표</label><input type="text" id="mdT" maxlength="50" data-su="${p}.title" value="${esc(g.title)}" placeholder="${esc((CATS[g.cat] || CATS['독서'])[1])}">
+    <label class="l">어떻게 셀까요?</label><div class="md-m">${modeSeg(g, `data-h="suMode" data-k="${p}"`)}${numRow(g, f => `data-su="${p}.${f}"`, `data-h="suRep" data-k="${p}"`)}</div>`}</div></div>
+    <div class="md-r"><div class="md-h" data-mdh style="--c:${catCol(g.cat)}"><span class="md-n">${sel + 1}</span><div><b>${esc(g.title) || '목표를 적어 주세요'}</b><small>이 목표를 위해 할 일 8가지 · 안 채워도 돼요</small></div></div>${actsGrid(g, i => lock ? 'disabled' : `data-su="${p}.acts.${i}"`, true)}<p class="hnote">적어 둔 할 일은 나중에 목표 화면에서 눌러 오늘 할 일로 옮길 수 있어요.</p>${foot}</div></div>`;
+}
+function mdSync(k, j){ // 쓰는 동안 칸의 글자도 바로 바뀌게 (입력칸은 그대로 둠)
+  const g = mine().draft[k][j], b = document.querySelector(`#suBox [data-h=mdSel][data-j="${j}"]`);
+  if (b){ b.classList.toggle('fill', !!g.title.trim()); b.innerHTML = mdCell(g, +b.dataset.i); }
+  document.querySelector('#suBox [data-mdt] b').textContent = g.title || '목표'; document.querySelector('#suBox [data-mdh] b').textContent = g.title || '목표를 적어 주세요';
+}
+function mdSwap(k, a, b){ // 두 칸 맞바꾸기 (3개월 카드에 적은 것도 함께)
+  const d = mine().draft, n = suHas(k).slice(0, 8).length, pa = d.plan[`${k}_${a}`], pb = d.plan[`${k}_${b}`]; ui.mdMove = false;
+  if (a !== b){ [d[k][a], d[k][b]] = [d[k][b], d[k][a]]; for (const [i, v] of [[a, pb], [b, pa]]) if (v) d.plan[`${k}_${i}`] = v; else delete d.plan[`${k}_${i}`]; }
+  ui.md[k] = b + n; saveMine(); renderSetup(); document.querySelector(`#suBox [data-h=mdSel][data-j="${b}"]`)?.focus({preventScroll:true});
+}
+{ // 칸 끌어서 옮기기: 마우스는 바로, 손가락은 잠깐 누른 뒤
+  let el = null, on = false, x0, y0, to = null, tm = 0;
+  const start = () => { on = true; el.classList.add('drag'); el.closest('.md').classList.add('dragging'); };
+  const stop = () => { clearTimeout(tm); if (el){ el.classList.remove('drag'); el.style.transform = ''; el.closest('.md')?.classList.remove('dragging'); } to?.classList.remove('drop'); el = to = null; on = false; };
+  document.addEventListener('pointerdown', e => {
+    const c = e.target.closest?.('.md.goals [data-j]'); if (!c || !e.isPrimary || e.button || !c.classList.contains('fill') || ui.mdMove) return;
+    stop(); el = c; x0 = e.clientX; y0 = e.clientY; if (e.pointerType !== 'mouse') tm = setTimeout(start, 280);
+  });
+  document.addEventListener('pointermove', e => {
+    if (!el) return; const dx = e.clientX - x0, dy = e.clientY - y0;
+    if (!on){ if (Math.hypot(dx, dy) < 7) return; if (e.pointerType !== 'mouse') return stop(); start(); }
+    el.style.transform = `translate(${dx}px,${dy}px) scale(1.04)`; const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.md.goals [data-j]') || null;
+    if (t !== to){ to?.classList.remove('drop'); to = t; to?.classList.add('drop'); }
+  });
+  document.addEventListener('pointerup', () => { if (!el) return; const a = el, b = to, was = on; stop(); if (was){ const k = a.dataset.k; if (b) mdSwap(k, +a.dataset.j, +b.dataset.j); } });
+  document.addEventListener('pointercancel', stop);
+  document.addEventListener('touchmove', e => { if (on) e.preventDefault(); }, {passive:false});
+  document.addEventListener('contextmenu', e => { if (on || e.target.closest?.('.md.goals') && isMobile()) e.preventDefault(); });
+}
+
+/* 3개월 카드: 옆으로 넘기기 */
+const QCOL = ['#c9b2ff', '#ffb37a', '#d6ea5c', '#9fd6ff'];
+function planCards(){
+  const d = mine().draft, st = makeSteps(d.from), news = [['my', d.my], ...(d.grp.on ? [['gr', d.gr]] : [])].flatMap(([k, xs]) => xs.map((g, i) => [k, i, g])).filter(([, , g]) => g.title.trim());
+  if (!news.length) return '<div class="hnone">새로 적은 목표가 없어요. 이대로 마치면 목표 화면으로 돌아가요.</div>';
+  const guess = (g, q) => { const a = g.mode === 'num' ? +g.start || 0 : 0; return +g.target ? nf(a + (+g.target - a) * (q + 1) / 4) : '숫자'; };
+  return `<div class="qs"><div class="qs-t" id="qsT">${st.map((s, q) => `<section class="qs-c ${q === ui.qs ? 'on' : ''}" style="--c:${QCOL[q]}" data-h="qsGo" data-i="${q}" aria-label="${q + 1}번째 3개월"><div class="qs-h"><span class="qs-ch">${charSvg(q)}</span><span class="qs-p">${q + 1} / 4</span></div><h2>${+s.from.slice(5, 7)}월 ~ ${+s.to.slice(5, 7)}월</h2><p>${['가볍게 시작해요', '습관으로 만들어요', '한 걸음 더 가요', '한 해를 마무리해요'][q]}</p>
+    ${news.map(([k, i, g]) => { const at = `plan.${k}_${i}.${q}`, v = d.plan[`${k}_${i}`]?.[q] || {}; return `<div class="qs-g"><small>${k === 'gr' ? esc(suGrpName(d)) + ' · ' : ''}${esc(g.cat || '목표')}</small><b>${esc(g.title)}</b><div><input type="text" maxlength="60" data-su="${at}.t" value="${esc(v.t || '')}" placeholder="여기까지 해 볼게요" aria-label="${esc(g.title)} ${q + 1}번째 3개월">${g.mode === 'done' || isRep(g) ? '' : `<input type="number" step="any" data-su="${at}.n" value="${esc(v.n ?? '')}" placeholder="${guess(g, q)}" aria-label="${esc(g.title)} ${q + 1}번째 3개월 숫자">`}</div></div>`; }).join('')}</section>`).join('')}</div>
+    <div class="qs-n"><button type="button" class="hbtn line" data-h="qsMove" data-v="-1" aria-label="앞 3개월">‹</button><div class="qs-d">${st.map((_, q) => `<button type="button" data-h="qsGo" data-i="${q}" class="${q === ui.qs ? 'on' : ''}" aria-label="${q + 1}번째 카드"></button>`).join('')}</div><button type="button" class="hbtn line" data-h="qsMove" data-v="1" aria-label="다음 3개월">›</button></div></div>
+    <label class="l" for="su-from">시작하는 날</label><input type="date" id="su-from" data-su="from" value="${d.from}" style="max-width:220px">`;
+}
+function qsGo(i, jump){
+  const t = $('qsT'), c = t?.children[i]; if (!c) return;
+  t.scrollTo({left:c.offsetLeft - (t.clientWidth - c.offsetWidth) / 2, behavior:jump || matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+}
+function qsWatch(){
+  const t = $('qsT'); if (!t) return; qsGo(ui.qs, true);
+  const mark = () => { const mid = t.scrollLeft + t.clientWidth / 2; let k = 0; [...t.children].forEach((c, i) => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(t.children[k].offsetLeft + t.children[k].offsetWidth / 2 - mid)) k = i; });
+    ui.qs = k; [...t.children].forEach((c, i) => c.classList.toggle('on', i === k)); document.querySelectorAll('.qs-d button').forEach((b, i) => b.classList.toggle('on', i === k)); const [a, z] = document.querySelectorAll('.qs-n>.hbtn'); a.disabled = k === 0; z.disabled = k === 3; };
+  t.addEventListener('scroll', mark, {passive:true}); mark();
+}
+
 function renderSetup(msg = ''){
-  const d = mine().draft, s = d.step, rows = (k, has) => `${has.length ? `<p class="hnote" style="margin:0 0 12px">이미 정한 목표: ${has.map(g => esc(g.title)).join(', ')}</p>` : ''}${d[k].map((g, i) => `<div class="su-g"><input type="text" maxlength="50" data-su="${k}.${i}.title" value="${esc(g.title)}" placeholder="${k === 'my' ? ['예: 책 20권 읽기', '예: 5km 달리기'][i % 2] : ['예: 매달 가족 나들이', '예: 비상금 500만원 모으기'][i % 2]}" aria-label="목표 ${i + 1}">
-    <div class="r">${modeSeg(g.mode, `data-h="suMode" data-k="${k}.${i}"`)}</div>${numRow(g, f => `data-su="${k}.${i}.${f}"`)}<div class="r">${k === 'my' ? `<div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="suOpen" data-k="${k}.${i}" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="suOpen" data-k="${k}.${i}" data-v="1">가족에게 공개</button></div>` : ''}<span class="spacer"></span>${d[k].length + has.length > 2 ? `<button class="hlink" data-h="suDel" data-k="${k}.${i}">지우기</button>` : ''}</div></div>`).join('')}<button class="hbtn line" data-h="suAdd" data-k="${k}">＋ 목표 하나 더</button>`;
-  const news = [...d.my.map((g, i) => ['my.' + i, g, '나']), ...d.fam.map((g, i) => ['fam.' + i, g, '우리 가족'])].filter(([, g]) => g.title.trim());
-  const body = [
-    () => [['am', '아침', '몇 시에 일어나 무엇을 하나요?'], ['noon', '낮', '누구와 어디에 있나요?'], ['pm', '밤', '하루를 어떤 마음으로 마치나요?']].map(([k, l, p]) => `<label class="l" for="su-${k}">${l}</label><textarea id="su-${k}" maxlength="300" data-su="img.${k}" placeholder="${p}">${esc(d.img[k] || '')}</textarea>`).join(''),
-    () => `<input type="text" maxlength="60" data-su="say" value="${esc(d.say)}" placeholder="예: 천천히, 꾸준히 해내는 해" aria-label="나의 한 문장"><p class="hnote">나의 한 문장도 나만 볼 수 있어요.</p>`,
-    () => rows('my', myGoals()),
-    () => `<input type="text" maxlength="60" data-su="fsay" value="${esc(d.fsay)}" placeholder="예: 함께 더 많이 움직이는 해" aria-label="우리 가족의 한 문장">`,
-    () => rows('fam', famGoals()),
-    () => `<label class="l" for="su-from">언제부터 시작할까요?</label><input type="date" id="su-from" data-su="from" value="${d.from}">` + news.map(([k, g, w]) => `<div class="su-g"><small style="color:var(--text-sub)">${w}</small><b style="display:block;font-size:16px">${esc(g.title)}</b><label class="l">첫 3개월에 여기까지</label><input type="text" maxlength="60" data-su="plan.${k.replace('.', '_')}.t" value="${esc(d.plan[k.replace('.', '_')]?.t || '')}" placeholder="예: 5권 읽기"><label class="l">첫 실천 (안 적어도 돼요)</label><div class="nums" style="grid-template-columns:minmax(0,1fr) 170px;margin:0"><input type="text" maxlength="60" data-su="plan.${k.replace('.', '_')}.do" value="${esc(d.plan[k.replace('.', '_')]?.do || '')}" placeholder="예: 읽을 책 고르기" aria-label="첫 실천"><input type="date" data-su="plan.${k.replace('.', '_')}.date" value="${d.plan[k.replace('.', '_')]?.date || TODAY}" aria-label="첫 실천 날짜"></div></div>`).join('')][s]();
-  $('suBox').innerHTML = `<div class="n">${s + 1} / 6</div><h1>${SETUP[s][0]}</h1><p>${SETUP[s][1]}</p>${body}<div class="su-err" role="alert">${msg}</div><div class="su-foot">${s ? '<button class="hbtn line" data-h="suBack">이전</button>' : ''}<span class="spacer"></span><button class="hbtn" data-h="suNext">${s === 5 ? '목표 시작하기' : '다음'}</button></div>`;
-  sunMove('su', ui.suP, (s + 1) / 6, drawSu);
+  const d = mine().draft, ks = suSteps(d); if (!ks.includes(d.step)) d.step = 'grp'; const k = d.step, s = ks.indexOf(k), top = $('setup').scrollTop, [h, p] = suText(k, d);
+  const two = k === 'my' || k === 'gr', foot = `<div class="su-err" role="alert">${msg}</div><div class="su-foot">${s ? '<button class="hbtn line" data-h="suBack">이전</button>' : ''}<span class="spacer"></span><button class="hbtn" data-h="suNext">${k === 'plan' ? '목표 완성하기' : '다음'}</button></div>`;
+  const body = {
+    img:() => [['am', '아침', '몇 시에 일어나 무엇을 하나요?'], ['noon', '낮', '누구와 어디에 있나요?'], ['pm', '밤', '하루를 어떤 마음으로 마치나요?']].map(([k, l, p]) => `<label class="l" for="su-${k}">${l}</label><textarea id="su-${k}" maxlength="300" data-su="img.${k}" placeholder="${p}">${esc(d.img[k] || '')}</textarea>`).join(''),
+    say:() => `<input type="text" class="big" maxlength="60" data-su="say" value="${esc(d.say)}" placeholder="예: 천천히, 꾸준히 해내는 해" aria-label="나의 한 문장"><p class="hnote">나의 한 문장도 나만 볼 수 있어요.</p>`,
+    my:() => mandalart('my', foot),
+    grp:() => `<div class="yn"><button type="button" class="${d.grp.on === true ? 'on' : ''}" data-h="grpOn" data-v="1" aria-pressed="${d.grp.on === true}">있어요</button><button type="button" class="${d.grp.on === false ? 'on' : ''}" data-h="grpOn" data-v="" aria-pressed="${d.grp.on === false}">없어요, 나만 볼게요</button></div>${d.grp.on ? `<label class="l">누구와 함께하나요?</label><div class="opts">${Object.entries(GRP).map(([t, [l]]) => `<button type="button" class="${d.grp.type === t ? 'on' : ''}" data-h="grpType" data-v="${t}" aria-pressed="${d.grp.type === t}">${l}</button>`).join('')}</div>
+      ${d.grp.type ? `<label class="l" for="su-gn">그룹을 뭐라고 부를까요?</label><input type="text" id="su-gn" maxlength="12" data-su="grp.name" value="${esc(d.grp.name)}" placeholder="예: ${GRP[d.grp.type][2]}"><p class="hnote">${d.grp.type === 'fam' ? `함께 보는 사람: ${esc(famMembers().map(m => m.name).join(', '))}. 이 캘린더에 등록한 가족이 모두 보고 고칠 수 있어요.` : '친구나 연인을 초대하는 기능은 아직 없어요. 지금은 나만 볼 수 있고, 가족에게도 보이지 않아요.'}</p>` : ''}` : ''}`,
+    gr:() => mandalart('gr', foot),
+    plan:planCards }[k]();
+  $('suBox').className = 'su-box' + (two ? ' wide two' : k === 'plan' ? ' wide' : '');
+  $('suBox').innerHTML = `<span class="su-ch">${charSvg(SU_CHAR[k])}</span><div class="su-bar" role="img" aria-label="${ks.length}단계 중 ${s + 1}단계">${ks.map((_, i) => `<i class="${i <= s ? 'on' : ''}"></i>`).join('')}</div><h1>${esc(h)}</h1>${two ? '' : `<p>${p}</p>`}${body}${two ? '' : foot}`;
+  $('setup').scrollTop = top; if (k === 'plan') qsWatch(); if (msg) document.querySelector('#suBox .su-err').scrollIntoView({block:'center'});
 }
-function drawSu(p){ ui.suP = p; const el = $('suSky'), W = el.clientWidth || 1000; el.style.background = skyBg(p); const v = el.querySelector('svg'); v.setAttribute('viewBox', `0 0 ${W} 220`); v.innerHTML = skySvg(W, 220, [W / 2, 156, Math.min(330, W * .4), 124], 20, p, {stops:[1, 2, 3, 4, 5, 6].map(i => i / 6)}); }
+function setupMove(by){ const d = mine().draft, ks = suSteps(d); d.step = ks[Math.max(0, ks.indexOf(d.step) + by)]; saveMine(); renderSetup(); $('setup').scrollTop = 0; }
 function setupNext(){
-  const m = mine(), d = m.draft, s = d.step, chk = (k, has) => { const xs = d[k].filter(g => g.title.trim()); return xs.length + has < 2 ? '목표를 2개 이상 적어 주세요.' : xs.map(goalBad).find(Boolean) || ''; };
-  const bad = s === 2 ? chk('my', myGoals().length) : s === 4 ? chk('fam', famGoals().length) : s === 5 && !d.from ? '시작하는 날을 골라 주세요.' : '';
+  const m = mine(), d = m.draft, k = d.step;
+  const chk = k => { const i = d[k].findIndex(g => g.title.trim() ? goalBad(g) : g.acts.some(a => a.trim())); if (i >= 0){ ui.md[k] = suHas(k).slice(0, 8).length + i; return goalBad(d[k][i]); } return d[k].some(g => g.title.trim()) || suHas(k).length ? '' : '목표를 하나 이상 적어 주세요.'; };
+  const bad = k === 'my' || k === 'gr' ? chk(k) : k === 'grp' ? (d.grp.on == null ? '있어요와 없어요 중에 골라 주세요.' : d.grp.on && !d.grp.type ? '누구와 함께하는지 골라 주세요.' : '') : k === 'plan' && !d.from ? '시작하는 날을 골라 주세요.' : '';
   if (bad) return renderSetup(bad);
-  if (s === 0) m.img = {...d.img}; if (s === 1) m.say = d.say.trim(); if (s === 3 && d.fsay.trim() && d.fsay.trim() !== famSay()) setFamSay(d.fsay.trim());
-  if (s < 5){ d.step++; saveMine(); renderSetup(); $('setup').scrollTop = 0; return; }
-  for (const k of ['my', 'fam']) d[k].forEach((x, i) => { if (!x.title.trim()) return; const pl = d.plan[k + '_' + i] || {};
-    const g = newGoal({...x, scope:k === 'my' ? 'me' : 'fam', from:d.from, steps:[{t:(pl.t || '').trim(), n:''}, {t:'', n:''}, {t:'', n:''}, {t:'', n:''}]}); g.created += i; putGoal(g);
-    if (pl.do?.trim()) addTodo(pl.do.trim(), pl.date || TODAY, {goal:g.id, who:k === 'my' ? [myPid()] : []}); });
-  m.draft = null; saveMine(); save(); $('setup').hidden = true; go('today');
+  if (k === 'img') m.img = {...d.img}; if (k === 'say') m.say = d.say.trim();
+  if (k !== 'plan') return setupMove(1);
+  let grp = ''; const gname = d.grp.name.trim();
+  if (d.grp.on){ if (d.grp.type === 'fam'){ if (gname && gname !== famName()) setFamName(gname); } else grp = addGroup(d.grp.type, gname || GRP[d.grp.type][1]); }
+  [['my', 'me'], ...(d.grp.on ? [['gr', d.grp.type === 'fam' ? 'fam' : 'me']] : [])].forEach(([k, scope]) => d[k].forEach((x, i) => { if (!x.title.trim()) return; const pl = d.plan[`${k}_${i}`] || {};
+    const g = newGoal({...x, scope, open:false, grp:k === 'gr' ? grp : '', from:d.from, steps:[0, 1, 2, 3].map(q => ({t:(pl[q]?.t || '').trim(), n:pl[q]?.n ?? ''}))}); g.created += i; putGoal(g); }));
+  m.draft = null; saveMine(); save(); $('setup').hidden = true; ui.goalTab = 'me'; ui.goalPick = {}; go('goal'); $('home').scrollTop = 0;
 }
 const draftAt = path => { const ks = path.split('.'); let o = mine().draft; for (const k of ks.slice(0, -1)) o = (o[k] ||= {}); return [o, ks[ks.length - 1]]; };
 
@@ -4429,21 +4697,33 @@ const H_ACT = {
   mood:b => { const st = (((db.mood ||= {})[b.dataset.cat] ||= {})[myPid()] ||= {}); st[TODAY] = {m:b.dataset.v, note:st[TODAY]?.note || '', name:myName(), at:Date.now()}; save(); renderHome(); },
   lgNew:b => { ui.selected = TODAY; openLgModal(b.dataset.cat, TODAY); }, side:() => { ui.sideOff = !ui.sideOff; try { localStorage.setItem('multicalendar.sideOff', ui.sideOff ? '1' : ''); } catch {} renderCalSide(); },
   hero:b => { ui.heroMode = b.dataset.v; renderHome(); }, todo:b => toggleTodo(b.dataset.id), habit:b => { toggleHabit(b.dataset.cat, b.dataset.date, b.dataset.id); renderAll(); },
-  quick:b => quickAdd(b.previousElementSibling), newTodo:b => openGoalItem(needGoalCat(), '', null, TODAY, b.dataset.id), goalOpen:b => { const g = getGoal(b.dataset.id); if (!g) return; ui.goalTab = g.scope === 'me' && g.pid === myPid() ? 'me' : 'fam'; ui.goalPick[ui.goalTab] = g.id; go('goal'); },
+  quick:b => quickAdd(b.previousElementSibling), newTodo:b => openGoalItem(needGoalCat(), '', null, TODAY, b.dataset.id), goalOpen:b => { const g = getGoal(b.dataset.id); if (!g) return; ui.goalTab = tabOf(g); ui.goalPick[ui.goalTab] = g.id; go('goal'); },
   goalTab:b => { ui.goalTab = b.dataset.v; ui.say = null; renderHome(); }, goalSel:b => { ui.goalPick[ui.goalTab] = b.dataset.id; renderHome(); if (isMobile()) document.querySelector('.gdt')?.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); }, goalNew:() => openGm(null, ui.goalTab), goalEdit:b => openGm(b.dataset.id),
   sayEdit:() => { ui.say = 1; renderHome(); $('sayIn').focus(); }, saySave:() => saySave(),
   step:b => { const g = getGoal(b.dataset.id), s = g.steps[+b.dataset.i]; s.done = !s.done; putGoal(g); renderHome(); },
   cheer:b => { const g = getGoal(b.dataset.id), a = (g.cheer ||= []), i = a.indexOf(myPid()); i >= 0 ? a.splice(i, 1) : a.push(myPid()); g.updated = Date.now(); save(); renderHome(); },
   logAdd:b => logAdd(b.dataset.id, b.dataset.v), logDel:b => { const g = getGoal(b.dataset.id); g.log = g.log.filter(x => x.id !== b.dataset.l); putGoal(g); renderHome(); },
-  gmOpen:b => { ui.gm.open = !!b.dataset.v; renderGm(); }, gmMode:b => { ui.gm.mode = b.dataset.v; renderGm(); }, gmSave:saveGm, gmDel:deleteGm,
+  gmOpen:b => { ui.gm.open = !!b.dataset.v; renderGm(); }, gmMode:b => { setMode(ui.gm, b.dataset.v); renderGm(); }, gmRep:b => { setRep(ui.gm, b); renderGm(); }, gmSave:saveGm, gmDel:deleteGm,
   habits:b => openHabits(b.dataset.id || ''), hbAdd, hbSave:saveHb, hbDel:b => { const [x] = ui.hb.rows.splice(+b.dataset.i, 1); if (x.id) ui.hb.gone.push(x); renderHb(); },
-  habitsCat:() => { closeModals(); openHabits(); }, setup:openSetup, suClose:() => { saveMine(); $('setup').hidden = true; renderAll(); }, suNext:setupNext, suBack:() => { mine().draft.step--; saveMine(); renderSetup(); },
-  suMode:b => { const [o, k] = draftAt(b.dataset.k); o[k].mode = b.dataset.v; saveMine(); renderSetup(); }, suOpen:b => { const [o, k] = draftAt(b.dataset.k); o[k].open = !!b.dataset.v; saveMine(); renderSetup(); },
-  suAdd:b => { mine().draft[b.dataset.k].push(blankG()); saveMine(); renderSetup(); }, suDel:b => { const [k, i] = b.dataset.k.split('.'), d = mine().draft; d[k].splice(+i, 1); d.plan = {}; saveMine(); renderSetup(); },
+  habitsCat:() => { closeModals(); openHabits(); }, setup:() => openSetup(), setupGrp:() => openSetup('grp'), suClose:() => { saveMine(); $('setup').hidden = true; renderAll(); }, suNext:setupNext, suBack:() => setupMove(-1),
+  suMode:b => { const [o, k] = draftAt(b.dataset.k); setMode(o[k], b.dataset.v); saveMine(); renderSetup(); }, suRep:b => { const [o, k] = draftAt(b.dataset.k); setRep(o[k], b); saveMine(); renderSetup(); },
+  mdMove:() => { ui.mdMove = !ui.mdMove; renderSetup(); },
+  mdSel:b => { const k = b.dataset.k; if (ui.mdMove && b.dataset.j) return mdSwap(k, ui.md[k] - suHas(k).slice(0, 8).length, +b.dataset.j); ui.mdMove = false; ui.md[k] = +b.dataset.i; renderSetup(); const e = document.querySelector('#suBox .md-ed'); if (isMobile()) e.scrollIntoView({block:'start', behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'}); else $('mdT')?.focus({preventScroll:true}); },
+  suCat:b => { const [o, k] = draftAt(b.dataset.k); o[k].cat = b.dataset.v === '*' ? askCat(o[k].cat) : o[k].cat === b.dataset.v ? '' : b.dataset.v; saveMine(); renderSetup(); }, gmCat:b => { const g = ui.gm; g.cat = b.dataset.v === '*' ? askCat(g.cat) : g.cat === b.dataset.v ? '' : b.dataset.v; renderGm(); },
+  suClear:b => { const [o, k] = draftAt(b.dataset.k); o[k] = blankG(); delete mine().draft.plan[b.dataset.k.replace('.', '_')]; saveMine(); renderSetup(); },
+  grpOn:b => { mine().draft.grp.on = !!b.dataset.v; saveMine(); renderSetup(); }, grpType:b => { const g = mine().draft.grp; g.type = b.dataset.v; saveMine(); renderSetup(); },
+  qsGo:b => { if (+b.dataset.i !== ui.qs) qsGo(+b.dataset.i); }, qsMove:b => qsGo(ui.qs + +b.dataset.v),
+  actTodo:b => { const g = getGoal(b.dataset.id); openGoalItem(needGoalCat(), '', null, TODAY, g.id); $('evName').value = g.acts[+b.dataset.i]; },
+  grpDel:() => { const g = mine().goals[ui.goalTab]; if (!g || !confirm(`'${g.title}' 그룹을 지울까요?\n이 그룹의 목표도 함께 지워져요.`)) return; for (const x of myGoals()) if (x.grp === g.id) dropGoal(x.id); delete mine().goals[g.id]; saveMine(); save(); ui.say = null; ui.goalTab = 'me'; renderAll(); },
   calEv:() => openEvModal(null, ui.selected), calTodo:() => openGoalItem(needGoalCat(), '', null, ui.selected), calAll:() => openPanel(ui.selected),
   pickTodo:() => { closeModals(); openGoalItem(needGoalCat(), '', null, ui.selected); }, pickGoal:() => { closeModals(); openGm(null, ui.scr === 'goal' ? ui.goalTab : 'me'); }, pickPlan:() => { closeModals(); openGoalModal(needGoalCat(), null, ui.selected); },
 };
-function saySave(){ const v = $('sayIn').value.trim(); if (ui.goalTab === 'me'){ mine().say = v; saveMine(); } else setFamSay(v); ui.say = null; renderHome(); }
+function saySave(){
+  const v = $('sayIn').value.trim(), t = ui.goalTab, nm = $('gnIn')?.value.trim();
+  if (t === 'me') mine().say = v; else if (t === 'fam'){ if (v !== famSay()) setFamSay(v); if (nm && nm !== famName()) setFamName(nm); }
+  else { const g = mine().goals[t]; if (g){ g.say = v; if (nm) g.title = nm; g.updated = Date.now(); } }
+  saveMine(); ui.say = null; renderHome();
+}
 function logAdd(id, v){
   const g = getGoal(id), raw = v ?? $('logV').value; if (raw === '' || !isFinite(+raw) || (g.mode === 'count' && +raw === 0)){ $('logV')?.focus(); return; }
   if (g.mode === 'num') g.log = (g.log || []).filter(x => x.d !== TODAY); // 숫자는 하루에 하나
@@ -4452,17 +4732,18 @@ function logAdd(id, v){
 document.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b && H_ACT[b.dataset.h]){ H_ACT[b.dataset.h](b); } });
 document.addEventListener('input', e => {
   const t = e.target;
-  if (t.dataset.su){ const [o, k] = draftAt(t.dataset.su); o[k] = t.value; saveMine(); }
+  if (t.dataset.su){ const [o, k] = draftAt(t.dataset.su); o[k] = t.value; saveMine(); const h = t.dataset.su.match(/^(my|gr)\.(\d)\.title$/); if (h) mdSync(h[1], +h[2]); }
   else if (t.dataset.hnote){ (((db.notes ||= {})[t.dataset.hnote] ||= {})[TODAY] ||= {})[t.dataset.hitem] = t.value; save(); }
   else if (t.id === 'qMood'){ const v = moodOf(t.dataset.cat, myPid(), TODAY); if (v){ v.note = t.value.trim(); v.at = Date.now(); save(); } }
   else if (t.dataset.hb){ const [i, k] = t.dataset.hb.split('.'); ui.hb.rows[+i][k] = t.value; }
-  else if (t.dataset.gm) ui.gm[t.dataset.gm] = t.value;
+  else if (t.dataset.ga) ui.gm.acts[+t.dataset.ga] = t.value;
+  else if (t.dataset.gm){ ui.gm[t.dataset.gm] = t.value; if (t.dataset.gm === 'title') document.querySelector('#gmBody [data-mdt] b').textContent = t.value || '목표'; }
   else if (t.dataset.gs){ const [i, k] = t.dataset.gs.split('.'); ui.gm.steps[+i][k] = t.value; }
 });
 document.addEventListener('change', e => { if (e.target.dataset.gmauto != null){ ui.gm.auto = e.target.checked; return; } if (e.target.dataset.gm === 'from' && e.target.value){ ui.gm.from = e.target.value; ui.gm.steps = makeSteps(ui.gm.from, ui.gm.steps); renderGm(); } });
 document.addEventListener('keydown', e => {
   if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return; const t = e.target, v = t.value.trim();
-  if (t.id === 'sayIn') return saySave();
+  if (t.id === 'sayIn' || t.id === 'gnIn') return saySave();
   if (t.id === 'logV') return logAdd(t.closest('.glog').querySelector('[data-id]').dataset.id);
   if (t.id === 'hbNew') return hbAdd();
   if (t.closest('#gmModal')) return saveGm();
@@ -4479,7 +4760,7 @@ function quickAdd(t){ // 오늘·목표 화면의 한 줄 추가
 }
 const homeTop = () => document.querySelector('.app').classList.toggle('scrolled', $('home').scrollTop > 24);
 $('home').addEventListener('scroll', homeTop, {passive:true});
-addEventListener('resize', () => { if (!$('setup').hidden) drawSu(ui.suP); });
+addEventListener('resize', () => { if (!$('setup').hidden && $('qsT')) qsGo(ui.qs, true); });
 
 /* ---------- 탭(카테고리) 관리 ---------- */
 function renderCatList(){
@@ -5502,7 +5783,7 @@ function openGoalItem(cid, gid, id, date, link){ // gid 가 비어 있으면 계
   $('evName').value = x?.title || ''; $('evName').style.borderColor = '';
   const d = x?.start || (!gid || (date >= g.from && date <= g.to) ? date || TODAY : g.from);
   const gsel = x ? x.goal || '' : link || '', gopt = (l, xs) => xs.length ? `<optgroup label="${l}">${xs.map(o => `<option value="${o.id}" ${o.id === gsel ? 'selected' : ''}>${esc(o.title)}</option>`).join('')}</optgroup>` : '';
-  $('evGoal').innerHTML = `<option value="">목표 없이</option>${gopt('우리 가족', famGoals())}${gopt('나', myGoals())}${gsel && !famGoals().concat(myGoals()).some(o => o.id === gsel) ? `<option value="${esc(gsel)}" selected>다른 가족의 목표</option>` : ''}`;
+  $('evGoal').innerHTML = `<option value="">목표 없이</option>${gopt('나', soloGoals())}${gopt(esc(famName()), famGoals())}${myGroups().map(r => gopt(esc(r.title), myGoals().filter(o => tabOf(o) === r.id))).join('')}${gsel && !famGoals().concat(myGoals()).some(o => o.id === gsel) ? `<option value="${esc(gsel)}" selected>다른 가족의 목표</option>` : ''}`;
   $('evStart').value = d; $('evEnd').value = x?.end || d;
   for (const k of ['evStart', 'evEnd']){ $(k).min = g.from; $(k).max = g.to; }
   $('evStartTime').value = x?.startTime || '09:00'; $('evEndTime').value = x?.endTime || '10:00';
