@@ -2303,7 +2303,7 @@ const moodShapePath = ([type, n, a, r]) => {
 const moodSvgCache = {};
 // 프로필 몬스터의 표정 그림: images/mood-<프로필 이름>-<기분>.webp (전신), …-face.webp (작은 자리용 얼굴).
 // 그림 24개(12가지 × 2)를 넣고 아래 목록에 프로필 이름을 더하면 그 몬스터를 고른 사람에게 적용됨. 없는 몬스터는 도형 얼굴로 보임
-const MOOD_ART = new Set(['sun']);
+const MOOD_ART = new Set(['sun', 'rain', 'rainbow']);
 const myAv = () => cloud.me?.avatar;
 function moodSvg(k, size = 40, av = null){ // av: 그 기분을 남긴 사람의 프로필 이름
   const m = MOOD_BY[k]; if (!m) return '';
