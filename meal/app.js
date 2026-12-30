@@ -14,7 +14,7 @@ const md=s=>{const d=D(s);return `${d.getMonth()+1}월 ${d.getDate()}일`;};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const slots0=()=>({B:{who:'all',kinds:[],set:'one'},L:{who:'all',kinds:[],set:'one'},D:{who:'all',kinds:[],set:'side1'},S:{who:'all',kinds:[],set:'one'}});
-const fresh=()=>({opts:{adults:2,kids:0,avoid:[],likes:[],spicy:2,kidSpicy:0,meals:['D'],diff:1,period:7,start:today(),slots:slots0()},pantry:{},staples:[...BASIC],seasons:[],plan:null,shop:{ov:{},ck:{},extra:[]},links:{},custom:[],diary:[]});
+const fresh=()=>({opts:{adults:2,kids:0,avoid:[],likes:[],spicy:2,kidSpicy:0,meals:['D'],diff:1,period:7,start:today(),budget:0,slots:slots0()},pantry:{},staples:[...BASIC],seasons:[],prices:{},plan:null,shop:{ov:{},ck:{},extra:[]},links:{},custom:[],diary:[]});
 /* 예전 기록도 지금 모양으로 맞춰 읽기 */
 function load(j){const f=fresh(),S={...f,...j,opts:{...f.opts,...j.opts},shop:{...f.shop,...j.shop}},o=S.opts;
  if(!j.opts?.slots){if(j.opts?.side===false)o.slots.D.set='one';o.likes=[...new Set(o.likes.map(n=>Object.keys(GROUP).find(g=>GROUP[g].includes(n))||n))];}
@@ -36,7 +36,7 @@ async function shrink(f){ // 사진은 긴 변 1600px로 줄여 보관
 }
 /* ===== 계산 ===== */
 const recipes=()=>[...S.custom,...RECIPES];
-const rec=id=>recipes().find(r=>r.id===id);
+const RMAP=Object.fromEntries(RECIPES.map(r=>[r.id,r]));const rec=id=>S.custom.find(r=>r.id===id)||RMAP[id];
 const eaters=()=>S.opts.adults+S.opts.kids*.6;
 const info=(n,u)=>ING[n]||(S.seasons.includes(n)?{name:n,cat:'양념',unit:'',pack:1,plabel:'1개',prep:'',avoid:[]}:0)||{name:n,cat:'기타',unit:u||'개',pack:0,plabel:'',prep:'',avoid:[]};
 const isSeason=n=>info(n).cat==='양념';
@@ -76,7 +76,7 @@ const firstRole=k=>({soup2:'soup',full:'main'})[conf(k).set]||'any';
 const sideRole=r=>{const ks=r&&kindsOf(r);return ks&&!ks.includes('ko')&&ks.some(x=>['we','bread','yog','sweet'].includes(x))?'light':'side';};
 const dishesOf=e=>[e.r,...(e.sides||[])].filter(id=>id&&rec(id));
 /* 식단 짜기: 좋아하는 재료, 남은 재료, 겹침을 점수로 */
-function makePicker(){
+function makePicker(thrift=0){
  const left={};for(const n in S.pantry)left[n]=S.pantry[n].urgent?2:3;
  const last={},prot={},week={},dayIng={},uses={};const dup=(r,i)=>r.ings.filter(g=>!isSeason(g.name)&&!['쌀','대파','양파','계란'].includes(g.name)&&dayIng[i]?.has(g.name)).length;
  const scoreOf=(r,i,slot,day)=>{let s=Math.random()*3;const w=Math.floor(i/7);
@@ -84,7 +84,7 @@ function makePicker(){
   s+=Math.min(5,S.opts.likes.filter(t=>r.ings.some(g=>same(t,g.name))).length*2.5);
   let p=0;r.ings.forEach(g=>{const k=homeKey(g.name);if(k&&left[k]>0&&!KEEP.includes(g.name))p+=S.pantry[k].urgent?(i<4?5:2):1.2;if(week[w]?.has(g.name))p+=.25;});s+=Math.min(9,p);
   s-=dup(r,i)*2.5;if(r.protein!=='채소'){if(day?.has(r.protein))s-=3;if(prot[i-1]?.has(r.protein))s-=1.5;}
-  if(slot==='B')s-=r.min/12;else if(S.opts.diff>1&&r.diff===S.opts.diff)s+=1.2;if(r.mine)s+=2;return s;};
+  if(slot==='B')s-=r.min/12;else if(S.opts.diff>1&&r.diff===S.opts.diff)s+=1.2;if(r.mine)s+=2;if(thrift)s-=thrift*dishCost(r);return s;};
  const use=(r,i)=>{last[r.id]=i;uses[r.id]=(uses[r.id]||0)+1;(prot[i]=prot[i]||new Set()).add(r.protein);const w=Math.floor(i/7);week[w]=week[w]||new Set();const hit=new Set();
   r.ings.forEach(g=>{if(isSeason(g.name))return;week[w].add(g.name);(dayIng[i]=dayIng[i]||new Set()).add(g.name);const k=homeKey(g.name);if(k)hit.add(k);});hit.forEach(k=>left[k]--);};
  const pick=(slot,i,role,lim,not=[])=>{const c=pool(slot,role,lim).filter(r=>!not.includes(r.id));if(!c.length)return null;
@@ -99,32 +99,93 @@ function makePicker(){
   return {r:got[0],...(got.length>1?{sides:got.slice(1)}:{})};};
  return {meal,use,scoreOf,prot};
 }
-function buildPlan(keep){
- const o=S.opts,p=makePicker();const old=keep?S.plan:null;const days=[];const n=old?old.days.length:o.period;const start=old?old.start:o.start;
+function draft(old,thrift){
+ const o=S.opts,p=makePicker(thrift);const days=[];const n=old?old.days.length:o.period;const start=old?old.start:o.start;
  const meals=old?old.meals:SORD.filter(m=>o.meals.includes(m));
  for(let i=0;i<n;i++){const date=addDays(start,i),m={};
   meals.forEach(k=>{const e=old?.days[i].m[k];if(e&&(e.lock||e.done||e.skip||date<today())){m[k]=e;dishesOf(e).forEach(id=>p.use(rec(id),i));}});
   meals.forEach(k=>{if(!m[k])m[k]=p.meal(k,i);});
   days.push({date,m});}
- S.plan={start,meals,days,made:today()};S.shop=old?{...S.shop,ck:{}}:{ov:{},ck:{},extra:S.shop.extra.filter(x=>!x.ck)};save();
+ return {start,meals,days,made:today()};
 }
-const weeksOf=()=>S.plan?Math.ceil(S.plan.days.length/7):0;
-function shopWeeks(){ // 주차별 필요량. 집에 있는 재료는 이번 주(시작 전이면 첫 주)만 빼고, 쌀·김치는 내내 뺌
- const out=[];if(!S.plan)return out;const now=Math.max(0,Math.floor(Math.round((D(today())-D(S.plan.start))/864e5)/7));
- for(let w=0;w<weeksOf();w++){const need={};
-  S.plan.days.slice(w*7,w*7+7).forEach(d=>{if(d.date<today())return;SORD.forEach(k=>{const e=d.m[k];if(!e||e.done||e.skip)return;dishesOf(e).forEach((id,i)=>{const r=rec(id),f=(forAdult(r,k)?S.opts.adults:eatK(k))/2;
+function buildPlan(keep){
+ const old=keep?S.plan:null,shop=old?{...S.shop,ck:{}}:{ov:{},ck:{},extra:S.shop.extra.filter(x=>!x.ck)};
+ const budget=old?old.budget||0:S.opts.budget,paid=old?.paid||0;
+ const P=budget?fit(old,shop,budget*1e4-paid-extraWon(shop)):draft(old,0);
+ S.plan={...P,budget,paid};S.shop=shop;save();
+}
+/* ===== 예산 ===== */
+const won=n=>(Math.round(n/100)*100).toLocaleString('ko-KR')+'원';
+const priceOf=n=>S.prices[n]??PRICE[n]??null;
+const wonOf=x=>{const p=priceOf(x.name);return p===null?null:p*Math.max(1,x.n);};
+const extraWon=shop=>shop.extra.reduce((a,x)=>a+(x.won||0),0);
+const dishCost=r=>r.ings.reduce((a,g)=>{const i=info(g.name);return a+(isSeason(g.name)||homeKey(g.name)||!i.pack?0:(priceOf(g.name)||0)*g.qty/i.pack);},0)/1000; // 2인분 천 원
+function costOf(P,shop){let sum=0,season=0;const none=new Set();shopWeeks(P,shop).forEach(it=>{for(const n in it){const x=it[n];if(!x.buy)continue;const c=wonOf(x);if(c===null){none.add(n);continue;}sum+=c;if(isSeason(n))season+=c;}});return {sum,season,none:[...none]};}
+/* 같은 요리 반복, 하루 안의 같은 고기, 좋아하는 재료를 천 원 단위 점수로 */
+function dull(P){const at={},cnt={},cap=Math.max(2,Math.ceil(P.days.length/4));let s=0;P.days.forEach((d,i)=>{const pr=new Set();P.meals.forEach(k=>{const e=d.m[k];if(!e)return;dishesOf(e).forEach(id=>{const r=rec(id);if(at[id]!==undefined)s+=4*Math.exp(-(i-at[id])/5)*(i===at[id]?3:1);at[id]=i;if((cnt[id]=(cnt[id]||0)+1)>cap)s+=8;
+  if(!['채소','계란','두부','유제품'].includes(r.protein)){if(pr.has(r.protein))s+=2;pr.add(r.protein);}if(S.opts.likes.some(t=>r.ings.some(g=>same(t,g.name))))s-=1;});});});return s;}
+const free=(d,k)=>{const e=d.m[k];return e&&e.r&&!e.lock&&!e.done&&!e.skip&&d.date>=today();};
+const withDish=(e,n,id)=>n?{...e,sides:e.sides.map((x,i)=>i===n-1?id:x)}:{...e,r:id};
+/* 이 자리에 대신 놓을 수 있는 요리: 역할과 매운맛 규칙을 지킴 */
+function options(d,k,n,cache={}){const e=d.m[k],cur=rec(n?e.sides[n-1]:e.r),role=swRole({n,k,e}),lim=Math.max(spiceBase(k),cur.spicy),key=[k,role,lim].join();
+ const l=cache[key]=cache[key]||pool(k,role,lim).map(r=>[dishCost(r),r]);const used=new Set(Object.values(d.m).flatMap(dishesOf));
+ return l.filter(([,r])=>!used.has(r.id)&&(n||conf(k).set!=='side1'||sideRole(r)===sideRole(cur)));}
+/* 예산 맞춤: 몇 가지로 짜 본 뒤, 넘으면 한 접시씩 바꿔 가며 줄임 */
+function fit(old,shop,target,ms=700){
+ const J=P=>Math.max(0,costOf(P,shop).sum-target)/500+dull(P);
+ let P=draft(old,0);if(costOf(P,shop).sum<=target)return P;let best=J(P);
+ [.5,1.2,2.5].forEach(t=>{const q=draft(old,t),j=J(q);if(j<best){P=q;best=j;}});
+ const spots=[];P.days.forEach((d,i)=>P.meals.forEach(k=>{if(free(d,k))dishesOf(d.m[k]).forEach((_,n)=>spots.push([i,k,n]));}));if(!spots.length)return P;
+ const cache={},end=performance.now()+ms;let idle=0;
+ while(idle<900&&performance.now()<end){const [i,k,n]=spots[Math.floor(Math.random()*spots.length)],d=P.days[i],e=d.m[k];if(n>(e.sides||[]).length){idle++;continue;}
+  const cur=dishCost(rec(n?e.sides[n-1]:e.r)),all=options(d,k,n,cache),low=all.filter(x=>x[0]<cur),l=low.length&&Math.random()<.6?low:all;if(!l.length){idle++;continue;}
+  d.m[k]=withDish(e,n,l[Math.floor(Math.random()*l.length)][1].id);const j=J(P);if(j<best-1e-6){best=j;idle=0;}else{d.m[k]=e;idle++;}}
+ return P;
+}
+/* 이 조건의 보통 비용과 아꼈을 때 비용 (4단계 안내) */
+let estC={};const estKey=()=>JSON.stringify([S.opts,S.pantry,S.staples,S.prices,S.custom.length]).replace(/"budget":[\d.]+,/,'');
+function estimate(){const key=estKey();if(estC.key===key)return estC;const shop={ov:{},ck:{},extra:[]};let t=0;for(let i=0;i<4;i++)t+=costOf(draft(null,0),shop).sum;
+ const usual=t/4,least=Math.min(usual,costOf(fit(null,shop,0,500),shop).sum);return estC={key,usual,least};}
+function budInfo(){const b=S.opts.budget*1e4,o=S.opts,ready=estC.key===estKey();if(!ready)setTimeout(()=>{estimate();const e=$('#bud');if(e)e.innerHTML=budInfo();},40);
+ const heads=SORD.filter(k=>o.meals.includes(k)).reduce((a,k)=>a+headK(k),0)*o.period;
+ const per=b?`<p>${o.period>7?`1주에 약 <b>${won(b/(o.period/7))}</b>, `:''}하루에 약 <b>${won(b/o.period)}</b>, 한 사람 한 끼에 약 <b>${won(b/heads)}</b>꼴이에요.</p>`:'';
+ if(!ready)return per+'<p class="muted">이 조건이면 보통 얼마가 드는지 계산하고 있어요.</p>';const {usual,least}=estC;
+ const say=!b?'':b>=usual?'<p><b>넉넉해요.</b> 먹고 싶은 대로 짜도 예산 안에 들어올 가능성이 커요.</p>':b>=least?'<p><b>아껴 짜면 맞출 수 있어요.</b> 저렴한 요리와 재료를 나눠 쓰는 요리를 골라 드려요.</p>':`<p class="warn"><b>이 조건에는 모자라요.</b> 아껴 짜도 약 ${won(least)}이 필요해요. <a href="#/setup/3">상차림을 줄이거나</a> 기간을 짧게 해 보세요.</p>`;
+ return `${per}<p>이 조건이면 보통 약 <b>${won(usual)}</b>, 아껴 짜면 약 <b>${won(least)}</b>쯤 들어요.</p>${say}<p class="muted">마트 실시간 가격이 아니라 어림값이에요. 장보기에서 우리 동네 가격으로 고칠 수 있어요.</p>`;}
+const money=()=>{const c=costOf(S.plan,S.shop),left=c.sum+extraWon(S.shop),paid=S.plan.paid||0,b=(S.plan.budget||0)*1e4;return {...c,left,paid,b,all:left+paid,over:b?left+paid-b:0};};
+function budgetBar(){const m=money();const note=[m.season?`양념 ${won(m.season)} 포함`:'',m.none.length?`가격을 모르는 재료 ${m.none.length}가지는 뺐어요`:'','가격은 어림값이에요'].filter(Boolean).join(' · ');
+ if(!m.b)return `<section class="bud noprint"><div><h2>예상 장보기 비용 약 ${won(m.all)}</h2><p class="muted">${m.paid?`쓴 돈 ${won(m.paid)} · `:''}${note}</p></div>${btn('budget','','예산 정하기','sm pale')}</section>`;
+ const over=m.over>0,w=x=>Math.min(100,x/Math.max(m.b,m.all)*100).toFixed(1);
+ return `<section class="bud noprint ${over?'over':''}"><div style="flex:1;min-width:min(100%,280px)"><h2>예산 ${won(m.b)} 중 약 ${won(m.all)}</h2><div class="bar3" role="img" aria-label="예산 ${won(m.b)}, 예상 ${won(m.all)}"><i style="width:${w(m.paid)}%"></i><i class="p" style="width:${w(m.left)}%"></i></div>
+ <p>${over?`<b class="warn">예산보다 약 ${won(m.over)} 넘어요.</b> 저렴한 요리로 바꾸거나 <a href="#/setup/3">상차림을 줄여</a> 보세요.`:`약 <b>${won(-m.over)}</b> 남아요.`}</p><p class="muted">${m.paid?`쓴 돈 ${won(m.paid)}, 앞으로 ${won(m.left)} · `:''}${note}</p></div><div class="row">${over?btn('cheaper','','저렴한 요리 찾기','sm'):''}${btn('budget','','예산 고치기','sm pale')}</div></section>`;}
+/* 비싼 요리부터 바꿔 봤을 때 줄어드는 금액 */
+function savings(){const base=costOf(S.plan,S.shop).sum,spots=[],cache={};S.plan.days.forEach((d,i)=>S.plan.meals.forEach(k=>{if(free(d,k))dishesOf(d.m[k]).forEach((id,n)=>spots.push({i,d,k,n,id,c:dishCost(rec(id))}));}));
+ const near=i=>new Set(S.plan.days.slice(Math.max(0,i-2),i+3).flatMap(d=>Object.values(d.m).flatMap(dishesOf)));
+ return spots.sort((a,b)=>b.c-a.c).slice(0,14).map(x=>{const e=x.d.m[x.k],nr=near(x.i);let top=null;options(x.d,x.k,x.n,cache).filter(([c,r])=>c<x.c&&!nr.has(r.id)).sort((a,b)=>a[0]-b[0]).slice(0,7).forEach(([,r])=>{x.d.m[x.k]=withDish(e,x.n,r.id);const s=base-costOf(S.plan,S.shop).sum;if(!top||s>top.s)top={s,r};});x.d.m[x.k]=e;return {...x,...top};}).filter(x=>x.s>=500).sort((a,b)=>b.s-a.s).slice(0,6);}
+function cheaperDlg(){const m=money(),l=savings();open('저렴한 요리 찾기',`<div class="stack"><p>${m.over>0?`예산보다 약 <b>${won(m.over)}</b> 넘어요.`:m.b?`이제 예산 안이에요. 약 <b>${won(-m.over)}</b> 남아요.`:''}</p><div>${l.map(x=>`<div class="li"><div><b>${esc(rec(x.id).name)} → ${esc(x.r.name)}</b><small>${md(x.d.date)} ${SLOT[x.k]} · 약 ${won(x.s)} 줄어요</small></div>${btn('cheap',[x.d.date,x.k,x.n,x.r.id].join('|'),'바꾸기','sm navy')}</div>`).join('')||'<p>더 저렴한 조합을 찾지 못했어요. 상차림을 줄이거나, 잠근 요리를 풀고 다시 짜 보세요.</p>'}</div><div class="row">${m.b?btn('refit','','예산에 맞춰 다시 짜기','sm pale'):''}</div></div>`);}
+const weeksOf=(P=S.plan)=>P?Math.ceil(P.days.length/7):0;
+/* 주차별 필요량. 집에 있는 재료는 이번 주(시작 전이면 첫 주)만 빼고, 쌀·김치는 내내 뺌. 두고 쓰는 재료는 앞 주에 산 묶음의 나머지를 이어 씀 */
+function shopWeeks(P=S.plan,shop=S.shop){
+ const out=[];if(!P)return out;const t=today(),now=Math.max(0,Math.floor(Math.round((D(t)-D(P.start))/864e5)/7)),left={},home={};const isHome=n=>home[n]??(home[n]=!!homeKey(n));const f0={};SORD.forEach(k=>f0[k]=eatK(k)/2);
+ for(let w=0;w<weeksOf(P);w++){const need={};
+  P.days.slice(w*7,w*7+7).forEach(d=>{if(d.date<t)return;SORD.forEach(k=>{const e=d.m[k];if(!e||e.done||e.skip)return;dishesOf(e).forEach((id,i)=>{const r=rec(id),f=forAdult(r,k)?S.opts.adults/2:f0[k];
    r.ings.forEach(g=>{if(i&&g.name==='쌀')return;const x=need[g.name]=need[g.name]||{need:0,u:ING[g.name]?.unit||g.u,for:new Set()};x.need+=isSeason(g.name)?0:g.qty*f;x.for.add(r.name);});});});});
-  const it={};for(const n in need){const x=need[n],ov=S.shop.ov[w+':'+n];let have,buy;
-   if(isSeason(n)){have=S.staples.includes(n)?1:0;buy=have?0:1;if(ov==='have')buy=0,have=1;if(ov==='buy')buy=1,have=0;}
-   else{const h=ov?ov==='have':!!homeKey(n)&&(w===now||KEEP.includes(n));have=h?x.need:0;buy=h?0:x.need;}
-   it[n]={name:n,need:x.need,have,buy,u:x.u,for:[...x.for]};}
+  const it={};for(const n in need){const x=need[n],ov=shop.ov[w+':'+n],sea=isSeason(n);let have=0,buy=0,rest=false;
+   if(sea){if(ov?ov==='have':S.staples.includes(n))have=1;else if(!ov&&left[n]){have=1;rest=true;}else{buy=1;left[n]=1;}}
+   else if(ov?ov==='have':isHome(n)&&(w===now||KEEP.includes(n)))have=x.need;
+   else{const pk=info(n).pack;have=ov?0:Math.min(left[n]||0,x.need);buy=x.need-have;if(have&&buy<pk*.08){buy=0;have=x.need;}rest=have>0;}
+   const y={name:n,need:x.need,have,buy,u:x.u,rest,for:[...x.for]};y.n=buy?packs(y).n:0;
+   if(!sea&&LASTS.has(n)&&!(have&&!rest))left[n]=buy?Math.max(0,packs(y).q-buy):Math.max(0,(left[n]||0)-x.need);
+   it[n]=y;}
+  for(const q in shop.rest||{}){const i=q.indexOf(":");if(+q.slice(0,i)===w)left[q.slice(i+1)]=shop.rest[q];} // 이미 산 묶음의 나머지
   out.push(it);}
  return out;
 }
 function shopView(w){const ws=shopWeeks();if(w!=='all')return Object.values(ws[w]||{}).map(x=>({...x,keys:[w+':'+x.name],ck:!!S.shop.ck[w+':'+x.name]}));
- const m={};ws.forEach((it,i)=>{for(const n in it){const x=it[n],y=m[n]=m[n]||{...x,need:0,have:0,buy:0,for:[],keys:[],bk:[]};y.need+=x.need;y.have+=x.have;y.buy=isSeason(n)?Math.max(y.buy,x.buy):y.buy+x.buy;y.for.push(...x.for);y.keys.push(i+':'+n);if(x.buy)y.bk.push(i+':'+n);}});
+ const m={};ws.forEach((it,i)=>{for(const n in it){const x=it[n],y=m[n]=m[n]||{...x,need:0,have:0,buy:0,n:0,for:[],keys:[],bk:[]};y.need+=x.need;y.have+=x.have;y.buy=isSeason(n)?Math.max(y.buy,x.buy):y.buy+x.buy;y.n=isSeason(n)?Math.max(y.n,x.n):y.n+x.n;y.for.push(...x.for);y.keys.push(i+':'+n);if(x.buy)y.bk.push(i+':'+n);}});
  return Object.values(m).map(x=>({...x,for:[...new Set(x.for)],ck:x.bk.length>0&&x.bk.every(k=>S.shop.ck[k])}));}
-function packs(x){const i=info(x.name,x.u);if(i.cat==='양념')return {n:1,label:i.plabel,q:1};if(!i.pack)return {n:0,label:fmt(x.buy,x.u),q:x.buy};const n=Math.max(1,Math.ceil((x.buy-i.pack*.08)/i.pack));return {n,label:/^\d*$/.test(i.plabel)?n:(['개','마리','모','봉'].includes(i.plabel)?`${n}${i.plabel}`:n===1?i.plabel:/^1\D/.test(i.plabel)?i.plabel.replace(/^1/,n):`${i.plabel} × ${n}`),q:n*i.pack};}
+const packLabel=(i,n)=>/^\d*$/.test(i.plabel)?n:(['개','마리','모','봉'].includes(i.plabel)?`${n}${i.plabel}`:n===1?i.plabel:/^1\D/.test(i.plabel)?i.plabel.replace(/^1/,n):`${i.plabel} × ${n}`);
+function packs(x){const i=info(x.name,x.u);if(i.cat==='양념')return {n:1,label:i.plabel,q:1};if(!i.pack)return {n:0,label:fmt(x.buy,x.u),q:x.buy};const n=x.n||Math.max(1,Math.ceil((x.buy-i.pack*.08)/i.pack));return {n,label:packLabel(i,n),q:n*i.pack};}
 const weekName=w=>{const a=S.plan.days[w*7].date,b=S.plan.days[Math.min(S.plan.days.length,w*7+7)-1].date;return a===b?md(a):`${md(a)}~${D(a).getMonth()===D(b).getMonth()?D(b).getDate()+'일':md(b)}`;};
 let shopW=null,shopTab='sort';
 function curWeek(){if(shopW!==null&&(shopW==='all'||shopW<weeksOf()))return shopW;const i=S.plan.days.findIndex(d=>d.date>=today());return shopW=Math.max(0,Math.floor(Math.max(0,i)/7));}
@@ -182,7 +243,7 @@ function mealSet(k){const c=conf(k),raw=S.opts.slots[k],n=mealCount(k);const sel
  <div><b class="h">상차림</b><div class="opt sm">${SETOK[k].map(t=>`<button data-act="mset" data-v="${k}|set|${t}" aria-pressed="${c.set===t}"><b>${setT(k,t)[0]}</b>${setT(k,t)[1]}</button>`).join('')}</div></div>
  <div><b class="h">어떤 음식이 좋아요?</b>${isKo(c)?'<p class="muted">국과 반찬을 차리는 한식 상으로 짜요.</p>':`<div class="chips">${sel('kinds','','아무거나',!c.kinds.length)}${KINDS[k].map(x=>sel('kinds',x,KIND[x],c.kinds.includes(x))).join('')}</div>`}</div>
  <p class="${n<4?'warn':'muted'}">${n?`고를 수 있는 ${isKo(c)?(c.set==='full'?'메인 요리':'국·찌개'):'요리'} ${n}가지${n<4&&S.opts.period>=7?'예요. 같은 요리가 자주 나올 수 있어요.':''}`:'이 조건에 맞는 요리가 없어요. 종류나 난이도를 넓혀 보세요.'}</p></section>`;}
-V.setup=(n='1')=>{n=+n||1;const o=S.opts;const names=['식구','재료','끼니·상차림','기간'];
+V.setup=(n='1')=>{n=+n||1;const o=S.opts;const names=['식구','재료','끼니·상차림','기간·예산'];
  const pr=`<ol class="prog">${names.map((t,i)=>`<li><a href="#/setup/${i+1}" class="${i+1===n?'on':i+1<n?'was':''}" ${i+1===n?'aria-current="step"':''}>${i+1}. ${t}</a></li>`).join('')}</ol>`;
  const stepper=(k,min)=>`<span class="step"><button data-act="count" data-v="${k}|-1" aria-label="줄이기" ${o[k]<=min?'disabled':''}>−</button><output>${o[k]}명</output><button data-act="count" data-v="${k}|1" aria-label="늘리기" ${o[k]>=10?'disabled':''}>+</button></span>`;
  let b='';
@@ -198,6 +259,7 @@ V.setup=(n='1')=>{n=+n||1;const o=S.opts;const names=['식구','재료','끼니�
  if(n>=4){
   b=`<section class="q"><h2>얼마 동안의 식단인가요?</h2><p>2주가 넘으면 장보기를 주마다 나눠 드려요.</p><div class="opt">${[[1,'1일','오늘 하루만'],[7,'1주','장 한 번에 딱'],[14,'2주','장 두 번으로'],[28,'1달','4주, 28일']].map(([k,t,s])=>`<button data-act="period" data-v="${k}" aria-pressed="${o.period===k}"><b>${t}</b>${s}</button>`).join('')}</div></section>
   <section class="q"><h2>시작하는 날</h2><input type="date" value="${o.start}" min="${today()}" data-ch="start" aria-label="시작하는 날" style="max-width:240px"></section>
+  <section class="q"><h2>장보기 예산이 있나요?</h2><p>고른 기간 전체의 장보기 비용이에요. 이미 집에 있는 재료와 외식은 빼고 생각해 주세요.</p><div class="row"><span class="row" style="flex-wrap:nowrap"><input type="number" min="0" max="1000" step="any" inputmode="decimal" data-in="budget" value="${o.budget||''}" placeholder="20" aria-label="장보기 예산, 만 원" style="width:120px"><b class="h" style="white-space:nowrap">만 원</b></span><div class="chips">${[10,20,30,50].map(x=>chip(o.budget===x,'bud',x,x+'만')).join('')}${chip(!o.budget,'bud',0,'예산 없이')}</div></div><div id="bud" class="budinfo" aria-live="polite">${budInfo()}</div></section>
   <section class="card stack" style="gap:8px"><p>어른 ${o.adults}명${o.kids?`, 아이 ${o.kids}명`:''} · 난이도 ${DIFF[o.diff]}까지</p>${SORD.filter(m=>o.meals.includes(m)).map(m=>{const c=conf(m),n=mealCount(m);return `<p><b>${SLOT[m]}</b>${whoT(m)} · ${setT(m,c.set)[0]} · ${isKo(c)?'한식':c.kinds.map(x=>KIND[x]).join(', ')||'아무거나'}${n?'':' <span class="tag hot">맞는 요리 없음</span>'}</p>`;}).join('')}${S.plan?'<p><b>지금 있는 식단은 새 식단으로 바뀌어요.</b> 요리일기는 그대로 남아요.</p>':''}</section>`;}
  return `<div class="wiz">${pr}${b}<div class="row between" style="margin-top:26px">${n>1?`<a class="btn pale" href="#/setup/${n-1}">이전</a>`:'<span></span>'}${n<4?`<a class="btn" href="#/setup/${n+1}">다음</a>`:btn('make','','식단 차리기')}</div></div>`;
 };
@@ -205,7 +267,7 @@ const adder=(k,ph,plain)=>`<form class="row" data-form="${k}" style="margin-top:
 let planW=null;
 V.plan=()=>{if(!S.plan)return none('아직 짜 둔 식단이 없어요','네 가지만 고르면 바로 식단이 나와요.');
  const W=weeksOf();if(planW===null||planW>=W){const i=S.plan.days.findIndex(d=>d.date>=today());planW=Math.max(0,Math.floor(Math.max(0,i)/7));}
- return `<div class="head"><div><h1>우리 집 식단표</h1><p>자물쇠를 채운 요리는 다시 짜도 그대로 남아요.</p></div><div class="row">${btn('remake','','잠그지 않은 것 다시 짜기','pale sm')}<a class="btn sm" href="#/shop">장보기로 가기</a></div></div>
+ return `<div class="head"><div><h1>우리 집 식단표</h1><p>자물쇠를 채운 요리는 다시 짜도 그대로 남아요.</p></div><div class="row">${btn('remake','','잠그지 않은 것 다시 짜기','pale sm')}<a class="btn sm" href="#/shop">장보기로 가기</a></div></div>${budgetBar()}
  ${W>1?`<div class="seg">${[...Array(W)].map((_,i)=>chip(planW===i,'planw',i,`${i+1}주차 ${weekName(i)}`)).join('')}</div>`:''}
  ${S.plan.days.slice(planW*7,planW*7+7).map(d=>`<section class="day"><div class="date ${d.date===today()?'now':''}"><b>${D(d.date).getDate()}</b><span>${D(d.date).getMonth()+1}월 ${DAY[D(d.date).getDay()]}요일</span></div><div class="meals">${SORD.filter(k=>d.m[k]).map(k=>mealCard(d,k)).join('')}</div></section>`).join('')}
  <div class="row" style="margin-top:22px"><a class="btn pale sm" href="#/setup/1">조건 바꿔 새로 짜기</a></div>`;};
@@ -220,13 +282,14 @@ V.shop=()=>{if(!S.plan)return none('장볼 식단이 아직 없어요','식단�
  const buy=L.filter(x=>x.buy>0),have=L.filter(x=>x.have>0||(x.buy===0));
  const amt=(q,x)=>isSeason(x.name)?'':fmt(q,x.u);
  let b;
- if(shopTab==='sort')b=`<div class="cols"><section class="card"><h2>사야 해요 <span class="muted">${buy.length}가지</span></h2>${by(buy).map(([c,l])=>`<h3 class="cat">${c}</h3>${l.map(x=>`<div class="li"><div><b>${esc(x.name)}</b> ${amt(x.buy,x)}<small>${x.have>0&&!isSeason(x.name)?'이번 주 것은 집에 있어요 · ':''}${esc(x.for.slice(0,3).join(', '))}${x.for.length>3?` 외 ${x.for.length-3}`:''}</small></div><button class="btn sm pale" data-act="own" data-v="${esc(x.name)}|have" aria-label="${esc(x.name)} 집에 있어요">집에 있어요</button></div>`).join('')}`).join('')||'<p style="margin-top:14px">살 것이 없어요. 냉장고가 든든하네요!</p>'}</section>
-  <section class="card"><h2>집에 있어요 <span class="muted">${have.length}가지</span></h2><p class="muted" style="margin-top:6px">양이 모자라면 ‘사야 해요’를 눌러 주세요.</p>${by(have).map(([c,l])=>`<h3 class="cat">${c}</h3>${l.map(x=>`<div class="li"><div><b>${esc(x.name)}</b><small>${isSeason(x.name)?'':`${fmt(x.need,x.u)} 필요해요`}</small></div><button class="btn sm pale" data-act="own" data-v="${esc(x.name)}|buy" aria-label="${esc(x.name)} 사야 해요">사야 해요</button></div>`).join('')}`).join('')||'<p style="margin-top:14px">아직 없어요. 왼쪽 목록에서 집에 있는 것을 옮겨 주세요.</p>'}</section></div><div class="row" style="justify-content:center;margin-top:28px">${btn('shoptab','list','장보기 리스트 만들기')}</div>`;
- else{const c=buy.filter(x=>x.ck).length;b=`<section class="receipt"><div class="t"><h2>장보기 리스트</h2><p class="muted">${w==='all'?'전체 기간':weekName(w)} · ${buy.length+S.shop.extra.length}가지</p></div>${by(buy).map(([k,l])=>`<h3 class="cat">${k}</h3>${l.map(x=>{const p=packs(x),i=info(x.name,x.u);return `<label class="ck"><input type="checkbox" data-ch="ck" data-v="${esc(x.name)}" ${x.ck?'checked':''}><span class="n">${esc(x.name)}${isSeason(x.name)||!i.pack?'':`<small>필요한 양 ${fmt(x.buy,x.u)}</small>`}</span><span class="p">${p.label}</span>${i.prep?`<a class="g noprint" href="#/prep/${i.prep}">손질법</a>`:'<span class="g"></span>'}</label>`;}).join('')}`).join('')}
-  ${S.shop.extra.length?`<h3 class="cat">직접 적은 것</h3>${S.shop.extra.map(x=>`<label class="ck"><input type="checkbox" data-ch="xck" data-v="${x.id}" ${x.ck?'checked':''}><span class="n">${esc(x.name)}</span><span></span><button class="mini noprint g" data-act="xdel" data-v="${x.id}" aria-label="${esc(x.name)} 지우기">${icon('x')}</button></label>`).join('')}`:''}
+ if(shopTab==='sort')b=`<div class="cols"><section class="card"><h2>사야 해요 <span class="muted">${buy.length}가지</span></h2>${by(buy).map(([c,l])=>`<h3 class="cat">${c}</h3>${l.map(x=>`<div class="li"><div><b>${esc(x.name)}</b> ${amt(x.buy,x)}<small>${wonOf(x)===null?'':`약 ${won(wonOf(x))} · `}${x.have>0&&!isSeason(x.name)?(w==='all'?'일부는 집에 있어요 · ':'앞 주에 남은 것과 합쳐서 · '):''}${esc(x.for.slice(0,3).join(', '))}${x.for.length>3?` 외 ${x.for.length-3}`:''}</small></div><button class="btn sm pale" data-act="own" data-v="${esc(x.name)}|have" aria-label="${esc(x.name)} 집에 있어요">집에 있어요</button></div>`).join('')}`).join('')||'<p style="margin-top:14px">살 것이 없어요. 냉장고가 든든하네요!</p>'}</section>
+  <section class="card"><h2>집에 있어요 <span class="muted">${have.length}가지</span></h2><p class="muted" style="margin-top:6px">양이 모자라면 ‘사야 해요’를 눌러 주세요.</p>${by(have).map(([c,l])=>`<h3 class="cat">${c}</h3>${l.map(x=>`<div class="li"><div><b>${esc(x.name)}</b><small>${x.rest?'앞 주에 산 것을 이어 써요':isSeason(x.name)?'':`${fmt(x.need,x.u)} 필요해요`}</small></div><button class="btn sm pale" data-act="own" data-v="${esc(x.name)}|buy" aria-label="${esc(x.name)} 사야 해요">사야 해요</button></div>`).join('')}`).join('')||'<p style="margin-top:14px">아직 없어요. 왼쪽 목록에서 집에 있는 것을 옮겨 주세요.</p>'}</section></div><div class="row" style="justify-content:center;margin-top:28px">${btn('shoptab','list','장보기 리스트 만들기')}</div>`;
+ else{const c=buy.filter(x=>x.ck).length+S.shop.extra.filter(x=>x.ck).length;b=`<section class="receipt"><div class="t"><h2>장보기 리스트</h2><p class="muted">${w==='all'?'전체 기간':weekName(w)} · ${buy.length+S.shop.extra.length}가지</p></div>${by(buy).map(([k,l])=>`<h3 class="cat">${k}</h3>${l.map(x=>{const p=packs(x),i=info(x.name,x.u);return `<label class="ck"><input type="checkbox" data-ch="ck" data-v="${esc(x.name)}" ${x.ck?'checked':''}><span class="n">${esc(x.name)}${isSeason(x.name)||!i.pack?'':`<small>필요한 양 ${fmt(x.buy,x.u)}</small>`}</span><span class="p">${p.label}<button class="won" data-act="price" data-v="${esc(x.name)}" aria-label="${esc(x.name)} 가격 고치기">${wonOf(x)===null?'가격 적기':won(wonOf(x))}</button></span>${i.prep?`<a class="g noprint" href="#/prep/${i.prep}">손질법</a>`:'<span class="g"></span>'}</label>`;}).join('')}`).join('')}
+  ${S.shop.extra.length?`<h3 class="cat">직접 적은 것</h3>${S.shop.extra.map(x=>`<label class="ck"><input type="checkbox" data-ch="xck" data-v="${x.id}" ${x.ck?'checked':''}><span class="n">${esc(x.name)}</span><span class="p"><button class="won" data-act="price" data-v="x:${x.id}" aria-label="${esc(x.name)} 가격 적기">${x.won?won(x.won):'가격 적기'}</button></span><button class="mini noprint g" data-act="xdel" data-v="${x.id}" aria-label="${esc(x.name)} 지우기">${icon('x')}</button></label>`).join('')}`:''}
+  ${(()=>{const s=l=>l.reduce((a,x)=>a+(wonOf(x)||0),0),ex=S.shop.extra,all=s(buy)+extraWon(S.shop),ck=s(buy.filter(x=>x.ck))+ex.reduce((a,x)=>a+(x.ck&&x.won||0),0);return `<div class="total"><div><span>예상 합계</span><b>${won(all)}</b></div>${ck?`<div><span>담은 것</span><b>${won(ck)}</b></div>`:''}<p class="muted noprint">가격을 누르면 실제 가격으로 고칠 수 있어요. 다음 식단에도 그 가격을 써요.</p></div>`;})()}
   <form class="row noprint" data-form="extra" style="margin-top:18px;flex-wrap:nowrap"><input type="text" name="t" placeholder="더 살 것 적기 (예: 주방세제)" aria-label="더 살 것"><button class="btn sm navy" style="flex:none">넣기</button></form>
   <div class="stack noprint" style="margin-top:22px;gap:10px">${c?btn('bought','',`담은 ${c}가지 집 재료로 옮기기`):'<p class="muted" style="text-align:center">담은 것에 표시하면 집 재료로 한 번에 옮길 수 있어요.</p>'}<div class="row" style="justify-content:center">${btn('share','','보내기·복사','pale sm')}${btn('print','','인쇄하기','pale sm')}</div></div></section>`;}
- return `<div class="head noprint"><div><h1>장보기</h1><p>지난 날짜와 이미 만든 요리의 재료는 빼고 계산했어요.</p></div><div class="chips">${chip(shopTab==='sort','shoptab','sort','재료 나누기')}${chip(shopTab==='list','shoptab','list','장보기 리스트')}</div></div>${W>1?`<div class="seg noprint">${[...Array(W)].map((_,i)=>chip(w===i,'shopw',i,`${i+1}주차 ${weekName(i)}`)).join('')}${chip(w==='all','shopw','all','전체')}</div>`:''}${b}`;
+ return `<div class="head noprint"><div><h1>장보기</h1><p>지난 날짜와 이미 만든 요리의 재료는 빼고 계산했어요.</p></div><div class="chips">${chip(shopTab==='sort','shoptab','sort','재료 나누기')}${chip(shopTab==='list','shoptab','list','장보기 리스트')}</div></div>${W>1?`<div class="seg noprint">${[...Array(W)].map((_,i)=>chip(w===i,'shopw',i,`${i+1}주차 ${weekName(i)}`)).join('')}${chip(w==='all','shopw','all','전체')}</div>`:''}${budgetBar()}${b}`;
 };
 let calcQ={};
 V.prep=(id)=>{const g=PREP.find(p=>p.id===id);
@@ -305,7 +368,10 @@ const A={
  urgent(v){S.pantry[v].urgent=!S.pantry[v].urgent;},padd(v){if(S.pantry[v])delete S.pantry[v];else addPantry(v);},
  meal(v){if(S.opts.meals.length===1&&S.opts.meals[0]===v)return toast('끼니는 하나 이상 골라 주세요.');tog(S.opts.meals,v);},
  diff(v){S.opts.diff=+v;},period(v){S.opts.period=+v;},
- make(){planW=null;shopW=null;shopTab='sort';buildPlan(false);const miss=S.plan.days.some(d=>Object.values(d.m).some(e=>!e.r));toast(miss?'조건에 맞는 요리가 없는 끼니가 있어요. 조건을 조금 넓혀 보세요.':'식단이 나왔어요!');go('#/plan');return 1;},
+ bud(v){S.opts.budget=+v;},budget(){const b=S.plan.budget||'';open('예산 고치기',`<form class="stack" data-form="budget"><label class="f">이 식단의 장보기 예산 (만 원)<input type="number" name="b" min="0" max="1000" step="any" inputmode="decimal" value="${b}" placeholder="비우면 예산 없이"></label><label class="f">지금까지 쓴 돈 (원)<input type="number" name="p" min="0" step="any" inputmode="numeric" value="${Math.round(S.plan.paid||0)}"></label><p class="muted">산 것을 집 재료로 옮기면 쓴 돈이 저절로 쌓여요. 영수증과 다르면 고쳐 주세요.</p><button class="btn">저장하기</button></form>`);return 1;},
+ cheaper(){cheaperDlg();return 1;},cheap(v){const [d,k,n,id]=v.split('|'),s=slot([d,k,n].join('|'));s.d.m[k]=withDish(s.e,s.n,id);save();render();cheaperDlg();return 1;},refit(){dlg.close();return A.remake();},
+ price(v){const x=v.startsWith('x:')&&S.shop.extra.find(e=>e.id===v.slice(2)),i=x?null:info(v),cur=x?x.won:priceOf(v);open('가격 고치기',`<form class="stack" data-form="price" data-v="${esc(v)}"><label class="f">${esc(x?x.name:v)}${!x&&i.pack&&packLabel(i,1)!==1?` ${packLabel(i,1)}${/\d(kg|g|ml)/.test(i.plabel)||!['g','ml'].includes(i.unit)||i.cat==='양념'?'':` (${fmt(i.pack,i.unit)})`}`:''} 가격 (원)<input type="number" name="w" min="0" step="any" inputmode="numeric" value="${cur??''}" required></label><div class="row between"><button class="btn">저장하기</button>${!x&&S.prices[v]!==undefined&&PRICE[v]?btn('pricedef',v,`어림값 ${won(PRICE[v])}으로`,'pale sm'):''}</div></form>`);return 1;},pricedef(v){delete S.prices[v];dlg.close();},
+ make(){planW=null;shopW=null;shopTab='sort';buildPlan(false);const miss=S.plan.days.some(d=>Object.values(d.m).some(e=>!e.r));const over=money().over;toast(miss?'조건에 맞는 요리가 없는 끼니가 있어요. 조건을 조금 넓혀 보세요.':over>0?`가장 아껴 짰지만 예산보다 약 ${won(over)} 넘어요.`:S.plan.budget?'예산에 맞춰 식단을 짰어요!':'식단이 나왔어요!');go('#/plan');return 1;},
  remake(){if(Object.keys(S.shop.ck).length&&!confirm('식단을 다시 짜면 장보기 표시가 지워져요. 계속할까요?'))return 1;buildPlan(true);toast('다시 짰어요.');},
  planw(v){planW=+v;},lock(v){const e=slot(v).e;e.lock=!e.lock;},swap(v){swapDlg(v);return 1;},
  choose(v){const s=slot(sw),r=rec(v),l=[...(s.e.sides||[])],more=s.n>l.length;if(s.n)l[s.n-1]=v;s.d.m[s.k]={r:s.n?s.e.r:v,lock:true,...(l.length?{sides:l}:{})};dlg.close();toast(more?`${r.name}도 함께 차려요.`:`${r.name}(으)로 바꿨어요.`);},
@@ -313,9 +379,9 @@ const A={
  cooked(v){const s=slot(v);writeDlg(entryFrom(s.d.date>today()?today():s.d.date,s.k,rec(s.e.r)));dr.slot=v;return 1;},
  shoptab(v){shopTab=v;if(v==='list')scrollTo(0,0);},shopw(v){shopW=v==='all'?v:+v;},
  own(v){const i=v.lastIndexOf('|'),n=v.slice(0,i),t=v.slice(i+1);const x=shopView(curWeek()).find(y=>y.name===n);x.keys.forEach(k=>{S.shop.ov[k]=t;delete S.shop.ck[k];});},
- bought(){const l=shopView(curWeek()).filter(x=>x.buy>0&&x.ck);l.forEach(x=>{x.keys.forEach(k=>{delete S.shop.ck[k];if(S.shop.ov[k]==='buy')delete S.shop.ov[k];});if(isSeason(x.name)){if(!S.staples.includes(x.name))S.staples.push(x.name);return;}x.keys.forEach(k=>S.shop.ov[k]='have');if(!homeKey(x.name))S.pantry[x.name]={};});toast(`${l.length}가지를 집 재료에 넣었어요. 이제 손질해 볼까요?`);},
+ bought(){const l=shopView(curWeek()).filter(x=>x.buy>0&&x.ck),cw=curWeek();S.shop.rest=S.shop.rest||{};S.plan.paid=(S.plan.paid||0)+l.reduce((a,x)=>a+(wonOf(x)||0),0);l.forEach(x=>{if(cw!=='all'&&LASTS.has(x.name))S.shop.rest[cw+':'+x.name]=Math.max(0,packs(x).q-x.buy);x.keys.forEach(k=>{delete S.shop.ck[k];if(S.shop.ov[k]==='buy')delete S.shop.ov[k];});if(isSeason(x.name)){if(!S.staples.includes(x.name))S.staples.push(x.name);return;}x.keys.forEach(k=>S.shop.ov[k]='have');if(!homeKey(x.name))S.pantry[x.name]={};});const ex=S.shop.extra.filter(x=>x.ck);S.plan.paid+=ex.reduce((a,x)=>a+(x.won||0),0);S.shop.extra=S.shop.extra.filter(x=>!x.ck);toast(`${l.length+ex.length}가지를 장바구니에서 옮겼어요. 이제 손질해 볼까요?`);},
  xdel(v){S.shop.extra=S.shop.extra.filter(x=>x.id!==v);},print(){window.print();return 1;},
- async share(){const w=curWeek(),l=shopView(w).filter(x=>x.buy>0&&!x.ck);const t=`장보기 (${w==='all'?'전체':weekName(w)})\n`+CATS.map(c=>{const g=l.filter(x=>info(x.name,x.u).cat===c);return g.length?`\n[${c}]\n`+g.map(x=>`- ${x.name} ${packs(x).label}`).join('\n')+'\n':'';}).join('')+(S.shop.extra.filter(x=>!x.ck).length?'\n[그 밖에]\n'+S.shop.extra.filter(x=>!x.ck).map(x=>'- '+x.name).join('\n'):'');
+ async share(){const w=curWeek(),l=shopView(w).filter(x=>x.buy>0&&!x.ck);const t=`장보기 (${w==='all'?'전체':weekName(w)})\n`+CATS.map(c=>{const g=l.filter(x=>info(x.name,x.u).cat===c);return g.length?`\n[${c}]\n`+g.map(x=>`- ${x.name} ${packs(x).label}`).join('\n')+'\n':'';}).join('')+(S.shop.extra.filter(x=>!x.ck).length?'\n[그 밖에]\n'+S.shop.extra.filter(x=>!x.ck).map(x=>'- '+x.name).join('\n'):'')+`\n\n예상 합계 약 ${won(l.reduce((a,x)=>a+(wonOf(x)||0),0)+S.shop.extra.reduce((a,x)=>a+(x.ck?0:x.won||0),0))}`;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){try{await navigator.share({text:t});return 1;}catch(e){if(e.name==='AbortError')return 1;}}
   try{await navigator.clipboard.writeText(t);toast('장보기 목록을 복사했어요.');}catch(e){open('장보기 목록',`<textarea rows="14" readonly>${esc(t)}</textarea>`);}return 1;},
  rm(v){rq.m=v;},re(){rq.e=!rq.e;},serv(v){serv=Math.max(1,Math.min(50,serv+ +v));},
@@ -338,17 +404,19 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]
 document.addEventListener('change',async e=>{const t=e.target,k=t.dataset.ch,v=t.dataset.v;if(!k)return;
  if(k==='start'){if(t.value>=today())S.opts.start=t.value;save();render();}
  if(k==='ck'){const x=shopView(curWeek()).find(y=>y.name===v);(x.bk||x.keys).forEach(q=>{if(t.checked)S.shop.ck[q]=1;else delete S.shop.ck[q];});save();const y=scrollY;render();scrollTo(0,y);$(`[data-ch="ck"][data-v="${CSS.escape(v)}"]`)?.focus({preventScroll:true});}
- if(k==='xck'){S.shop.extra.find(x=>x.id===v).ck=t.checked;save();}
+ if(k==='xck'){S.shop.extra.find(x=>x.id===v).ck=t.checked;save();const y=scrollY;render();scrollTo(0,y);$(`[data-ch="xck"][data-v="${v}"]`)?.focus({preventScroll:true});}
  if(k==='files'){const cur=dr;navigator.storage?.persist?.();for(const f of [...t.files]){const vid=f.type.startsWith('video/');if(!vid&&!f.type.startsWith('image/'))continue;if(vid&&f.size>2e8){toast('영상은 200MB까지 넣을 수 있어요.');continue;}try{const b=await shrink(f),id=uid();await media('readwrite',s=>s.put(b,id));if(cur!==dr||cur.saved||!dlg.open){dropMedia([id]);continue;}cur.media.push({id,t:vid?'vid':'img'});cur.added.push(id);}catch(err){toast('저장 공간이 부족해 파일을 넣지 못했어요.');}}t.value='';if(cur===dr&&$('#thumbs')){$('#thumbs').innerHTML=thumbs();hydrate($('#thumbs'));}}
  if(k==='import'&&t.files[0]){try{const j=JSON.parse(await t.files[0].text());if(j.app!=='kimchi-diner'||!j.state?.opts)throw 0;if(!confirm('지금 기록을 백업 파일 내용으로 바꿀까요?'))return;for(const id in j.media){const b=await (await fetch(j.media[id])).blob();await media('readwrite',s=>s.put(b,id));}S=load(j.state);planW=shopW=null;save();dlg.close();render();toast('복원했어요.');}catch(err){toast('김치 다이너 백업 파일이 아니에요.');}}
 });
-document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(k==='rsearch'){rq.t=t.value;$('#rgrid').innerHTML=rgrid();}
+document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(k==='budget'){S.opts.budget=Math.min(1000,Math.max(0,+t.value||0));save();$('#bud').innerHTML=budInfo();document.querySelectorAll('[data-act="bud"]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===S.opts.budget));}if(k==='rsearch'){rq.t=t.value;$('#rgrid').innerHTML=rgrid();}
  if(k==='calc'){calcQ[t.dataset.v]=t.value;$('#calc').innerHTML=calc(PREP.find(p=>p.id===t.dataset.v));}
  if(k==='ssearch'){const q=t.value.replace(/ /g,''),s=slot(sw);$('#pick').innerHTML=picks(recipes().filter(r=>q?r.name.replace(/ /g,'').includes(q):pool(s.k,swRole(s),spiceTop(s.k)).includes(r)).slice(0,16));}});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const g=n=>(f.elements[n]?.value||'').trim(),t=g('t');
  if(k==='likeAdd'&&t&&!S.opts.likes.includes(t))S.opts.likes.push(t);if(k==='stapleAdd'&&t){if(info(t).cat!=='양념')S.seasons.push(t);if(!S.staples.includes(t))S.staples.push(t);}
  if(k==='avoidAdd'&&t&&!S.opts.avoid.includes(t))S.opts.avoid.push(t);if(k==='pantryAdd')addPantry(t);if(k==='extra'&&t)S.shop.extra.push({id:uid(),name:t});
  if(k==='link'){const u=goodUrl(t);if(!u)return toast('링크 주소를 다시 확인해 주세요.');(S.links[f.dataset.v]=S.links[f.dataset.v]||[]).unshift(u);toast(/instagram\.com\/share\//.test(u)?'저장했어요. 이 공유 링크는 버튼으로만 열려요. 화면에 바로 보이게 하려면 링크를 연 뒤 주소창의 /reel/ 또는 /p/ 주소를 넣어 주세요.':'레시피에 저장했어요.');}
+ if(k==='budget'){S.plan.budget=S.opts.budget=Math.min(1000,Math.max(0,+g('b')||0));S.plan.paid=Math.max(0,+g('p')||0);dlg.close();toast(S.plan.budget?'예산을 저장했어요.':'예산 없이 볼게요.');}
+ if(k==='price'){const v=f.dataset.v,w=Math.max(0,+g('w')||0);if(v.startsWith('x:'))S.shop.extra.find(x=>x.id===v.slice(2)).won=w;else S.prices[v]=w;dlg.close();toast('가격을 고쳤어요.');}
  if(k==='addto'){const d=S.plan.days.find(x=>x.date===g('d')),m=g('k'),R=roleOf(rec(f.dataset.v)),e=d.m[m];if(e?.r&&(R==='side'||R==='light')){e.sides=[...(e.sides||[]).filter(x=>x!==f.dataset.v),f.dataset.v];e.lock=true;}else d.m[m]={r:f.dataset.v,lock:true};if(!S.plan.meals.includes(m))S.plan.meals=SORD.filter(x=>x===m||S.plan.meals.includes(x));dlg.close();toast('식단에 넣었어요. 장보기에도 반영됐어요.');}
  if(k==='custom'){const ms=[...f.querySelectorAll('[name=m]:checked')].map(x=>x.value);if(!ms.length)return toast('언제 먹는 요리인지 하나 이상 골라 주세요.');const raw=g('url'),u=raw?goodUrl(raw):'';if(raw&&!u)return toast('링크 주소를 다시 확인해 주세요.');
   const ings=g('ings').split(/[\n,]/).map(s=>s.trim()).filter(Boolean).map(s=>{s=s.replace(/(\d+)\s*\/\s*(\d+)/,(_,a,b)=>+b?String(Math.round(a/b*100)/100):a).replace(/반\s*(?=[개모대봉캔통마줌장]\S*$)/,'0.5');const m=s.match(/^(.+?)\s*([\d.]+)\s*(kg|[^\d\s]*)$/i);if(!m)return {name:s.replace(/\s*(약간|조금)$/,''),qty:0,u:'약간'};let n=m[1].trim(),q=+m[2]||0,un=m[3];if(/^kg$/i.test(un)){q*=1000;un='g';}const c=ING[n];if(c&&c.cat!=='양념'){un=un||c.unit;if(un!==c.unit){if(un===c.plabel||un==='팩'||un==='봉지'){q*=c.pack;un=c.unit;}else n=`${n} (${un})`;}}return {name:n,qty:q,u:un||'개'};});
