@@ -1462,10 +1462,7 @@ button.md-c.drop{opacity:.75}
 .md-m .nums{margin:0;flex:1 1 100%}
 .rep-n{display:flex;align-items:center;gap:8px;font-weight:600}
 .rep-n .pseg{padding:3px}.rep-n .pseg button{height:30px;padding:0 11px}
-.rep-n .stp{display:flex;align-items:center}
-.rep-n .stp button{width:36px;height:36px;border-radius:50%;background:var(--page);font-size:18px;font-weight:600}
-.rep-n .stp button:hover{background:#e5e8ec}
-.rep-n .stp b{min-width:44px;text-align:center}
+.rep-n input[type=number],.rep-n input[type=text]{width:74px;flex:none;margin:0;padding:0 10px}.rep-n input[type=text]{width:92px}
 .md-r .su-foot{margin-top:auto}
 .md-r .su-err{margin-top:6px}
 .su-box.wide.two{max-width:1160px;margin-top:92px;margin-bottom:0;padding:24px 32px}
@@ -1584,7 +1581,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .md-w .md.goals .md-c{padding-top:22px}.md-w .md.goals .md-c.mid{padding-top:6px}
   .md-c>.md-n{left:6px;top:6px}
   .md-w .cats button{height:40px;padding:0 13px}
-  .rep-n{flex-wrap:wrap}.rep-n .pseg button,.rep-n .stp button{height:40px;min-width:40px}
+  .rep-n{flex-wrap:wrap}.rep-n .pseg button{height:40px;min-width:40px}
   .su-box.wide.two{margin-top:96px;padding:24px 18px calc(28px + env(safe-area-inset-bottom))}
   .md-ed{scroll-margin-top:16px;padding-top:4px}
   .md.sm .md-c{padding:7px 6px}
@@ -4141,7 +4138,7 @@ function renderRep(){
       steps:[{t, n, from, to, done}] (3개월씩 네 단계), log:[{id, d, v, by}], cheer:[pid], by, created, updated}
      가족의 한 문장: {id:'say-fam', lv:'say', title}
    나만 보는 목표·나의 한 문장은 가족 기록과 따로, 내 계정에만 저장 (mine, 006 SQL) */
-const MODES = {done:['한 번에 이루기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
+const MODES = {done:['완료로 세기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
 const NAV = [['today', '오늘', '<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4.6 6.6l1.5 1.5M19.4 6.6l-1.5 1.5M3 20h18"/>'], ['goal', '목표', '<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'],
   ['cal', '캘린더', '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'], ['rec', '기록', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>']];
 Object.assign(ui, {scr:'today', heroMode:'today', stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
@@ -4519,23 +4516,30 @@ function saveHb(){
 }
 
 /* 목표 추가·고치기 창 */
-const REP = {d:['하루', 365], w:['주', 52], m:['월', 12], y:['연', 1]}, isRep = g => g.mode === 'count' && !!g.rep;
-const repTxt = g => `${REP[g.rep.per][0]} ${g.rep.n}회`;
-const modeTxt = g => isRep(g) ? repTxt(g) : MODES[g.mode][0];
+const REP = {d:['하루', 365], w:['주', 52], m:['월', 12], y:['연', 1]}, isRep = g => g.mode === 'count' && !!g.rep && g.rep.per !== 'y'; // '연'은 1년 전체 횟수라 target 만 씀
+const repTxt = g => `${REP[g.rep.per][0]} ${nf(g.rep.n)}${g.unit || '회'}`;
+const modeTxt = g => isRep(g) ? esc(repTxt(g)) : g.mode === 'count' ? `연 ${nf(g.target)}${esc(g.unit || '회')}` : MODES[g.mode][0];
 function repNow(g){ // 이번 주기에 한 횟수
   const d = parse(TODAY), p = g.rep.per, a = p === 'd' ? TODAY : p === 'w' ? shiftDay(TODAY, -d.getDay()) : p === 'm' ? TODAY.slice(0, 7) + '-01' : g.from;
-  return `${{d:'오늘', w:'이번 주', m:'이번 달', y:'올해'}[p]} ${nf((g.log || []).filter(x => x.d >= a && x.d <= TODAY).reduce((t, x) => t + (+x.v || 0), 0) + (g.auto ? goalHits(g, a) : 0))} / ${g.rep.n}회`;
+  return `${{d:'오늘', w:'이번 주', m:'이번 달', y:'올해'}[p]} ${nf((g.log || []).filter(x => x.d >= a && x.d <= TODAY).reduce((t, x) => t + (+x.v || 0), 0) + (g.auto ? goalHits(g, a) : 0))} / ${nf(g.rep.n)}${esc(g.unit || '회')}`;
 }
-function modeSeg(g, attr){ // 숫자로 세기·전체 횟수는 예전에 그렇게 정한 목표에만 보임
-  const cur = isRep(g) ? 'rep' : g.mode; if (cur === 'num' || cur === 'count') g.oldMode = cur;
-  return `<div class="opts">${[['done', '한 번에 이루기'], ['rep', '반복하기'], ...(g.oldMode ? [[g.oldMode, MODES[g.oldMode][0]]] : [])].map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" ${attr} data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+function modeSeg(g, attr){ // 숫자로 세기는 예전에 그렇게 정한 목표에만 보임
+  if (g.mode === 'num') g.oldNum = true;
+  return `<div class="opts">${['done', 'count', ...(g.oldNum ? ['num'] : [])].map(k => `<button type="button" class="${g.mode === k ? 'on' : ''}" ${attr} data-v="${k}" aria-pressed="${g.mode === k}">${MODES[k][0]}</button>`).join('')}</div>`;
 }
-function setMode(g, v){ g.mode = v === 'rep' ? 'count' : v; g.rep = v === 'rep' ? {per:'m', n:1} : null; }
-function setRep(g, b){ if (b.dataset.p) g.rep.per = b.dataset.p; else g.rep.n = Math.max(1, Math.min(99, g.rep.n + +b.dataset.n)); }
-const numRow = (g, at, rep) => g.mode === 'done' ? '' : isRep(g) ? `<div class="rep-n"><div class="pseg gray" role="group" aria-label="반복하는 기간">${Object.entries(REP).map(([k, [l]]) => `<button type="button" class="${g.rep.per === k ? 'on' : ''}" ${rep} data-p="${k}" aria-pressed="${g.rep.per === k}">${l}</button>`).join('')}</div><div class="stp"><button type="button" ${rep} data-n="-1" aria-label="한 번 줄이기">−</button><b>${g.rep.n}회</b><button type="button" ${rep} data-n="1" aria-label="한 번 늘리기">＋</button></div></div>` : `<div class="nums">${g.mode === 'num' ? `<div><small>지금 숫자</small><input type="number" step="any" ${at('start')} value="${esc(g.start ?? '')}" aria-label="지금 숫자"></div>` : ''}<div><small>목표</small><input type="number" step="any" ${at('target')} value="${esc(g.target ?? '')}" aria-label="목표 숫자"></div><div><small>단위</small><input type="text" maxlength="6" ${at('unit')} value="${esc(g.unit ?? '')}" placeholder="${g.mode === 'num' ? 'kg' : '회'}" aria-label="단위"></div></div>`;
+function setMode(g, v){ g.mode = v; if (v !== 'count') g.rep = null; }
+function setRep(g, b){ const n = isRep(g) ? g.rep.n : g.target; if (b.dataset.p === 'y'){ g.rep = null; g.target = n; } else g.rep = {per:b.dataset.p, n}; } // 기간을 바꿔도 적은 숫자는 그대로
+function yearRep(g){ if (g.rep?.per === 'y'){ g.target = g.rep.n; g.rep = null; } return g; }
+function numRow(g, at, rep){
+  if (g.mode === 'done') return '';
+  const unit = ph => `<input type="text" maxlength="6" ${at('unit')} value="${esc(g.unit ?? '')}" placeholder="${ph}" aria-label="단위">`;
+  if (g.mode === 'num') return `<div class="nums"><div><small>지금 숫자</small><input type="number" step="any" ${at('start')} value="${esc(g.start ?? '')}" aria-label="지금 숫자"></div><div><small>목표</small><input type="number" step="any" ${at('target')} value="${esc(g.target ?? '')}" aria-label="목표 숫자"></div><div><small>단위</small>${unit('kg')}</div></div>`;
+  const per = isRep(g) ? g.rep.per : 'y'; if (per === 'w') g.oldW = true; // '주'는 전에 고른 목표에만 보임
+  return `<div class="rep-n"><div class="pseg gray" role="group" aria-label="세는 기간">${[['y', '연'], ['m', '월'], ...(g.oldW ? [['w', '주']] : []), ['d', '일']].map(([k, l]) => `<button type="button" class="${per === k ? 'on' : ''}" ${rep} data-p="${k}" aria-pressed="${per === k}">${l}</button>`).join('')}</div><input type="number" step="any" min="0" inputmode="decimal" ${at(isRep(g) ? 'rep.n' : 'target')} value="${esc((isRep(g) ? g.rep.n : g.target) || '')}" placeholder="횟수" aria-label="목표 횟수">${unit('권, 장, 개')}</div>`;
+}
 function openGm(id, tab){
   const g = id && getGoal(id), scope = tab === 'fam' ? 'fam' : 'me', grp = /^grp-/.test(tab || '') ? tab : '';
-  ui.gm = g ? JSON.parse(JSON.stringify(g)) : {scope, grp, open:false, title:'', cat:'', acts:[], mode:'done', unit:'', start:'', target:'', from:defFrom(), steps:makeSteps(defFrom())}; ui.gm.acts = Array.from({length:8}, (_, i) => ui.gm.acts?.[i] || '');
+  ui.gm = g ? JSON.parse(JSON.stringify(g)) : {scope, grp, open:false, title:'', cat:'', acts:[], mode:'done', unit:'', start:'', target:'', from:defFrom(), steps:makeSteps(defFrom())}; yearRep(ui.gm).acts = Array.from({length:8}, (_, i) => ui.gm.acts?.[i] || '');
   renderGm(); $('gmModal').hidden = false; if (!g) setTimeout(() => $('gmBody').querySelector('input')?.focus(), 30);
 }
 function renderGm(msg = ''){
@@ -4543,15 +4547,15 @@ function renderGm(msg = ''){
   $('gmTitle').textContent = (g.scope === 'fam' ? famName() + ' 목표' : g.grp && mine().goals[g.grp] ? mine().goals[g.grp].title + ' 목표' : '나의 목표') + (g.id ? ' 고치기' : ' 추가'); $('gmDel').style.visibility = g.id ? 'visible' : 'hidden';
   $('gmBody').innerHTML = `<label class="l" for="gmT">목표</label><input type="text" id="gmT" maxlength="50" ${at('title')} value="${esc(g.title)}" placeholder="${esc((CATS[g.cat] || CATS['독서'])[1])}"><label class="l">카테고리</label>${catPick(g, 'data-h="gmCat"')}
     ${g.scope === 'me' && !g.grp ? `<label class="l">누가 볼 수 있나요?</label><div class="opts"><button type="button" class="${g.open ? '' : 'on'}" data-h="gmOpen" data-v="">나만 보기</button><button type="button" class="${g.open ? 'on' : ''}" data-h="gmOpen" data-v="1">가족에게 공개</button></div>${g.open ? '' : `<p class="hnote">${priv.on ? '내 계정에 저장돼요. 가족에게는 보이지 않아요.' : '나만 보는 목표는 지금 이 기기에만 저장돼요.'}</p>`}` : ''}
-    <label class="l">어떻게 셀까요?</label>${modeSeg(g, 'data-h="gmMode"')}<p class="hnote" style="margin-bottom:8px">${isRep(g) ? '한 번 할 때마다 목표 화면에서 ＋1을 눌러요' : MODES[g.mode][1]}</p>${numRow(g, at, 'data-h="gmRep"')}${g.mode === 'count' ? `<label class="toggle" style="margin-top:10px"><input type="checkbox" data-gmauto ${g.auto ? 'checked' : ''}> 이어 둔 할 일·습관을 체크할 때도 1씩 올리기</label>` : ''}
+    <label class="l">어떻게 셀까요?</label>${modeSeg(g, 'data-h="gmMode"')}<p class="hnote" style="margin-bottom:8px">${MODES[g.mode][1]}</p>${numRow(g, at, 'data-h="gmRep"')}${g.mode === 'count' ? `<label class="toggle" style="margin-top:10px"><input type="checkbox" data-gmauto ${g.auto ? 'checked' : ''}> 이어 둔 할 일·습관을 체크할 때도 1씩 올리기</label>` : ''}
     <label class="l" for="gmF">시작하는 날</label><input type="date" id="gmF" ${at('from')} value="${g.from}"><p class="hnote">시작한 날부터 1년 동안의 목표예요.</p>
     <label class="l">3개월마다 어디까지 갈까요?</label>${g.steps.map((s, i) => `<div class="st4 ${g.mode === 'done' || isRep(g) ? 'no' : ''}"><span>${fmtMon(s.from)} ~ ${fmtMon(s.to)}</span><input type="text" maxlength="60" data-gs="${i}.t" value="${esc(s.t || '')}" placeholder="${i ? '나중에 적어도 돼요' : '첫 3개월에 할 일'}" aria-label="${i + 1}번째 3개월">${g.mode === 'done' || isRep(g) ? '' : `<input type="number" step="any" data-gs="${i}.n" value="${esc(s.n ?? '')}" placeholder="${+g.target ? nf(stepN(g, i)) : '숫자'}" aria-label="${i + 1}번째 3개월 목표 숫자">`}</div>`).join('')}
     <label class="l">이 목표를 위해 할 일 8가지 <span>안 채워도 돼요</span></label>${actsGrid(g, i => `data-ga="${i}"`)}
     <div class="su-err">${msg}</div>`;
 }
-const goalBad = g => !String(g.title || '').trim() ? '목표를 적어 주세요.' : isRep(g) ? '' : g.mode !== 'done' && (g.target === '' || g.target == null || !isFinite(+g.target)) ? '목표 숫자를 적어 주세요.' : g.mode === 'num' && (g.start === '' || g.start == null) ? '지금 숫자를 적어 주세요.' : g.mode === 'num' && +g.start === +g.target ? '지금 숫자와 목표 숫자를 다르게 적어 주세요.' : g.mode === 'count' && +g.target <= 0 ? '목표 횟수를 1 이상으로 적어 주세요.' : '';
-function newGoal(o){ const id = 'lg-' + uid(), from = o.from || defFrom(), rep = isRep(o) ? {per:o.rep.per, n:o.rep.n} : null;
-  return {id, lv:'goal', scope:o.scope, open:!!o.open, auto:o.mode === 'count' && !!o.auto, pid:myPid(), name:myName(), title:o.title.trim(), cat:(o.cat || '').trim(), acts:(o.acts || []).some(a => a?.trim()) ? Array.from({length:8}, (_, i) => (o.acts[i] || '').trim()) : [], ...(o.grp ? {grp:o.grp} : {}), mode:o.mode, ...(rep ? {rep} : {}), unit:rep ? '회' : (o.unit || '').trim() || (o.mode === 'count' ? '회' : ''), start:o.mode === 'num' ? +o.start : 0, target:rep ? rep.n * REP[rep.per][1] : o.mode === 'done' ? 0 : +o.target, from, to:shiftDay(monAfter(from, 12), -1), steps:makeSteps(from, rep ? (o.steps || []).map(x => ({...x, n:''})) : o.steps), log:[], cheer:[], created:Date.now()}; }
+const goalBad = g => !String(g.title || '').trim() ? '목표를 적어 주세요.' : isRep(g) ? (+g.rep.n > 0 ? '' : '목표 횟수를 적어 주세요.') : g.mode !== 'done' && (g.target === '' || g.target == null || !isFinite(+g.target)) ? g.mode === 'count' ? '목표 횟수를 적어 주세요.' : '목표 숫자를 적어 주세요.' : g.mode === 'num' && (g.start === '' || g.start == null) ? '지금 숫자를 적어 주세요.' : g.mode === 'num' && +g.start === +g.target ? '지금 숫자와 목표 숫자를 다르게 적어 주세요.' : g.mode === 'count' && +g.target <= 0 ? '목표 횟수를 0보다 크게 적어 주세요.' : '';
+function newGoal(o){ const id = 'lg-' + uid(), from = o.from || defFrom(), rep = isRep(o) ? {per:o.rep.per, n:+o.rep.n} : null;
+  return {id, lv:'goal', scope:o.scope, open:!!o.open, auto:o.mode === 'count' && !!o.auto, pid:myPid(), name:myName(), title:o.title.trim(), cat:(o.cat || '').trim(), acts:(o.acts || []).some(a => a?.trim()) ? Array.from({length:8}, (_, i) => (o.acts[i] || '').trim()) : [], ...(o.grp ? {grp:o.grp} : {}), mode:o.mode, ...(rep ? {rep} : {}), unit:(o.unit || '').trim() || (o.mode === 'count' ? '회' : ''), start:o.mode === 'num' ? +o.start : 0, target:rep ? rep.n * REP[rep.per][1] : o.mode === 'done' ? 0 : +o.target, from, to:shiftDay(monAfter(from, 12), -1), steps:makeSteps(from, rep ? (o.steps || []).map(x => ({...x, n:''})) : o.steps), log:[], cheer:[], created:Date.now()}; }
 function saveGm(){
   const g = ui.gm, bad = goalBad(g) || (!g.from ? '시작하는 날을 골라 주세요.' : ''); if (bad) return renderGm(bad);
   const old = g.id && getGoal(g.id), n = newGoal(g);
@@ -4571,7 +4575,7 @@ function openSetup(step){
   const m = mine(); let d = m.draft;
   if (d && d.v !== 2) d = m.draft = {v:2, step:'img', img:d.img || {}, say:d.say || '', my:eight((d.my || []).filter(g => g.title)), grp:{on:(d.fam || []).some(g => g.title) || null, type:'fam', name:''}, gr:eight((d.fam || []).filter(g => g.title)), from:d.from || defFrom(), plan:{}}; // 예전에 쓰다 만 것
   d ||= m.draft = {v:2, step:step || 'img', img:{...m.img}, say:m.say || '', my:eight(), grp:{on:step === 'grp' || null, type:'', name:''}, gr:eight(), from:defFrom(), plan:{}};
-  ui.md = {}; ui.mdMove = false; ui.qs = 0; $('setup').hidden = false; $('setup').scrollTop = 0; renderSetup();
+  [...d.my, ...d.gr].forEach(yearRep); ui.md = {}; ui.mdMove = false; ui.qs = 0; $('setup').hidden = false; $('setup').scrollTop = 0; renderSetup();
 }
 const yearEnd = from => shiftDay(monAfter(from, 12), -1);
 const longDay = s => `${+s.slice(0, 4)}년 ${+s.slice(5, 7)}월 ${+s.slice(8)}일`;
@@ -4737,7 +4741,7 @@ document.addEventListener('input', e => {
   else if (t.id === 'qMood'){ const v = moodOf(t.dataset.cat, myPid(), TODAY); if (v){ v.note = t.value.trim(); v.at = Date.now(); save(); } }
   else if (t.dataset.hb){ const [i, k] = t.dataset.hb.split('.'); ui.hb.rows[+i][k] = t.value; }
   else if (t.dataset.ga) ui.gm.acts[+t.dataset.ga] = t.value;
-  else if (t.dataset.gm){ ui.gm[t.dataset.gm] = t.value; if (t.dataset.gm === 'title') document.querySelector('#gmBody [data-mdt] b').textContent = t.value || '목표'; }
+  else if (t.dataset.gm){ if (t.dataset.gm === 'rep.n') ui.gm.rep.n = t.value; else ui.gm[t.dataset.gm] = t.value; if (t.dataset.gm === 'title') document.querySelector('#gmBody [data-mdt] b').textContent = t.value || '목표'; }
   else if (t.dataset.gs){ const [i, k] = t.dataset.gs.split('.'); ui.gm.steps[+i][k] = t.value; }
 });
 document.addEventListener('change', e => { if (e.target.dataset.gmauto != null){ ui.gm.auto = e.target.checked; return; } if (e.target.dataset.gm === 'from' && e.target.value){ ui.gm.from = e.target.value; ui.gm.steps = makeSteps(ui.gm.from, ui.gm.steps); renderGm(); } });
