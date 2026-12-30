@@ -1712,6 +1712,44 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
   .yp-big .yp-b{height:16px;line-height:16px;font-size:10.5px;padding:0 2px;margin:0 1px;text-overflow:clip}
   .yp-day{left:8px;right:8px;width:auto;bottom:calc(68px + env(safe-area-inset-bottom));max-height:46dvh}
 }
+/* 생일 · 기념일 */
+.an-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.an-m{background:#fff;border-radius:18px;padding:16px 20px;min-width:0}
+.an-m h2{margin:0 0 4px;font-size:16px}
+.an-r{display:flex;align-items:center;gap:12px;padding:10px 0}
+.an-r+.an-r{border-top:1px solid #f0f2f4}
+.an-r>button:first-child{display:flex;align-items:center;gap:12px;flex:1;min-width:0;text-align:left;min-height:44px}
+.an-r>button:first-child:hover b{text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-strong)}
+.an-i{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--c) 45%,#fff)}
+.an-i svg{width:21px;height:21px}
+.an-r b{display:block;font-size:15px;overflow-wrap:anywhere}
+.an-r small{display:block;font-size:12.5px;line-height:1.45;color:var(--text-sub)}
+.an-r em{flex:none;font-style:normal;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.an-r em.soon{padding:2px 10px;border-radius:12px;background:var(--ink);color:#fff}
+.chip.ann{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--c) 45%,#fff);color:var(--text);font-weight:600;cursor:pointer}
+.chip.ann svg{width:13px;height:13px;flex:none}
+.chip.ann span{overflow:hidden;text-overflow:ellipsis}
+.yp-ds .ann{font-weight:600;color:#7b3fa0;text-align:left}.yp-ds .ann:hover{text-decoration:underline}
+.an-3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
+.an-nx{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg-soft);font-size:14px;font-weight:600}
+.an-nx:empty{display:none}
+@media (max-width:1180px){.an-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:820px){.an-g{grid-template-columns:minmax(0,1fr);gap:12px}.hm-h:has(.yp-y) .pseg button,.hm-h:has(.an-add) .pseg button{padding:0 11px}.chip.ann svg{display:none}}
+/* 캘린더 메뉴 트리 */
+#nav{display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px 8px;scrollbar-width:thin}
+.nt-x{flex:none;align-self:flex-end;width:36px;height:44px;margin:-48px 4px 0 0;display:grid;place-items:center;color:var(--text-sub);border-radius:12px}
+.nt-x:hover{color:var(--text)}.nt-x svg{width:16px;height:16px}
+.ntree{flex:none;margin:0 0 4px 23px;padding-left:9px;border-left:1.5px solid var(--line)}
+.nt{display:flex;align-items:center;border-radius:10px}
+.nt-n{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:34px;padding:0 0 0 8px;font-size:14px;font-weight:500;color:var(--text-sub);text-align:left}
+.nt-n svg{width:16px;height:16px;flex:none}.nt-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nt-g{flex:none;width:30px;height:34px;font-size:17px;color:var(--text-faint);border-radius:10px}
+.nt:hover{background:var(--bg-soft)}.nt-n:hover,.nt-g:hover{color:var(--text)}
+.nt.on{background:var(--accent-soft)}.nt.on .nt-n{color:var(--text);font-weight:700}
+.hd-date{flex:none;width:140px;height:36px;margin:0 6px 0 auto;padding:0 8px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--text)}
+.panel-head{flex-wrap:wrap}.panel-head h2{white-space:nowrap}.panel-head .sub{order:9;flex:0 0 100%;margin:-4px 0 0}.panel-head .sub:empty{display:none}.panel-head .hd-date{margin-left:0}
+@media (min-width:821px){#nav .nv{flex:none}#nav:has(.nt.on) .nv.on{background:none;color:var(--text-sub)}}
+@media (max-width:820px){#nav{display:contents}.nt-x,.ntree{display:none}}
 </style>
 </head>
 <body>
@@ -1719,7 +1757,7 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
   <nav class="side" aria-label="화면">
     <a class="brand" href="./" title="처음 화면으로 새로고침"><img class="logo" src="images/family-stamp.webp?v=2" alt="세시꾸 가족 도장" width="38" height="38"><span class="txt">멀티 캘린더</span></a>
     <button class="new" data-act="fab" aria-label="새로 기록">＋ 새로 기록</button>
-    <div id="nav" style="display:contents"></div>
+    <div id="nav"></div>
     <button class="btn userbtn" id="userBtn" data-act="userMenu" hidden></button>
   </nav>
   <div class="home" id="home"></div>
@@ -1760,7 +1798,7 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
   <aside class="panel" id="panel" role="dialog" aria-modal="true">
     <div class="panel-head">
       <h2 id="panelTitle"></h2><span class="sub" id="panelSub"></span>
-      <div class="spacer"></div>
+      <div class="spacer"></div><input type="date" class="hd-date" id="panelDate" aria-label="날짜 바꾸기">
       <button class="x" data-act="closePanel" aria-label="닫기">✕</button>
     </div>
     <div class="tabs ptabs" id="panelTabs"></div>
@@ -1771,7 +1809,7 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
 <!-- 새로 기록: 탭 고르기 -->
 <div class="overlay" id="pickModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:420px">
-    <div class="modal-head"><h3>어디에 기록할까요?</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-head"><h3>어디에 기록할까요?</h3><input type="date" class="hd-date" id="pickDate" aria-label="날짜 바꾸기"><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body"><p class="hint" id="pickSub" style="margin:0 0 12px"></p><div class="pick-list" id="pickList"></div></div>
   </div>
 </div>
@@ -1836,6 +1874,15 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
     <div class="modal-head"><h3 id="mpTitle"></h3><button class="x" data-act="closeModal" aria-label="닫기">✕</button></div>
     <div class="modal-body gm" id="mpBody"></div>
     <div class="modal-foot"><button class="btn danger" data-h="mpDel" id="mpDel">삭제</button><div class="spacer"></div><button class="btn" data-act="closeModal">취소</button><button class="btn primary" data-h="mpSave">✓ 저장</button></div>
+  </div>
+</div>
+
+<!-- 생일·기념일 -->
+<div class="overlay" id="anModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="anTitle">
+    <div class="modal-head"><h3 id="anTitle"></h3><button class="x" data-act="closeModal" aria-label="닫기">✕</button></div>
+    <div class="modal-body gm" id="anBody"></div>
+    <div class="modal-foot"><button class="btn danger" data-h="anDel" id="anDel">삭제</button><div class="spacer"></div><button class="btn" data-act="closeModal">취소</button><button class="btn primary" data-h="anSave">✓ 저장</button></div>
   </div>
 </div>
 
@@ -1925,7 +1972,7 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
 <!-- 기분 기록 -->
 <div class="overlay" id="moodModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:500px">
-    <div class="modal-head"><h3 id="moodTitle">오늘의 기분</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-head"><h3 id="moodTitle">오늘의 기분</h3><input type="date" class="hd-date" id="moodDate" aria-label="날짜 바꾸기"><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body" id="moodBody"></div>
     <div class="modal-foot">
       <button class="btn danger" data-act="moodDel" id="moodDelete">지우기</button>
@@ -2051,7 +2098,7 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
 <!-- 여성: 생리 기록 -->
 <div class="overlay" id="cyModal" hidden>
   <div class="modal" role="dialog" aria-modal="true" style="max-width:440px">
-    <div class="modal-head"><h3 id="cyTitle">생리 기록</h3><button class="x" data-act="closeModal">✕</button></div>
+    <div class="modal-head"><h3 id="cyTitle">생리 기록</h3><input type="date" class="hd-date" id="cyDate" aria-label="날짜 바꾸기"><button class="x" data-act="closeModal">✕</button></div>
     <div class="modal-body" id="cyBody"></div>
     <div class="modal-foot"><div class="spacer"></div><button class="btn primary" data-act="closeModal">닫기</button></div>
   </div>
@@ -2411,6 +2458,7 @@ const ICONS = {
   flag:'<path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
   flower:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6.6" rx="2.5" ry="3.4" transform="rotate(288 12 12)"/>',
+  cake:'<path d="M4 20.5h16M5 20.5V13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7.5M5 16c1.8 1.4 3 1.4 4.7 0 1.6 1.4 3 1.4 4.6 0 1.7 1.4 2.9 1.4 4.7 0M12 11V7.5M12 4.5v.01"/>',
   briefcase:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8.5 7V5a1.5 1.5 0 0 1 1.5-1.5h4A1.5 1.5 0 0 1 15.5 5v2M3 12.5h18"/>',
 };
 const svgIcon = (name, color, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.star}</svg>`;
@@ -3295,7 +3343,7 @@ function eventsOn(s, catIds){
 }
 
 function cellItems(s, dow, opt = {}){
-  const cats = visibleCats(); const html = []; const isAll = db.activeTab === 'all';
+  const cats = visibleCats(); const html = ui.scr === 'cal' && annOn() ? annIn(s, s).map(annChip) : []; const isAll = db.activeTab === 'all';
   const schedIds = cats.filter(c => c.kind === 'schedule').map(c => c.id);
   for (const e of eventsOn(s, schedIds)){
     const c = catById(e.catId); const multi = e.start !== e.end;
@@ -3473,6 +3521,7 @@ function renderPanel(){
   if (!ui.panelOpen) return;
   const d = parse(ui.selected);
   $('panelTitle').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]})`;
+  $('panelDate').value = ui.selected;
   $('panelSub').innerHTML = [esc(holidayOf(ui.selected)), wxLine(ui.selected)].filter(Boolean).join(' · ');
   const s = ui.selected; let html = '';
   const only = ui.panelOnly && catById(ui.panelOnly); // 새로 기록에서 고른 탭만 보기
@@ -3483,6 +3532,7 @@ function renderPanel(){
     pt.innerHTML = [{id:'all', name:'전체', icon:'grid'}, ...cats].map(c => `<button class="tab ${ui.panelTab === c.id ? 'active' : ''}" data-ptab="${c.id}">${c.id === 'all' ? `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${ALL_ICON}</svg>` : svgIcon(iconOf(c), 'currentColor')}${esc(c.name)}${c.id !== 'all' && panelHas(c, s) ? '<span class="dot"></span>' : ''}</button>`).join('');
     requestAnimationFrame(() => pt.querySelector('.active')?.scrollIntoView({block:'nearest', inline:'nearest'}));
   }
+  const an = !only && ui.panelTab === 'all' ? annIn(s, s) : []; if (an.length) html += `<div class="sec"><div class="sec-title">${svgIcon('cake', '#555', 'sico')}생일·기념일</div>${an.map(annLine).join('')}</div>`;
   for (const c of only ? [only] : cats.filter(c => ui.panelTab === 'all' || c.id === ui.panelTab)){
     html += `<div class="sec"><div class="sec-title">${svgIcon(iconOf(c), '#555', 'sico')}${esc(c.name)}<span class="kind">${KIND_LABEL[c.kind]}</span><span class="spacer"></span>`;
     if (c.kind === 'schedule'){
@@ -3495,7 +3545,7 @@ function renderPanel(){
       }).join('') : `<div class="empty">등록된 일정이 없어요</div>`;
     } else if (c.kind === 'habit'){
       const done = habDone(c.id, s);
-      html += `<span class="kind">${done.length}/${habItems(c).length}</span></div>`;
+      html += `<span class="kind">${done.length}/${habItems(c).length}</span><button class="link" data-h="habits" style="margin-left:10px">추가·수정</button></div>`;
       html += habItems(c).length ? habItems(c).map(it => {
         const on = done.includes(it.id);
         return `<div class="check ${on ? 'on' : ''}" data-habit="${c.id}" data-item="${it.id}"><span class="box" style="${on ? `background:${ACCENT};border-color:${ACCENT}` : ''}">${CHECK_SVG}</span><span class="lbl">${esc(it.name)}</span></div>`;
@@ -4262,7 +4312,7 @@ function renderRep(){
 const MODES = {done:['완료로 세기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
 const NAV = [['today', '오늘', '<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4.6 6.6l1.5 1.5M19.4 6.6l-1.5 1.5M3 20h18"/>'], ['goal', '목표', '<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'],
   ['plan', '계획', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M14 17l2 2 4-4.5"/>'], ['cal', '캘린더', '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'], ['rec', '기록', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>']];
-Object.assign(ui, {scr:'today', heroMode:'today', stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
+Object.assign(ui, {scr:'today', heroMode:'today', treeOff:(() => { try { return localStorage.getItem('multicalendar.treeOff') === '1'; } catch { return false; } })(), stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
 db.activeTab = 'all'; // 앱은 늘 '오늘'에서 시작
 const isHome = () => ['today', 'goal', 'plan', 'rec'].includes(ui.scr);
 function go(scr){
@@ -4280,8 +4330,29 @@ function syncScr(){ // 다른 기능이 탭을 바꾼 경우에도 화면을 맞
   if (ui.scr === 'cal' && db.view === 'year') db.view = 'month';
   document.querySelector('.app').dataset.scr = ui.scr;
   const from = ui.scr === 'tab' ? (['goal', 'habit'].includes(c?.kind) ? 'goal' : 'rec') : ui.scr;
-  $('nav').innerHTML = NAV.map(([k, l, p]) => `<button class="nv ${from === k ? 'on' : ''}" data-h="go" data-v="${k}" ${from === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>`).join('');
+  $('nav').innerHTML = NAV.map(([k, l, p]) => `<button class="nv ${from === k ? 'on' : ''}" data-h="go" data-v="${k}" ${from === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>${k === 'cal' ? navTree() : ''}`).join('');
 }
+/* 캘린더 아래 메뉴 트리: 이름을 누르면 오늘 날짜로 등록 창, › 를 누르면 모아 보기 */
+function navTree(){
+  const off = ui.treeOff, row = (attr, ic, l, c) => `<div class="nt ${c && ui.scr === 'tab' && db.activeTab === c.id ? 'on' : ''}"><button class="nt-n" ${attr} title="${l} 등록">${svgIcon(ic, 'currentColor', '')}<span>${l}</span></button>${c ? `<button class="nt-g" data-h="tab" data-id="${c.id}" title="${l} 모아 보기" aria-label="${l} 모아 보기">›</button>` : ''}</div>`;
+  const cat = c => row(`data-h="treeNew" data-id="${c.id}"`, iconOf(c), esc(c.name), c.kind === 'schedule' ? null : c), S = db.cats.filter(c => c.kind === 'schedule');
+  return `<button class="nt-x" data-h="tree" aria-expanded="${!off}" aria-label="캘린더 메뉴 ${off ? '펼치기' : '접기'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${off ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>${off ? '' : `<div class="ntree" role="group" aria-label="캘린더 등록 메뉴">${S.map(cat).join('')}${row('data-h="treeNew"', 'check', '할 일')}${db.cats.filter(c => !['schedule', 'goal'].includes(c.kind)).map(cat).join('')}</div>`}`;
+}
+function treeNew(id){ // 늘 오늘 날짜로 열고, 날짜는 창에서 바꿈
+  const c = catById(id), keep = ui.selected; closeModals(); if (ui.panelOpen) closePanel();
+  if (!id) return openGoalItem(needGoalCat(), '', null, TODAY); if (!c) return;
+  if (c.kind === 'shop') return openShItem(c.id, null, {date:TODAY});
+  ui.selected = TODAY; startNew(c); if (!ui.panelOpen && c.kind !== 'memo') ui.selected = keep;
+}
+const okDate = v => /^\d{4}-\d\d-\d\d$/.test(v) && v >= '1900';
+document.addEventListener('change', e => { // 등록 창의 날짜 바꾸기
+  const id = e.target.id, v = e.target.value; if (!['panelDate', 'moodDate', 'cyDate', 'pickDate'].includes(id) || !okDate(v)) return;
+  if (id === 'panelDate'){ ui.selected = v; renderGrid(); renderCalSide(); renderPanel(); }
+  else if (id === 'pickDate') ui.selected = v;
+  else if (id === 'cyDate'){ ui.cy.date = v; renderCy(); }
+  else { const m = ui.mood, was = moodOf(m.cat, myPid(), m.date), now = moodOf(m.cat, myPid(), v), note = $('moodNote')?.value ?? m.note, typed = m.sel !== (was?.m || null) || note !== (was?.note || '');
+    Object.assign(m, {date:v}, now ? {sel:now.m, note:now.note || ''} : typed ? {note} : {sel:null, note:''}); renderMoodModal(); } // 고르던 기분은 날짜를 바꿔도 남김
+});
 
 /* 나만 보는 것: 기기에 두고, 로그인했으면 내 계정(private_records)과 맞춤 */
 let mineBox = null, minePid = null;
@@ -4475,7 +4546,7 @@ function todayHtml(){
   const hero = `<section class="hero" id="hero"><div class="hero-top"><div class="hero-day"><span class="av">${avatarHtml(cloud.me?.avatar, myName())}</span><div><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일</b><span>${esc([holidayOf(TODAY), wxShort()].filter(Boolean).join(' · '))}</span></div></div>${seg}<div class="hero-say">${say ? `<small>${famSay() ? '우리 가족의 한 문장' : '나의 한 문장'}</small><b>${esc(say)}</b>` : ''}</div></div>
     ${boardHtml()}</section>`;
   const tasks = `<section class="hcard"><div class="hc-h"><h2>오늘 할 일</h2><button class="hlink" data-h="newTodo">자세히 추가</button></div>${todos.map(([, x]) => todoRow(x)).join('')}${todos.length ? '' : '<div class="hnone">아직 오늘 할 일이 없어요.</div>'}<div class="qrow"><input class="qadd" id="qTodo" enterkeyhint="done" maxlength="60" autocomplete="off" placeholder="할 일 적기" aria-label="오늘 할 일 추가"><button class="hbtn line" data-h="quick">추가</button></div></section><section class="hcard"><div class="hc-h"><h2>오늘 습관</h2><button class="hlink" data-h="habits">추가·수정</button></div>${habits.map(([c, it]) => habitRow(c, it, TODAY)).join('') || '<div class="hnone">매일 하고 싶은 일을 습관으로 등록해 보세요.</div>'}</section>`;
-  const sched = `<section class="hcard"><div class="hc-h"><h2>오늘 일정</h2><button class="hlink" data-h="go" data-v="cal">캘린더 보기</button></div>${evs.map(evRow).join('') || '<div class="hnone">오늘은 일정이 없어요.</div>'}</section>`;
+  const sched = `<section class="hcard"><div class="hc-h"><h2>오늘 일정</h2><button class="hlink" data-h="go" data-v="cal">캘린더 보기</button></div>${annIn(TODAY, TODAY).map(annLine).join('') + evs.map(evRow).join('') || '<div class="hnone">오늘은 일정이 없어요.</div>'}</section>`, an = annToday(), near = annSoon(30).length; // 다가오는 날이 있으면 위쪽에
   const my = mc && moodOf(mc.id, myPid(), TODAY), others = mc ? famMembers().filter(p => !p.me) : [];
   const fam = mc ? `<section class="hcard"><div class="hc-h"><h2>오늘의 기분</h2><button class="hlink" data-h="tab" data-id="${mc.id}">기분 기록 보기</button></div><div class="mpick" role="group" aria-label="오늘 내 기분">${MOODS.map(m => `<button data-h="mood" data-cat="${mc.id}" data-v="${m.k}" class="${my?.m === m.k ? 'on' : ''}" aria-pressed="${my?.m === m.k}">${moodSvg(m.k, 40)}<small>${m.label}</small></button>`).join('')}</div>${my ? `<input class="qadd" id="qMood" data-cat="${mc.id}" maxlength="60" autocomplete="off" value="${esc(my.note || '')}" placeholder="한 줄 메모 (안 써도 돼요)" aria-label="기분 메모">` : ''}
     ${others.length ? `<div class="fam" style="margin-top:12px">${others.map(p => { const v = moodOf(mc.id, p.id, TODAY), m = v && MOOD_BY[v.m]; return `<div>${m ? moodSvg(v.m, 52) : `<span class="av">${avatarHtml(p.avatar, p.name)}</span>`}<b>${esc(p.name)}</b><small>${m ? m.label : '아직이에요'}</small>${v?.note ? `<small>${esc(v.note)}</small>` : ''}</div>`; }).join('')}</div>` : ''}</section>` : '';
@@ -4489,7 +4560,7 @@ function todayHtml(){
     ${xs.map(x => { const [l, col] = LG_ALL[x.type] || LG_TYPES.out; return `<button class="mrow" data-lg="${x.id}" data-lgcat="${lc.id}" data-lgdate="${TODAY}"><span><b>${esc(x.memo || lgCatNorm(x.category) || l)}</b><small>${[l, esc(lgCatNorm(x.category)), esc(lgWalletText(lc.id, x))].filter(Boolean).join(' · ')}</small></span><em style="color:${col}">${won(x.amount)}원</em></button>`; }).join('') || '<div class="hnone">오늘 적은 내역이 없어요.</div>'}
     <button class="mfoot" data-h="tab" data-id="${lc.id}"><span>이달 지출 ${won(mt.out || 0)}원 · 수입 ${won(mt.in || 0)}원</span><span>가계부 보기</span></button></section>` : '';
   const shop = sc ? `<button class="gt stt" data-h="tab" data-id="${sc.id}"><small>구매 목록</small><b>남은 ${shItems(sc.id).filter(it => it.month === m1 && it.status !== 'bought').length}개</b></button>` : '';
-  return hero + `<div class="hcols"><div class="hcol">${tasks}${sched}</div><div class="hcol">${fam}${meals}</div><div class="hcol">${goals}${money}${shop}</div></div>`;
+  return hero + `<div class="hcols"><div class="hcol">${tasks}${sched}${near ? '' : an}</div><div class="hcol">${near ? an : ''}${fam}${meals}</div><div class="hcol">${goals}${money}${shop}</div></div>`;
 }
 
 /* 카테고리: [색, 목표 예시, 실천 예시] */
@@ -4592,12 +4663,12 @@ function renderHome(){
 }
 
 /* 캘린더: 겹쳐 보기 버블 · 고른 날 보기 */
-function renderOverlay(){ $('summary').innerHTML = '<span class="ov-l">겹쳐 보기</span>' + db.cats.filter(c => c.kind !== 'memo').map(c => `<button class="pill tg ${catOn(c) ? '' : 'off'}" data-act="allToggle" data-cat="${c.id}" aria-pressed="${catOn(c)}">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.kind === 'goal' ? '할 일' : c.name)}</button>`).join(''); }
+function renderOverlay(){ $('summary').innerHTML = '<span class="ov-l">겹쳐 보기</span>' + `<button class="pill tg ${annOn() ? '' : 'off'}" data-h="anOv" aria-pressed="${annOn()}" title="생일·기념일">${svgIcon('cake', 'currentColor', 'pico')}기념일</button>` + db.cats.filter(c => c.kind !== 'memo').map(c => `<button class="pill tg ${catOn(c) ? '' : 'off'}" data-act="allToggle" data-cat="${c.id}" aria-pressed="${catOn(c)}">${svgIcon(iconOf(c), 'currentColor', 'pico')}${esc(c.kind === 'goal' ? '할 일' : c.name)}</button>`).join(''); }
 function renderCalSide(){
-  if (ui.scr !== 'cal') return; const s = ui.selected, d = parse(s), evs = eventsAll(s), td = todosOn(s), hs = s <= TODAY ? db.cats.filter(c => c.kind === 'habit').flatMap(c => habItems(c).map(it => [c, it])) : [];
+  if (ui.scr !== 'cal') return; const s = ui.selected, d = parse(s), an = annIn(s, s), evs = eventsAll(s), td = todosOn(s), hs = s <= TODAY ? db.cats.filter(c => c.kind === 'habit').flatMap(c => habItems(c).map(it => [c, it])) : [];
   $('calSide').classList.toggle('off', ui.sideOff);
   $('calSide').innerHTML = `<button class="cs-t" data-h="side" aria-expanded="${!ui.sideOff}" aria-label="${ui.sideOff ? '고른 날 펼치기' : '고른 날 접기'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${ui.sideOff ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg><span>${ui.sideOff ? '펼치기' : '접기'}</span></button><div class="cs-in"><h2>${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})</h2><div class="sub">${[esc(holidayOf(s)), lunarLabel(s), wxLine(s)].filter(Boolean).join(' · ')}</div>
-    <h3>일정 <button class="hlink" data-h="calEv">＋ 추가</button></h3>${evs.map(evRow).join('') || '<div class="hnone">일정이 없어요.</div>'}
+    ${an.length ? `<h3>생일·기념일</h3>${an.map(annLine).join('')}` : ''}<h3>일정 <button class="hlink" data-h="calEv">＋ 추가</button></h3>${evs.map(evRow).join('') || '<div class="hnone">일정이 없어요.</div>'}
     <h3>할 일 <button class="hlink" data-h="calTodo">＋ 추가</button></h3>${td.map(([, x]) => todoRow(x)).join('') || '<div class="hnone">할 일이 없어요.</div>'}
     ${hs.length ? `<h3>습관 <button class="hlink" data-h="habits">추가·수정</button></h3>${hs.map(([c, it]) => habitRow(c, it, s)).join('')}` : ''}
     <button class="hbtn line" style="width:100%;margin-top:18px" data-h="calAll">이날 기록 모두 보기</button></div>`;
@@ -4817,6 +4888,7 @@ const draftAt = path => { const ks = path.split('.'); let o = mine().draft; for 
 
 /* 누르기 · 입력 */
 const H_ACT = {
+  tree:() => { ui.treeOff = !ui.treeOff; try { localStorage.setItem('multicalendar.treeOff', ui.treeOff ? '1' : ''); } catch {} syncScr(); }, treeNew:b => treeNew(b.dataset.id),
   go:b => go(b.dataset.v), tab:b => goTab(b.dataset.id), year:() => { ui.scr = 'tab'; db.activeTab = 'all'; db.view = 'year'; ui.cursor = new Date(); renderAll(); },
   back:() => go(['goal', 'habit'].includes(catById(db.activeTab)?.kind) ? 'goal' : 'rec'),
   mood:b => { const st = (((db.mood ||= {})[b.dataset.cat] ||= {})[myPid()] ||= {}); st[TODAY] = {m:b.dataset.v, note:st[TODAY]?.note || '', name:myName(), at:Date.now()}; save(); renderHome(); },
@@ -4954,10 +5026,10 @@ function payDay(s){ while (holidayOf(s) || [0, 6].includes(parse(s).getDay())) s
 function taxIn(from, to){ const out = []; for (let y = +from.slice(0, 4) - 1; y <= +to.slice(0, 4); y++) for (const [n, a, b, note] of TAX){ const e = a === b ? `${y}-${b}` : payDay(`${y}-${b}`), s = `${y}-${a}`; if (s <= to && e >= from) out.push({k:'tax', n, note, from:s, to:e, c:'#ffd15c'}); } return out; }
 
 /* 날짜에 표시할 것 모으기 */
-const YPK = [['hol', '공휴일', '#f0637c'], ['term', '24절기', '#3f9d68'], ['tax', '세금', '#ffd15c'], ['plan', '계획', '#7fdcd0'], ['ev', '일정', '#8fb4ff']];
+const YPK = [['hol', '공휴일', '#f0637c'], ['term', '24절기', '#3f9d68'], ['ann', '생일·기념일', '#ff9ec7'], ['tax', '세금', '#ffd15c'], ['plan', '계획', '#7fdcd0'], ['ev', '일정', '#8fb4ff']];
 Object.assign(ui, {ypV:'month', ypY:null, ypM:null, ypD:null, ypIn:{}, ypWho:'fam', ypOff:(() => { try { return JSON.parse(localStorage.getItem('multicalendar.ypOff')) || []; } catch { return []; } })()});
 const ypOn = k => !ui.ypOff.includes(k);
-function marksIn(from, to, all){ // 공휴일 → 계획 → 일정 → 세금 → 절기 순서로 자리를 잡음
+function marksIn(from, to, all){ // 공휴일 → 생일·기념일 → 계획 → 일정 → 세금 → 절기 순서로 자리를 잡음
   const hol = [], term = [];
   for (let n = dayN(from); n <= dayN(to); n++){ const s = fromN(n), h = holidayOf(s), t = termOf(s), p = hol[hol.length - 1];
     if (h){ if (p && p.n === h && p.to === fromN(n - 1)) p.to = s; else hol.push({k:'hol', n:h, from:s, to:s, c:'#f0637c'}); }
@@ -4965,7 +5037,8 @@ function marksIn(from, to, all){ // 공휴일 → 계획 → 일정 → 세금 �
   const plan = monthPlans().filter(p => p.d && p.d <= to && (p.e || p.d) >= from).map(p => ({k:'plan', n:planName(p), from:p.d, to:p.e || p.d, c:labCol(planLabs(p)[0]), id:p.id, p}));
   const ids = db.cats.filter(c => c.kind === 'schedule').map(c => c.id);
   const ev = evIn(from, to, ids).filter(e => all || !['daily', 'weekly'].includes(e.rep?.freq)).map(e => ({k:'ev', n:e.title, from:e.start, to:e.end, c:evColor(e), e}));
-  return [...hol, ...plan, ...ev, ...taxIn(from, to), ...term].filter(m => ypOn(m.k));
+  const ann = annIn(from, to).map(x => ({k:'ann', n:annName(x.a), from:x.s, to:x.s, c:ANK[x.a.kind][1], x}));
+  return [...hol, ...ann, ...plan, ...ev, ...taxIn(from, to), ...term].filter(m => ypOn(m.k));
 }
 function ypLay(marks, s0, n, max, need){ // 칸에 겹치지 않게 줄 나누기. 통째로 못 들어가면 비어 있는 가장 긴 토막에
   const L = Array.from({length:max}, () => Array(n).fill(false)), out = [], hid = Array(n).fill(0); let used; // 절기는 줄을 새로 만들지 않고 빈 자리에만
@@ -4996,9 +5069,9 @@ const spanTxt = (a, b, M) => { const f = s => (+s.slice(5, 7) === M && a.slice(0
 
 function ypMonthCard(Y, M, big){
   const ym = `${Y}-${pad(M)}`, a = ym + '-01', b = `${ym}-${monLast(Y, M)}`, ms = marksIn(a, b, true), ps = monthPlans().filter(p => p.ym === ym || (p.d && p.d <= b && (p.e || p.d) >= a));
-  const small = ms.filter(m => m.k === 'hol' || m.k === 'term').sort((x, y) => x.from < y.from ? -1 : 1);
+  const small = ms.filter(m => ['hol', 'term', 'ann'].includes(m.k)).sort((x, y) => x.from < y.from ? -1 : 1);
   return `<section class="yp-m ${ym === TODAY.slice(0, 7) ? 'now' : ''}" id="yp-m${M}"><h2>${big ? '이달의 계획' : M + '월'}${ps.length ? `<small>${ps.length}개</small>` : ''}</h2>
-    ${big ? '' : `${small.length ? `<div class="yp-ds">${small.map(m => `<span class="${m.k}">${spanTxt(m.from, m.to, M)} ${esc(m.n)}</span>`).join('')}</div>` : ''}${ms.filter(m => m.k === 'tax').map(m => `<div class="yp-tx" title="${esc(m.note)}"><span>${esc(m.n)}</span><span>${spanTxt(m.from, m.to, M)}</span></div>`).join('')}`}
+    ${big ? '' : `${small.length ? `<div class="yp-ds">${small.map(m => m.k === 'ann' ? `<button class="ann" data-h="anEdit" data-id="${m.x.a.id}">${spanTxt(m.from, m.to, M)} ${esc(m.n)}</button>` : `<span class="${m.k}">${spanTxt(m.from, m.to, M)} ${esc(m.n)}</span>`).join('')}</div>` : ''}${ms.filter(m => m.k === 'tax').map(m => `<div class="yp-tx" title="${esc(m.note)}"><span>${esc(m.n)}</span><span>${spanTxt(m.from, m.to, M)}</span></div>`).join('')}`}
     ${ps.length ? `<div class="yp-ps">${ps.map(p => `<button class="yp-p" data-h="ypEdit" data-id="${p.id}"><b>${esc(p.title)}</b>${planLabs(p).map(labTag).join('')}<small>${[p.d ? spanTxt(p.d, p.e || p.d, M) : '', p.scope === 'me' ? '나만 보기' : p.pid !== myPid() ? esc(p.name || '') : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>` : ''}
     <div class="yp-in"><textarea id="ypIn${M}" data-ypin="${ym}" rows="1" maxlength="3000" placeholder="${M}월에 할 일을 적어 주세요" aria-label="${M}월 계획">${esc(ui.ypIn[ym] || '')}</textarea><button class="hbtn" data-h="ypAdd" data-ym="${ym}">추가</button></div></section>`;
 }
@@ -5029,13 +5102,14 @@ function ypBig(Y, M){
 }
 function ypDayCard(){
   const s = ui.ypD; if (!s) return ''; const ms = marksIn(s, s, true), full = [...ms.filter(m => m.k !== 'hol'), ...ms.filter(m => m.k === 'hol')].sort((a, b) => YPK.findIndex(x => x[0] === a.k) - YPK.findIndex(x => x[0] === b.k));
-  const sub = m => m.k === 'tax' ? `${spanTxt(m.from, m.to, 0)} · ${esc(m.note)}` : m.k === 'plan' ? planLabs(m.p).map(esc).join(' · ') + (m.from !== m.to ? ' · ' + spanTxt(m.from, m.to, 0) : '') : m.k === 'ev' ? (m.e.allDay ? (m.from !== m.to ? spanTxt(m.from, m.to, 0) : '일정') : esc(m.e.startTime || '일정')) : m.k === 'hol' ? '공휴일' : '24절기';
-  return `<aside class="yp-day" aria-label="고른 날"><div class="hc-h" style="margin-bottom:6px"><h3>${+s.slice(5, 7)}월 ${+s.slice(8)}일 ${WD[parse(s).getDay()]}요일<small>${lunarLabel(s)}</small></h3><button class="x" data-h="ypDay" data-d="" aria-label="닫기">✕</button></div>${full.map(m => `<${m.id ? `button data-h="ypEdit" data-id="${m.id}"` : 'div'} class="yp-i" style="--c:${m.c}"><b>${esc(m.n)}</b><small>${sub(m)}</small></${m.id ? 'button' : 'div'}>`).join('') || '<div class="hnone">아직 아무 일도 없어요.</div>'}<button class="hbtn line" data-h="ypNew" data-d="${s}">＋ 이날 계획 적기</button></aside>`;
+  const sub = m => m.k === 'ann' ? [ANK[m.x.a.kind][0], m.x.nth, m.x.a.note ? esc(m.x.a.note) : ''].filter(Boolean).join(' · ') : m.k === 'tax' ? `${spanTxt(m.from, m.to, 0)} · ${esc(m.note)}` : m.k === 'plan' ? planLabs(m.p).map(esc).join(' · ') + (m.from !== m.to ? ' · ' + spanTxt(m.from, m.to, 0) : '') : m.k === 'ev' ? (m.e.allDay ? (m.from !== m.to ? spanTxt(m.from, m.to, 0) : '일정') : esc(m.e.startTime || '일정')) : m.k === 'hol' ? '공휴일' : '24절기';
+  return `<aside class="yp-day" aria-label="고른 날"><div class="hc-h" style="margin-bottom:6px"><h3>${+s.slice(5, 7)}월 ${+s.slice(8)}일 ${WD[parse(s).getDay()]}요일<small>${lunarLabel(s)}</small></h3><button class="x" data-h="ypDay" data-d="" aria-label="닫기">✕</button></div>${full.map(m => `<${m.x ? `button data-h="anEdit" data-id="${m.x.a.id}"` : m.id ? `button data-h="ypEdit" data-id="${m.id}"` : 'div'} class="yp-i" style="--c:${m.c}"><b>${esc(m.n)}</b><small>${sub(m)}</small></${m.id || m.x ? 'button' : 'div'}>`).join('') || '<div class="hnone">아직 아무 일도 없어요.</div>'}<button class="hbtn line" data-h="ypNew" data-d="${s}">＋ 이날 계획 적기</button></aside>`;
 }
 function planHtml(){
   const Y = (ui.ypY ||= +planYear()), v = ui.ypV, M = v === 'cal' ? ui.ypM : null;
-  const head = `<div class="hm-h"><h1>계획</h1><div class="pseg gray" role="group" aria-label="보기">${[['month', '월간 계획'], ['line', '연력'], ['cal', '달력']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-h="ypView" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div><span class="spacer"></span>${M ? '<button class="hbtn line" data-h="ypOpen" data-m="">열두 달 모두 보기</button>' : ''}<div class="yp-y"><button data-h="ypMove" data-v="-1" aria-label="${M ? '이전 달' : '이전 해'}">‹</button><b>${M ? `${Y}.${M}` : Y + '년'}</b><button data-h="ypMove" data-v="1" aria-label="${M ? '다음 달' : '다음 해'}">›</button></div></div>
-    <div class="yp-f" role="group" aria-label="표시할 것">${YPK.filter(([k]) => v !== 'month' || !['plan', 'ev'].includes(k)).map(([k, l, c]) => `<button style="--c:${c}" data-h="ypF" data-v="${k}" aria-pressed="${ypOn(k)}"><i></i>${l}</button>`).join('')}${ypOn('tax') ? `<small>${TAX_NOTE}</small>` : ''}</div>`;
+  const head = `<div class="hm-h"><h1>계획</h1><div class="pseg gray" role="group" aria-label="보기">${[['month', '월간 계획'], ['line', '연력'], ['cal', '달력'], ['ann', '생일·기념일']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-h="ypView" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div><span class="spacer"></span>${M ? '<button class="hbtn line" data-h="ypOpen" data-m="">열두 달 모두 보기</button>' : ''}${v === 'ann' ? '<button class="hbtn an-add" data-h="anNew">＋ 추가</button></div>' : `<div class="yp-y"><button data-h="ypMove" data-v="-1" aria-label="${M ? '이전 달' : '이전 해'}">‹</button><b>${M ? `${Y}.${M}` : Y + '년'}</b><button data-h="ypMove" data-v="1" aria-label="${M ? '다음 달' : '다음 해'}">›</button></div></div>
+    <div class="yp-f" role="group" aria-label="표시할 것">${YPK.filter(([k]) => v !== 'month' || !['plan', 'ev'].includes(k)).map(([k, l, c]) => `<button style="--c:${c}" data-h="ypF" data-v="${k}" aria-pressed="${ypOn(k)}"><i></i>${l}</button>`).join('')}${ypOn('tax') ? `<small>${TAX_NOTE}</small>` : ''}</div>`}`;
+  if (v === 'ann') return head + annHtml();
   const body = v === 'line' ? ypLine(Y) : v === 'cal' ? (M ? ypBig(Y, M) : ypTwelve(Y)) : `${ypWhoSeg()}<nav class="yp-j" aria-label="달 바로 가기">${Array.from({length:12}, (_, i) => `<button data-h="ypJump" data-m="${i + 1}">${i + 1}월</button>`).join('')}</nav><div class="yp-ms">${Array.from({length:12}, (_, i) => ypMonthCard(Y, i + 1)).join('')}</div>`;
   return head + body + (ypOn('tax') ? `<p class="hnote yp-tn">${TAX_NOTE}</p>` : '') + (v === 'month' ? '' : ypDayCard());
 }
@@ -5086,6 +5160,84 @@ document.addEventListener('change', e => { if (e.target.dataset.mp === 'd'){ if 
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.dataset?.ypin){ e.preventDefault(); ypSubmit(e.target.dataset.ypin); } });
 let ypW = innerWidth; addEventListener('resize', () => { if (innerWidth === ypW) return; ypW = innerWidth; if (ui.scr === 'plan' && ui.ypV !== 'month') renderHome(); });
 
+/* ---------- 생일 · 기념일 ----------
+   {id:'an-…', lv:'an', kind:'birth'|'wed'|'day'|'memo', title, m, d, y(시작한 해, 없어도 됨), lunar, note, scope:'fam'|'me', pid, …}
+   해마다 되풀이됨. 음력은 해마다 양력 날짜로 바꿔 표시. 저장하는 곳은 목표·계획과 같음 */
+const ANK = {birth:['생일', '#ff9ec7', 'cake', '예: 엄마, 민지', '태어난 해'], wed:['결혼기념일', '#ffb46b', 'heart', '예: 우리 부부', '결혼한 해'], day:['기념일', '#b9a2ff', 'star', '예: 처음 만난 날', '시작한 해'], memo:['기일·제사', '#b3bccb', 'flower', '예: 할아버지', '돌아가신 해']};
+const annivs = () => [...Object.values(mine().goals), ...goalCats().flatMap(c => Object.values(db.goal?.[c.id] || {}))].filter(a => a?.lv === 'an');
+const annName = a => a.kind === 'birth' && !/생일|생신|돌잔치/.test(a.title) ? a.title + ' 생일' : a.kind === 'wed' && !/결혼/.test(a.title) ? a.title + ' 결혼기념일' : a.kind === 'memo' && !/기일|제사|추모/.test(a.title) ? a.title + ' 기일' : a.title;
+const lunSol = new Map();
+function annDate(a, y){ // y년(음력이면 음력 y년)의 양력 날짜. 없는 날(2월 29일, 음력 30일)은 그달 마지막 날
+  if (!a.lunar) return `${y}-${pad(a.m)}-${pad(Math.min(a.d, new Date(y, a.m, 0).getDate()))}`;
+  if (!hasLunar()) return ''; const k = `${y}.${a.m}.${a.d}`; if (lunSol.has(k)) return lunSol.get(k);
+  const s = solarOfLunar(y, a.m, a.d) || (a.d === 30 ? solarOfLunar(y, a.m, 29) : '');
+  lunSol.set(k, s || ''); return s || '';
+}
+function annNth(a, y){ const n = a.y ? y - a.y : 0; return !a.y ? '' : a.kind === 'birth' ? n > 0 ? `만 ${n}세` : '태어난 날' : a.kind === 'memo' ? n > 0 ? `${n}주기` : '' : n > 0 ? `${n}주년` : '시작한 날'; }
+function annIn(from, to){ // 그 기간에 드는 생일·기념일 (시작한 해보다 앞은 뺌)
+  const out = [];
+  for (const a of annivs()) for (let y = +from.slice(0, 4) - 1; y <= +to.slice(0, 4); y++){ if (a.y && y < a.y) continue; const s = annDate(a, y); if (s && s >= from && s <= to) out.push({a, s, nth:annNth(a, y)}); }
+  return out.sort((x, y) => x.s < y.s ? -1 : x.s > y.s ? 1 : (x.a.created || 0) - (y.a.created || 0));
+}
+const annNext = a => { for (let y = +TODAY.slice(0, 4) - 1; y < +TODAY.slice(0, 4) + 3; y++){ if (a.y && y < a.y) continue; const s = annDate(a, y); if (s >= TODAY) return {a, s, nth:annNth(a, y)}; } return a.y > +TODAY.slice(0, 4) ? {a, s:annDate(a, a.y), nth:annNth(a, a.y)} : null; };
+const annSoon = days => annIn(TODAY, shiftDay(TODAY, days));
+const annOn = () => ovSet.ann !== false;
+const annFull = x => annName(x.a) + (x.nth ? ` (${x.nth})` : '');
+const annIco = (a, cls) => svgIcon(ANK[a.kind][2], 'currentColor', cls);
+const annChip = x => `<div class="chip ann" data-h="anEdit" data-id="${x.a.id}" style="--c:${ANK[x.a.kind][1]}" title="${esc(annFull(x))}">${annIco(x.a, '')}<span>${esc(annFull(x))}</span></div>`;
+const annLine = x => `<button class="evl" data-h="anEdit" data-id="${x.a.id}"><time>종일</time><i style="background:${ANK[x.a.kind][1]}"></i><span style="flex:1;min-width:0"><b>${esc(annName(x.a))}</b><small>${[ANK[x.a.kind][0], x.nth, x.a.note ? esc(x.a.note) : ''].filter(Boolean).join(' · ')}</small></span></button>`;
+function annRow(x, prep){
+  const n = dayDiff(TODAY, x.s), d = parse(x.s), a = x.a;
+  return `<div class="an-r"><button data-h="anEdit" data-id="${a.id}"><span class="an-i" style="--c:${ANK[a.kind][1]}">${annIco(a, '')}</span><span style="min-width:0"><b>${esc(annName(a))}</b><small>${[`${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`, a.lunar ? `음력 ${a.m}.${a.d}` : '', x.nth, a.scope === 'me' ? '나만 보기' : ''].filter(Boolean).map(t => `<span style="white-space:nowrap">${t}</span>`).join(' · ')}</small>${a.note ? `<small>${esc(a.note)}</small>` : ''}</span></button>${prep ? `<button class="hlink" data-h="anPrep" data-id="${a.id}" aria-label="${esc(annName(a))} 준비할 일 추가">준비하기</button>` : ''}<em class="${n <= 7 ? 'soon' : ''}">${n ? 'D-' + n : '오늘'}</em></div>`;
+}
+function annToday(){ // 오늘 화면: 한 달 안에 다가오는 날
+  const xs = annSoon(30), none = !annivs().length;
+  return `<section class="hcard"><div class="hc-h"><h2>다가오는 생일·기념일</h2><button class="hlink" data-h="${none ? 'anNew' : 'anGo'}">${none ? '＋ 추가' : '모두 보기'}</button></div>${xs.slice(0, 4).map(x => annRow(x, true)).join('') || `<div class="hnone">${none ? '생일과 기념일을 적어 두면 한 달 전부터 여기에 알려 드려요.' : '한 달 안에는 없어요.'}</div>`}${xs.length > 4 ? `<div class="hnone">그 밖에 ${xs.length - 4}개 더 있어요.</div>` : ''}</section>`;
+}
+function annHtml(){
+  const xs = annivs().map(annNext).filter(Boolean).sort((a, b) => a.s < b.s ? -1 : a.s > b.s ? 1 : 0), G = new Map(); for (const x of xs){ const k = x.s.slice(0, 7); G.has(k) ? G.get(k).push(x) : G.set(k, [x]); }
+  const wait = annivs().some(a => a.lunar) && !hasLunar() ? '<p class="hnote">음력 날짜는 인터넷에 연결되면 계산해서 보여 드려요.</p>' : '';
+  if (!xs.length) return wait + `<section class="hcard" style="text-align:center;padding:48px 20px"><h2>기억할 날을 적어 두세요</h2><div class="hnone">한 번만 적으면 해마다 오늘 화면, 캘린더, 연력과 달력에 표시돼요.<br>음력 생일도 그해의 양력 날짜로 바꿔 드려요.</div><button class="hbtn" data-h="anNew">생일·기념일 추가</button></section>`;
+  return wait + `<div class="an-g">${[...G].map(([k, ys]) => `<section class="an-m"><h2>${k.slice(0, 4) === TODAY.slice(0, 4) ? '' : k.slice(0, 4) + '년 '}${+k.slice(5)}월</h2>${ys.map(x => annRow(x, dayDiff(TODAY, x.s) <= 60)).join('')}</section>`).join('')}</div>`;
+}
+
+/* 추가·고치기 창 */
+function openAn(a, date){
+  const p = parse(date || TODAY); ui.an = a ? {...a} : {lv:'an', kind:'birth', title:'', y:'', m:p.getMonth() + 1, d:p.getDate(), lunar:false, note:'', scope:'fam', open:false, pid:myPid(), name:myName()};
+  renderAn(); $('anModal').hidden = false; if (!a) setTimeout(() => $('anT')?.focus(), 30);
+}
+function anNextTxt(){
+  const a = {...ui.an, y:+ui.an.y || '', title:ui.an.title.trim() || ANK[ui.an.kind][0]}, x = annNext(a); if (!x) return a.lunar && !hasLunar() ? '음력 날짜는 인터넷에 연결되면 계산해요.' : '';
+  const d = parse(x.s); return `다음은 ${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일${x.nth ? ' · ' + x.nth : ''} (${x.s === TODAY ? '오늘' : 'D-' + dayDiff(TODAY, x.s)})`;
+}
+function renderAn(msg = ''){
+  const a = ui.an, K = ANK[a.kind], days = a.lunar ? 30 : new Date(2028, a.m, 0).getDate(); if (a.d > days) a.d = days;
+  const seg = (attr, xs, cur) => `<div class="opts">${xs.map(([k, l]) => `<button type="button" class="${cur === k ? 'on' : ''}" data-h="${attr}" data-v="${k}" aria-pressed="${cur === k}">${l}</button>`).join('')}</div>`;
+  $('anTitle').textContent = a.id ? '생일·기념일 고치기' : '생일·기념일 추가'; $('anDel').style.visibility = a.id ? 'visible' : 'hidden';
+  $('anBody').innerHTML = `<label class="l">종류</label>${seg('anKind', Object.entries(ANK).map(([k, x]) => [k, x[0]]), a.kind)}
+    <label class="l" for="anT">이름</label><input type="text" id="anT" data-an="title" maxlength="40" autocomplete="off" value="${esc(a.title)}" placeholder="${K[3]}">
+    <label class="l">날짜</label>${seg('anLun', [['', '양력'], ['1', '음력']], a.lunar ? '1' : '')}
+    <div class="an-3" style="margin-top:8px"><input type="number" data-an="y" min="1900" max="2100" inputmode="numeric" value="${a.y || ''}" placeholder="${K[4]}" aria-label="${K[4]} (몰라도 돼요)"><select data-an="m" aria-label="월">${Array.from({length:12}, (_, i) => `<option value="${i + 1}" ${a.m === i + 1 ? 'selected' : ''}>${i + 1}월</option>`).join('')}</select><select data-an="d" aria-label="일">${Array.from({length:days}, (_, i) => `<option value="${i + 1}" ${a.d === i + 1 ? 'selected' : ''}>${i + 1}일</option>`).join('')}</select></div><p class="hnote">해는 몰라도 돼요. 적으면 나이나 몇 주년인지도 보여 줘요.</p>
+    <p class="an-nx" id="anNx">${anNextTxt()}</p>
+    <label class="l" for="anN">메모 <span>안 써도 돼요</span></label><input type="text" id="anN" data-an="note" maxlength="100" autocomplete="off" value="${esc(a.note || '')}" placeholder="예: 꽃 좋아하심, 신발 240">
+    ${a.pid === myPid() ? `<label class="l">누가 볼 수 있나요?</label>${seg('anWho', [['fam', '가족과 함께'], ['me', '나만 보기']], a.scope)}` : ''}${a.id ? `<button type="button" class="hbtn line" style="width:100%;margin-top:16px" data-h="anPrep" data-id="${a.id}">＋ 준비할 일 추가</button>` : ''}<div class="su-err">${msg}</div>`;
+}
+function saveAn(){
+  const a = ui.an; a.title = a.title.trim(); a.note = (a.note || '').trim(); if (!a.title) return renderAn('이름을 적어 주세요.');
+  if (a.y){ a.y = +a.y; if (!Number.isInteger(a.y) || a.y < 1900 || a.y > 2100) return renderAn('해는 1985처럼 네 자리로 적어 주세요.'); } else a.y = '';
+  if (a.id && !annivs().some(x => x.id === a.id)){ closeModals(); renderAll(); return; } // 그사이 다른 기기에서 지움
+  if (!a.id){ a.id = 'an-' + uid(); a.created = Date.now(); a.from = a.to = TODAY; } putGoal(a); closeModals(); renderAll();
+}
+Object.assign(H_ACT, {
+  anNew:() => { closeModals(); openAn(null); }, anPick:() => { closeModals(); openAn(null, ui.selected); }, anEdit:b => { const a = annivs().find(x => x.id === b.dataset.id); if (a) openAn(a); },
+  anGo:() => { ui.ypV = 'ann'; ui.ypD = null; go('plan'); }, anOv:() => { ovSet.ann = !annOn(); try { localStorage.setItem(OV_KEY, JSON.stringify(ovSet)); } catch {} renderAll(); },
+  anKind:b => { ui.an.kind = b.dataset.v; renderAn(); }, anLun:b => { ui.an.lunar = !!b.dataset.v; renderAn(); }, anWho:b => { ui.an.scope = b.dataset.v; renderAn(); }, anSave:saveAn,
+  anDel:() => { const a = ui.an; if (!a.id || !confirm(`'${annName(a)}'을(를) 지울까요?\n해마다 표시되던 것이 모두 사라져요.`)) return; dropGoal(a.id); saveMine(); save(); closeModals(); renderAll(); },
+  anPrep:b => { const a = annivs().find(x => x.id === b.dataset.id), x = a && annNext(a); if (!x) return; const w = shiftDay(x.s, -7); closeModals(); openGoalItem(needGoalCat(), '', null, w < TODAY ? TODAY : w); $('evName').value = annName(a) + ' 준비'; }, // 일주일 전 할 일로
+});
+document.addEventListener('input', e => { const k = e.target.dataset?.an; if (!k) return; ui.an[k] = k === 'm' || k === 'd' ? +e.target.value : e.target.value; if (k === 'm') renderAn(); else if (k !== 'note') $('anNx').textContent = anNextTxt(); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.tagName === 'INPUT' && e.target.dataset.an) saveAn(); });
+
 /* ---------- 탭(카테고리) 관리 ---------- */
 function renderCatList(){
   $('catList').innerHTML = db.cats.map((c, i) => `
@@ -5115,7 +5267,7 @@ function addCat(){
 }
 
 /* ---------- 이벤트 ---------- */
-function closeModals(){ tpClose(); for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'scopeModal', 'goalModal', 'wlModal', 'gmModal', 'hbModal', 'mpModal']) $(id).hidden = true; ui.iconFor = null; }
+function closeModals(){ tpClose(); for (const id of ['evModal', 'catModal', 'profileModal', 'lgModal', 'pickModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'scopeModal', 'goalModal', 'wlModal', 'gmModal', 'hbModal', 'mpModal', 'anModal']) $(id).hidden = true; ui.iconFor = null; }
 
 /* ---------- 가계부 기록 창 ---------- */
 function openLgModal(catId, date, id, preset = null){
@@ -6302,7 +6454,7 @@ function openMoodModal(cid, s){
 }
 function renderMoodModal(){
   const {cat, date, sel} = ui.mood; const d = parse(date); const future = date > TODAY;
-  $('moodTitle').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${date === TODAY ? '오늘의 ' : ''}기분`;
+  $('moodDate').value = date; $('moodTitle').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) ${date === TODAY ? '오늘의 ' : ''}기분`;
   const ms = moodMembers(cat), me = ms[0], others = ms.slice(1);
   let html = future ? '<div class="mood-future">아직 오지 않은 날이에요. 그날이 되면 기분을 남길 수 있어요.</div>'
     : `<div class="mood-who-me">${miniAv(me)}<span><b>${esc(me.name)}</b>, ${date === TODAY ? '오늘' : '이날'} 기분은 어땠나요?</span></div>
@@ -6682,7 +6834,7 @@ function openCyModal(catId, date){
 function renderCy(){
   const {cat, date, len} = ui.cy; const info = cycleInfo(cat); const d = cycleDay(cat, date); const dt = parse(date);
   const fmtLong = s => { const x = parse(s); return `${x.getMonth()+1}월 ${x.getDate()}일`; };
-  $('cyTitle').textContent = `${catById(cat).name} · 생리 기록`;
+  $('cyDate').value = date; $('cyTitle').textContent = `${catById(cat).name} · 생리 기록`;
   let html = `<div class="cy-date">${dt.getMonth()+1}월 ${dt.getDate()}일 (${WD[dt.getDay()]})${d.type ? `<span class="cy-tag cy-${d.type}">${d.type === 'period' ? `생리 ${d.n}일차` : CY_LABEL[d.type] + cyNote(date)}</span>` : ''}</div>`;
   if (d.type === 'period'){
     const nextDay = shiftDay(date, 1);
@@ -6777,13 +6929,12 @@ async function setMyAvatar(key){
   cloud.me.avatar = data.avatar; rememberName(cloud.me.name, data.avatar); renderUser(); openProfile();
 }
 function openPanel(s, only = null){ ui.selected = s; ui.panelOpen = true; ui.panelTab = null; ui.panelOnly = only; renderGrid(); renderPanel(); }
-function closePanel(){ ui.panelOpen = false; ui.panelOnly = null; renderGrid(); renderPanel(); }
+function closePanel(){ ui.panelOpen = false; ui.panelOnly = null; renderHome(); renderGrid(); renderCalSide(); renderPanel(); }
 // 전체 탭에서 새로 기록: 먼저 탭 고르기
 function openPick(){
-  const d = parse(ui.selected);
-  $('pickSub').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 (${WD[d.getDay()]}) 기록이에요. 기록할 탭을 골라 주세요.`;
+  $('pickDate').value = ui.selected; $('pickSub').textContent = '날짜를 확인하고 기록할 것을 골라 주세요.';
   const pk = (h, ic, l, sub) => `<button data-h="${h}">${svgIcon(ic, 'currentColor')}<span>${l}<small>${sub}</small></span></button>`;
-  $('pickList').innerHTML = pk('pickTodo', 'check', '할 일', '끝내면 체크해요') + pk('pickGoal', 'flag', '목표', '1년 동안 이룰 일') + pk('pickPlan', 'calendar', '기간 계획', '여행·방학처럼 며칠짜리') + db.cats.filter(c => c.kind !== 'goal').map(c => `<button data-act="pickNew" data-cat="${c.id}">${svgIcon(iconOf(c), 'currentColor')}<span>${esc(c.name)}<small>${KIND_LABEL[c.kind]}</small></span></button>`).join('')
+  $('pickList').innerHTML = pk('pickTodo', 'check', '할 일', '끝내면 체크해요') + pk('pickGoal', 'flag', '목표', '1년 동안 이룰 일') + pk('pickPlan', 'calendar', '기간 계획', '여행·방학처럼 며칠짜리') + pk('anPick', 'cake', '생일·기념일', '해마다 돌아오는 날') + db.cats.filter(c => c.kind !== 'goal').map(c => `<button data-act="pickNew" data-cat="${c.id}">${svgIcon(iconOf(c), 'currentColor')}<span>${esc(c.name)}<small>${KIND_LABEL[c.kind]}</small></span></button>`).join('')
     || '<div class="empty">탭 편집에서 탭을 먼저 추가해 주세요</div>';
   $('pickModal').hidden = false;
 }
@@ -6806,6 +6957,7 @@ function startNew(c){
 }
 
 document.addEventListener('click', e => {
+  if (e.target.closest('[data-h=anEdit]')) return; // 생일·기념일 막대: 날짜 칸 누르기와 따로
   const t = e.target;
   const act = t.closest('[data-act]')?.dataset.act;
   const catEl = t.closest('.cat'); const cat = catEl && catById(catEl.dataset.cat);
@@ -7080,7 +7232,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('dblclick', e => {
   const cell = e.target.closest('.cell');
-  if (cell && !e.target.closest('[data-ev]')){ const ac = catById(db.activeTab); if (!ac || ac.kind === 'schedule') openEvModal(null, cell.dataset.date); }
+  if (cell && !e.target.closest('[data-ev],[data-h=anEdit]')){ const ac = catById(db.activeTab); if (!ac || ac.kind === 'schedule') openEvModal(null, cell.dataset.date); }
 });
 
 document.addEventListener('input', e => {
@@ -7152,7 +7304,7 @@ document.addEventListener('change', e => {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape'){
     if (!$('scopeModal').hidden){ $('scopeModal').hidden = true; ui.scopeCb = null; return; }
-    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'gmModal', 'goalModal', 'hbModal', 'mpModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
+    if (['evModal', 'catModal', 'lgModal', 'pickModal', 'profileModal', 'cyModal', 'shItemModal', 'shListModal', 'shBuyModal', 'moodModal', 'planModal', 'rtModal', 'readModal', 'gmModal', 'goalModal', 'hbModal', 'mpModal', 'anModal'].some(id => !$(id).hidden)){ closeModals(); renderAll(); }
     else if (ui.panelOpen) closePanel();
   }
   if (e.key === 'Enter' && !$('evModal').hidden && e.target.tagName === 'INPUT') saveEv();
@@ -7377,7 +7529,7 @@ $('yearView').addEventListener('scroll', () => { $('tip').hidden = true; }, {pas
 
 renderAll();
 renderUser();
-window.onLunarReady = () => { lunarCache.clear(); holidayCache.clear(); renderAll(); };
+window.onLunarReady = () => { lunSol.clear(); lunarCache.clear(); holidayCache.clear(); renderAll(); };
 if (CLOUD){ let localOnly = false; try { localOnly = localStorage.getItem(LOCAL_ONLY_KEY) === '1'; } catch {} if (!localOnly) cloudInit(); }
 </script>
 </body>
