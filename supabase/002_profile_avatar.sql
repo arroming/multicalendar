@@ -1,15 +1,15 @@
 -- =========================================================
--- 멀티 캘린더 · 추가 SQL 002: 프로필 그림 (8가지 중 1개)
+-- 멀티 캘린더 · 추가 SQL 002: 프로필 그림 (12가지 중 1개)
 -- schema.sql 을 이미 실행한 프로젝트에서 이 파일만 실행하면 됩니다.
 -- SQL Editor → New query → 전체 붙여넣기 → Run. 여러 번 실행해도 안전하며 기존 기록은 지워지지 않습니다.
--- 그림 이름: sun, moon, cloud, rain, bolt, snow, rainbow, star
+-- 그림 이름: sun, moon, cloud, rain, bolt, snow, rainbow, star, coral, teal, lilac, pastel
 -- =========================================================
 
 alter table public.profiles add column if not exists avatar text;
 
 create or replace function public.valid_avatar(p text) returns text
 language sql immutable as $$
-  select case when p in ('sun','moon','cloud','rain','bolt','snow','rainbow','star') then p end;
+  select case when p in ('sun','moon','cloud','rain','bolt','snow','rainbow','star','coral','teal','lilac','pastel') then p end;
 $$;
 
 -- 가족 등록: 이름 + 숫자 4자리 + 프로필 그림

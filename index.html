@@ -3006,10 +3006,12 @@ function renderUser(){
 
 /* ---------- 로그인 화면 ---------- */
 const auth = { step:'who', mode:'login', name:'', pin:'', pin1:'', avatar:'' };
-// 프로필 이미지 (images/avatar-<이름>.webp)
-const AVATARS = [['sun','해'], ['moon','달'], ['cloud','구름'], ['rain','빗방울'], ['bolt','번개'], ['snow','눈송이'], ['rainbow','무지개'], ['star','별']];
+// 프로필 이미지: 몬스터 12종 (images/monster-<이름>.webp). 앞서 쓰던 8가지 이름을 그대로 써서 이미 고른 사람도 몬스터로 바뀜.
+// coral, teal, lilac, pastel 은 supabase/007_monster_avatars.sql 을 실행해야 저장됨
+const AVATARS = [['star','분홍 몬스터'], ['bolt','살구 몬스터'], ['sun','노랑 몬스터'], ['snow','민트 몬스터'], ['moon','보라 몬스터'], ['rain','파랑 몬스터'],
+  ['rainbow','무지개 몬스터'], ['coral','산호 몬스터'], ['cloud','크림 몬스터'], ['teal','청록 몬스터'], ['lilac','연보라 몬스터'], ['pastel','파스텔 몬스터']];
 const avatarHtml = (key, name = '') => AVATARS.some(a => a[0] === key)
-  ? `<img src="images/avatar-${key}.webp" alt="">` : esc(String(name).slice(0, 1) || '?');
+  ? `<img src="images/monster-${key}.webp" alt="">` : esc(String(name).slice(0, 1) || '?');
 // 이 기기에서 로그인했던 사람들 [{name, avatar}] (예전 형식인 이름 문자열도 읽음)
 const knownNames = () => { try { return (JSON.parse(localStorage.getItem(NAMES_KEY)) || []).map(x => typeof x === 'string' ? {name:x} : x); } catch { return []; } };
 function rememberName(n, avatar){ try { localStorage.setItem(NAMES_KEY, JSON.stringify([{name:n, avatar:avatar || null}, ...knownNames().filter(x => x.name !== n)].slice(0, 6))); } catch {} }
@@ -3041,7 +3043,7 @@ function renderAuth(msg = ''){
       : `<button data-auth="register">사용자 등록이 필요하다면 여기를 클릭해 주세요!</button>` + (knownNames().length ? `<button data-auth="back">처음으로</button>` : '');
   } else if (s === 'avatar'){
     title = '프로필 이미지를 골라요'; sub = '마음에 드는 이미지를 하나 눌러 주세요.';
-    body = `<div class="avatars">${AVATARS.map(([k, label]) => `<button data-auth="avatar" data-av="${k}" class="${auth.avatar === k ? 'sel' : ''}" aria-label="${label}" title="${label}"><img src="images/avatar-${k}.webp" alt=""></button>`).join('')}</div>
+    body = `<div class="avatars">${AVATARS.map(([k, label]) => `<button data-auth="avatar" data-av="${k}" class="${auth.avatar === k ? 'sel' : ''}" aria-label="${label}" title="${label}"><img src="images/monster-${k}.webp" alt=""></button>`).join('')}</div>
       <button class="big primary" data-auth="avatarNext">다음</button>`;
     links = REG_LINKS;
   } else if (s === 'pin' || s === 'pin2'){
@@ -6886,7 +6888,7 @@ function openProfile(msg = ''){
   $('profileBody').innerHTML = `<div class="profile-head"><span class="av">${avatarHtml(me.avatar, me.name)}</span><div class="pf-main"><div class="pf-line"><b>${esc(me.name)}</b><button class="pf-link" data-act="pfName">편집</button><span class="spacer"></span><button class="pf-link" data-act="pfPin">비밀번호 변경</button></div><div class="hint" style="margin:2px 0 0">가족 캘린더에 로그인했어요</div></div></div>
     ${form}
     <div class="hint" style="margin-bottom:10px">프로필 이미지를 바꾸려면 아래에서 하나를 눌러 주세요.</div>
-    <div class="avatars">${AVATARS.map(([k, label]) => `<button data-act="setMyAvatar" data-av="${k}" class="${me.avatar === k ? 'sel' : ''}" aria-label="${label}" title="${label}"><img src="images/avatar-${k}.webp" alt=""></button>`).join('')}</div>
+    <div class="avatars">${AVATARS.map(([k, label]) => `<button data-act="setMyAvatar" data-av="${k}" class="${me.avatar === k ? 'sel' : ''}" aria-label="${label}" title="${label}"><img src="images/monster-${k}.webp" alt=""></button>`).join('')}</div>
     <div class="hint" style="color:var(--sun);min-height:18px;margin:8px 0 0">${esc(msg)}</div>`;
   $('profileModal').hidden = false;
   setTimeout(() => { const i = $('pfName') || $('pfPin'); if (i){ i.focus(); if (i.id === 'pfName') i.select(); } }, 30);
@@ -6925,7 +6927,7 @@ async function pfPinNext(){
 }
 async function setMyAvatar(key){
   const { data, error } = await cloud.sb.rpc('set_avatar', {p_avatar:key});
-  if (error || data?.error){ console.warn(error || data); return openProfile('저장하지 못했어요. Supabase에 002 SQL을 실행했는지 확인해 주세요.'); }
+  if (error || data?.error){ console.warn(error || data); return openProfile(data?.error === 'bad_avatar' ? '이 몬스터는 아직 저장할 수 없어요. Supabase에 007 SQL(supabase/007_monster_avatars.sql)을 먼저 실행해 주세요.' : '저장하지 못했어요. Supabase에 002 SQL을 실행했는지 확인해 주세요.'); }
   cloud.me.avatar = data.avatar; rememberName(cloud.me.name, data.avatar); renderUser(); openProfile();
 }
 function openPanel(s, only = null){ ui.selected = s; ui.panelOpen = true; ui.panelTab = null; ui.panelOnly = only; renderGrid(); renderPanel(); }
