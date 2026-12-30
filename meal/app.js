@@ -231,10 +231,11 @@ const AVOID=['계란','유제품','밀가루','새우·조개·오징어','생�
 const treeAt={pantry:'채소',like:'채소'};
 const custom=l=>l.filter(n=>!GROUP[n]);
 /* 큰 분류를 누르면 아래에 작은 분류가 펼쳐짐 */
-function tree(kind,list){const act=kind==='like'?'like':'padd',at=treeAt[kind],kids=Object.keys(TREE[at]);const all=kids.every(n=>list.includes(n));
- return `<div class="cats" role="group" aria-label="재료 분류">${Object.keys(TREE).map(c=>{const n=Object.keys(TREE[c]).filter(x=>list.includes(x)).length;return `<button data-act="cat" data-v="${kind}|${c}" aria-expanded="${c===at}">${c}${n?` <i>${n}</i>`:''}</button>`;}).join('')}</div>
- <div class="sub"><div class="chips">${kind==='like'?`<button class="chip all" aria-pressed="${all}" data-act="likeall" data-v="${at}">${at} 모두</button>`:''}${kids.map(n=>chip(list.includes(n),act,n,n)).join('')}</div></div>
- ${custom(list).length?`<div class="chips" style="margin-top:12px">${custom(list).map(n=>chip(1,act,n,esc(n))).join('')}</div>`:''}`;}
+function tree(kind,list){const act=kind==='like'?'like':'padd',mine=custom(list),cats=[...Object.keys(TREE),...(mine.some(n=>kindOf(n)==='기타')?['기타']:[])],at=cats.includes(treeAt[kind])?treeAt[kind]:treeAt[kind]='채소',kids=Object.keys(TREE[at]||{}),own=mine.filter(n=>kindOf(n)===at);const all=kids.every(n=>list.includes(n));
+ return `<div class="cats" role="group" aria-label="재료 분류">${cats.map(c=>{const n=Object.keys(TREE[c]||{}).filter(x=>list.includes(x)).length+mine.filter(x=>kindOf(x)===c).length;return `<button data-act="cat" data-v="${kind}|${c}" aria-expanded="${c===at}">${c}${n?` <i>${n}</i>`:''}</button>`;}).join('')}</div>
+ <div class="sub"><div class="chips">${kind==='like'&&kids.length?`<button class="chip all" aria-pressed="${all}" data-act="likeall" data-v="${at}">${at} 모두</button>`:''}${kids.map(n=>chip(list.includes(n),act,n,n)).join('')}${own.map(n=>chip(1,act,n,esc(n))).join('')}</div></div>`;}
+/* 넣은 재료가 있는 탭을 펼치고 어디에 들어갔는지 알려 줌 */
+function showAt(kind,n){const c=kindOf(n);treeAt[kind]=c;toast(c==='기타'?`‘${n}’, 분류를 몰라서 기타 탭에 넣었어요.`:`‘${n}’, ${c} 탭에 넣었어요.`);}
 const whoT=k=>S.opts.kids&&conf(k).who!=='all'?` · ${WHO[conf(k).who]}`:'';
 const setT=(k,t)=>t==='side1'&&(k==='B'||k==='S')?['메인 + 곁들임 1','토스트에 요거트 한 컵처럼']:SETS[t];
 const mealCount=k=>pool(k,firstRole(k),isKo(conf(k))?spiceTop(k):spiceBase(k)).length;
@@ -414,8 +415,8 @@ document.addEventListener('input',e=>{const t=e.target,k=t.dataset.in;if(k==='bu
  if(k==='calc'){calcQ[t.dataset.v]=t.value;$('#calc').innerHTML=calc(PREP.find(p=>p.id===t.dataset.v));}
  if(k==='ssearch'){const q=t.value.replace(/ /g,''),s=slot(sw);$('#pick').innerHTML=picks(recipes().filter(r=>q?r.name.replace(/ /g,'').includes(q):pool(s.k,swRole(s),spiceTop(s.k)).includes(r)).slice(0,16));}});
 document.addEventListener('submit',e=>{const f=e.target,k=f.dataset.form;if(!k)return;e.preventDefault();const g=n=>(f.elements[n]?.value||'').trim(),t=g('t');
- if(k==='likeAdd'&&t&&!S.opts.likes.includes(t))S.opts.likes.push(t);if(k==='stapleAdd'&&t){if(info(t).cat!=='양념')S.seasons.push(t);if(!S.staples.includes(t))S.staples.push(t);}
- if(k==='avoidAdd'&&t&&!S.opts.avoid.includes(t))S.opts.avoid.push(t);if(k==='pantryAdd')addPantry(t);if(k==='extra'&&t)S.shop.extra.push({id:uid(),name:t});
+ if(k==='likeAdd'&&t){if(!S.opts.likes.includes(t))S.opts.likes.push(t);showAt('like',t);}if(k==='stapleAdd'&&t){if(info(t).cat!=='양념')S.seasons.push(t);if(!S.staples.includes(t))S.staples.push(t);}
+ if(k==='avoidAdd'&&t&&!S.opts.avoid.includes(t))S.opts.avoid.push(t);if(k==='pantryAdd'){addPantry(t);if(S.pantry[t])showAt('pantry',t);}if(k==='extra'&&t)S.shop.extra.push({id:uid(),name:t});
  if(k==='link'){const u=goodUrl(t);if(!u)return toast('링크 주소를 다시 확인해 주세요.');(S.links[f.dataset.v]=S.links[f.dataset.v]||[]).unshift(u);toast(/instagram\.com\/share\//.test(u)?'저장했어요. 이 공유 링크는 버튼으로만 열려요. 화면에 바로 보이게 하려면 링크를 연 뒤 주소창의 /reel/ 또는 /p/ 주소를 넣어 주세요.':'레시피에 저장했어요.');}
  if(k==='budget'){S.plan.budget=S.opts.budget=Math.min(1000,Math.max(0,+g('b')||0));S.plan.paid=Math.max(0,+g('p')||0);dlg.close();toast(S.plan.budget?'예산을 저장했어요.':'예산 없이 볼게요.');}
  if(k==='price'){const v=f.dataset.v,w=Math.max(0,+g('w')||0);if(v.startsWith('x:'))S.shop.extra.find(x=>x.id===v.slice(2)).won=w;else S.prices[v]=w;dlg.close();toast('가격을 고쳤어요.');}
