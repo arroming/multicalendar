@@ -52,8 +52,9 @@ const blocked=r=>r.ings.some(g=>S.opts.avoid.some(a=>same(a,g.name)||info(g.name
 const WHO={all:'온 가족',kids:'아이만',adults:'어른만'};
 const KIND={ko:'한식',bun:'분식',cn:'중식',jp:'일식',we:'양식',bread:'빵·토스트',yog:'요거트·오트밀',sweet:'디저트·음료'};
 const KINDS={B:['ko','bread','yog','we'],L:['ko','bun','cn','jp','we'],D:['ko','bun','cn','jp','we'],S:['bread','bun','yog','sweet']};
-const SETS={one:['한 가지만','한 그릇이나 한 접시로 간단히'],side1:['메인 + 곁들임 1','반찬이나 요거트·샐러드 하나'],soup2:['국 + 반찬 2','밥, 국·찌개에 반찬 두 가지'],full:['국 + 메인 + 반찬 2','고기·생선 요리까지 넉넉하게']};
-const SETOK={B:['one','side1','soup2'],L:['one','side1','soup2','full'],D:['one','side1','soup2','full'],S:['one','side1']};
+const SETS={one:['한 가지만','한 그릇이나 한 접시로 간단히'],few12:['1~2가지','메인이나 국물 요리 하나, 날에 따라 반찬 하나 더'],few23:['2~3가지','메인이나 국물 요리 하나에 반찬 한두 가지'],side1:['메인 + 곁들임 1','반찬이나 요거트·샐러드 하나'],soup2:['국 + 반찬 2','밥, 국·찌개에 반찬 두 가지'],full:['국 + 메인 + 반찬 2','고기·생선 요리까지 넉넉하게']};
+const SETOK={B:['one','few12','few23','side1','soup2'],L:['one','few12','few23','side1','soup2','full'],D:['one','few12','few23','side1','soup2','full'],S:['one','side1']};
+const FEW={few12:1,few23:2}; // 가짓수로 고르는 상차림과 가장 적은 가짓수
 const isKo=c=>c.set==='soup2'||c.set==='full';
 const conf=k=>{const c=S.opts.slots[k];return {...c,who:S.opts.kids?c.who:'all'};};
 const eatK=k=>{const w=conf(k).who;return (w==='kids'?0:S.opts.adults)+(w==='adults'?0:S.opts.kids*.6);};
@@ -78,30 +79,35 @@ const dishesOf=e=>[e.r,...(e.sides||[])].filter(id=>id&&rec(id));
 /* 식단 짜기: 좋아하는 재료, 남은 재료, 겹침을 점수로 */
 function makePicker(thrift=0){
  const left={};for(const n in S.pantry)left[n]=S.pantry[n].urgent?2:3;
- const last={},prot={},week={},dayIng={},uses={};const dup=(r,i)=>r.ings.filter(g=>!isSeason(g.name)&&!['쌀','대파','양파','계란'].includes(g.name)&&dayIng[i]?.has(g.name)).length;
+ const soups=new Set();const last={},prot={},week={},dayIng={},uses={};const dup=(r,i)=>r.ings.filter(g=>!isSeason(g.name)&&!['쌀','대파','양파','계란'].includes(g.name)&&dayIng[i]?.has(g.name)).length;
  const scoreOf=(r,i,slot,day)=>{let s=Math.random()*3;const w=Math.floor(i/7);
   const gap=last[r.id]===undefined?99:i-last[r.id];s-=30*Math.exp(-gap/5)+(uses[r.id]||0)*3.5;
   s+=Math.min(5,S.opts.likes.filter(t=>r.ings.some(g=>same(t,g.name))).length*2.5);
   let p=0;r.ings.forEach(g=>{const k=homeKey(g.name);if(k&&left[k]>0&&!KEEP.includes(g.name))p+=S.pantry[k].urgent?(i<4?5:2):1.2;if(week[w]?.has(g.name))p+=.25;});s+=Math.min(9,p);
   s-=dup(r,i)*2.5;if(r.protein!=='채소'){if(day?.has(r.protein))s-=3;if(prot[i-1]?.has(r.protein))s-=1.5;}
   if(slot==='B')s-=r.min/12;else if(S.opts.diff>1&&r.diff===S.opts.diff)s+=1.2;if(r.mine)s+=2;if(thrift)s-=thrift*dishCost(r);return s;};
- const use=(r,i)=>{last[r.id]=i;uses[r.id]=(uses[r.id]||0)+1;(prot[i]=prot[i]||new Set()).add(r.protein);const w=Math.floor(i/7);week[w]=week[w]||new Set();const hit=new Set();
+ const use=(r,i)=>{if(roleOf(r)==='soup')soups.add(i);last[r.id]=i;uses[r.id]=(uses[r.id]||0)+1;(prot[i]=prot[i]||new Set()).add(r.protein);const w=Math.floor(i/7);week[w]=week[w]||new Set();const hit=new Set();
   r.ings.forEach(g=>{if(isSeason(g.name))return;week[w].add(g.name);(dayIng[i]=dayIng[i]||new Set()).add(g.name);const k=homeKey(g.name);if(k)hit.add(k);});hit.forEach(k=>left[k]--);};
- const pick=(slot,i,role,lim,not=[])=>{const c=pool(slot,role,lim).filter(r=>!not.includes(r.id));if(!c.length)return null;
-  return c.map(r=>[scoreOf(r,i,slot,prot[i]),r]).sort((a,b)=>b[0]-a[0])[0][1];};
+ /* 가짓수 상차림의 국물 요리: 이틀 연달아 내지 않고 어느 7일을 봐도 세 번까지. 나흘째 없으면 조금 더 권함 */
+ const soupOk=i=>{if([i-1,i,i+1].some(x=>soups.has(x)))return false;for(let a=i-6;a<=i;a++){let n=0;for(let x=a;x<a+7;x++)if(soups.has(x))n++;if(n>2)return false;}return true;};
+ const pick=(slot,i,role,lim,not=[])=>{let c=pool(slot,role,lim).filter(r=>!not.includes(r.id));if(!c.length)return null;let want=0;
+  if(role==='any'&&FEW[conf(slot).set]){const dry=c.filter(r=>roleOf(r)!=='soup');if(!soupOk(i)){if(dry.length)c=dry;}else if(i>2&&![1,2,3].some(x=>soups.has(i-x)))want=5;}
+  return c.map(r=>[scoreOf(r,i,slot,prot[i])+(want&&roleOf(r)==='soup'?want:0),r]).sort((a,b)=>b[0]-a[0])[0][1];};
  /* 한 끼 차리기. 온 가족 끼니에서 아이에게 매운 요리는 한 가지까지만, 다른 요리가 있을 때만 */
  const meal=(k,i)=>{const set=conf(k).set,base=spiceBase(k),top=spiceTop(k);let hot=top>base;const got=[];
   const add=(role,mayHot)=>{const r=pick(k,i,role,mayHot&&hot?top:base,got);if(!r)return null;if(r.spicy>base)hot=false;got.push(r.id);use(r,i);return r;};
   const first=add(firstRole(k),isKo({set}));if(!first)return {r:null};
   if(set==='side1')add(sideRole(first),true);
+  if(FEW[set]){const min=FEW[set],one=roleOf(first)==='one'||sideRole(first)==='light';const n=min+(Math.random()<(one?(min>1?0:.3):thrift?.35:.6)?1:0);while(got.length<n&&add(sideRole(first),true));}
   if(set==='full')add('soup',true);
   if(isKo({set})){add('side',true);add('side',true);}
   return {r:got[0],...(got.length>1?{sides:got.slice(1)}:{})};};
- return {meal,use,scoreOf,prot};
+ return {meal,use,scoreOf,prot,soups};
 }
 function draft(old,thrift){
  const o=S.opts,p=makePicker(thrift);const days=[];const n=old?old.days.length:o.period;const start=old?old.start:o.start;
  const meals=old?old.meals:SORD.filter(m=>o.meals.includes(m));
+ old?.days.forEach((d,i)=>meals.forEach(k=>{const e=d.m[k];if(e&&!e.skip&&(e.lock||e.done||d.date<today())&&dishesOf(e).some(id=>roleOf(rec(id))==='soup'))p.soups.add(i);}));
  for(let i=0;i<n;i++){const date=addDays(start,i),m={};
   meals.forEach(k=>{const e=old?.days[i].m[k];if(e&&(e.lock||e.done||e.skip||date<today())){m[k]=e;dishesOf(e).forEach(id=>p.use(rec(id),i));}});
   meals.forEach(k=>{if(!m[k])m[k]=p.meal(k,i);});
@@ -129,7 +135,7 @@ const withDish=(e,n,id)=>n?{...e,sides:e.sides.map((x,i)=>i===n-1?id:x)}:{...e,r
 /* 이 자리에 대신 놓을 수 있는 요리: 역할과 매운맛 규칙을 지킴 */
 function options(d,k,n,cache={}){const e=d.m[k],cur=rec(n?e.sides[n-1]:e.r),role=swRole({n,k,e}),lim=Math.max(spiceBase(k),cur.spicy),key=[k,role,lim].join();
  const l=cache[key]=cache[key]||pool(k,role,lim).map(r=>[dishCost(r),r]);const used=new Set(Object.values(d.m).flatMap(dishesOf));
- return l.filter(([,r])=>!used.has(r.id)&&(n||conf(k).set!=='side1'||sideRole(r)===sideRole(cur)));}
+ return l.filter(([,r])=>!used.has(r.id)&&(n||(conf(k).set!=='side1'&&!FEW[conf(k).set])||(sideRole(r)===sideRole(cur)&&(!FEW[conf(k).set]||(roleOf(r)==='soup')===(roleOf(cur)==='soup')))));}
 /* 예산 맞춤: 몇 가지로 짜 본 뒤, 넘으면 한 접시씩 바꿔 가며 줄임 */
 function fit(old,shop,target,ms=700){
  const J=P=>Math.max(0,costOf(P,shop).sum-target)/500+dull(P);
@@ -237,11 +243,11 @@ function tree(kind,list){const act=kind==='like'?'like':'padd',mine=custom(list)
 /* 넣은 재료가 있는 탭을 펼치고 어디에 들어갔는지 알려 줌 */
 function showAt(kind,n){const c=kindOf(n);treeAt[kind]=c;toast(c==='기타'?`‘${n}’, 분류를 몰라서 기타 탭에 넣었어요.`:`‘${n}’, ${c} 탭에 넣었어요.`);}
 const whoT=k=>S.opts.kids&&conf(k).who!=='all'?` · ${WHO[conf(k).who]}`:'';
-const setT=(k,t)=>t==='side1'&&(k==='B'||k==='S')?['메인 + 곁들임 1','토스트에 요거트 한 컵처럼']:SETS[t];
+const setT=(k,t)=>k==='B'&&FEW[t]?[SETS[t][0],t==='few12'?'요리 하나, 날에 따라 곁들임 하나 더':'요리 하나에 곁들임 한두 가지']:t==='side1'&&(k==='B'||k==='S')?['메인 + 곁들임 1','토스트에 요거트 한 컵처럼']:SETS[t];
 const mealCount=k=>pool(k,firstRole(k),isKo(conf(k))?spiceTop(k):spiceBase(k)).length;
 function mealSet(k){const c=conf(k),raw=S.opts.slots[k],n=mealCount(k);const sel=(f,v,t,on,s='')=>`<button class="chip" aria-pressed="${!!on}" data-act="mset" data-v="${k}|${f}|${v}">${t}${s}</button>`;
  return `<section class="card mset" aria-label="${SLOT[k]} 설정"><h2>${SLOT[k]}</h2>${S.opts.kids?`<div><b class="h">누가 먹나요?</b><div class="chips">${Object.keys(WHO).map(w=>sel('who',w,WHO[w],raw.who===w)).join('')}</div></div>`:''}
- <div><b class="h">상차림</b><div class="opt sm">${SETOK[k].map(t=>`<button data-act="mset" data-v="${k}|set|${t}" aria-pressed="${c.set===t}"><b>${setT(k,t)[0]}</b>${setT(k,t)[1]}</button>`).join('')}</div></div>
+ <div><b class="h">상차림</b>${(()=>{const all=SETOK[k],few=all.some(t=>FEW[t]),box=l=>`<div class="opt sm">${l.map(t=>`<button data-act="mset" data-v="${k}|set|${t}" aria-pressed="${c.set===t}"><b>${setT(k,t)[0]}</b>${setT(k,t)[1]}</button>`).join('')}</div>`;if(!few)return box(all);const A=all.filter(t=>t==='one'||FEW[t]);return `<p class="muted">가짓수만 정하기 (밥은 빼고 세요)</p>${box(A)}${FEW[c.set]?'<p class="muted" style="margin-top:8px">국물 요리는 이틀 연달아 나오지 않고, 1주에 세 번까지만 나와요.</p>':''}<p class="muted" style="margin-top:16px">매일 같은 구성으로 차리기</p>${box(all.filter(t=>!A.includes(t)))}`;})()}</div>
  <div><b class="h">어떤 음식이 좋아요?</b>${isKo(c)?'<p class="muted">국과 반찬을 차리는 한식 상으로 짜요.</p>':`<div class="chips">${sel('kinds','','아무거나',!c.kinds.length)}${KINDS[k].map(x=>sel('kinds',x,KIND[x],c.kinds.includes(x))).join('')}</div>`}</div>
  <p class="${n<4?'warn':'muted'}">${n?`고를 수 있는 ${isKo(c)?(c.set==='full'?'메인 요리':'국·찌개'):'요리'} ${n}가지${n<4&&S.opts.period>=7?'예요. 같은 요리가 자주 나올 수 있어요.':''}`:'이 조건에 맞는 요리가 없어요. 종류나 난이도를 넓혀 보세요.'}</p></section>`;}
 V.setup=(n='1')=>{n=+n||1;const o=S.opts;const names=['식구','재료','끼니·상차림','기간·예산'];

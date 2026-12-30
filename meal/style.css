@@ -69,6 +69,7 @@ textarea{min-height:110px;resize:vertical}label.f{display:grid;gap:6px;font:400 
 .cats{display:flex;flex-wrap:wrap;gap:0 22px;border-bottom:1.5px solid var(--ink)}.cats button{border:0;background:none;padding:10px 0 9px;min-height:44px;font:400 18px/1.2 var(--head);color:var(--soft);border-bottom:4px solid transparent}.cats button:hover{color:var(--ink)}.cats button[aria-expanded=true]{color:var(--red);border-color:var(--red)}.cats i{font-style:normal;font-size:14px;background:var(--navy);color:var(--cream);border-radius:99px;padding:2px 7px}
 .sub{padding-top:14px}.chip.all{border-style:dashed}.soon{margin-top:22px}.soon .h{display:block;font-size:18px;margin-bottom:10px}
 .mset{display:grid;gap:20px;margin-bottom:18px}.mset .h{display:block;font-size:18px;margin-bottom:9px}.warn{color:var(--red)}
+.mset p+.opt{margin-top:6px}
 .opt.sm button{padding:12px 14px;font-size:15px}.opt.sm button b{font-size:19px}
 .meal .sides .dish{width:38px;margin:0}.sides{list-style:none;margin:0;padding:0 14px 10px}.sides a{display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;padding:5px 0;min-height:44px;border-top:1px dashed var(--line);color:inherit;text-decoration:none;font-size:16px;line-height:1.35}.sides a:hover{color:var(--red)}
 .opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
