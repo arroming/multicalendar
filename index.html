@@ -1165,17 +1165,18 @@ img.mood-svg{object-fit:contain}
 }
 @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 /* ---------- 네 화면: 오늘 · 목표 · 캘린더 · 기록 ---------- */
-:root{--ink:#3b4048;--page:#f3f5f7;--dawn:#ffb45c}
-.app{padding-left:208px}
-.side{position:fixed;left:0;top:0;bottom:0;width:208px;z-index:20;display:flex;flex-direction:column;gap:4px;padding:18px 14px;background:#fff;border-right:1px solid var(--line)}
-.side .brand{font-size:17px;margin:0 6px 16px}
-.side .new{height:44px;border-radius:12px;background:var(--ink);color:#fff;font-size:15px;font-weight:700;margin-bottom:12px}
+:root{--ink:#3b4048;--page:#f3f5f7;--dawn:#ffb45c;--bar:56px} /* --bar: 컴퓨터 위쪽 메뉴 높이 */
+@media (max-width:820px){:root{--bar:0px}}
+.app{padding-top:var(--bar)}
+.side{position:fixed;left:0;right:0;top:0;height:var(--bar);z-index:20;display:flex;align-items:center;gap:8px;padding:0 20px;background:#fff;border-bottom:1px solid var(--line)}
+.side .brand{font-size:17px;margin-right:12px}.side .brand img{width:34px;height:34px}
+.side .new{order:2;margin-left:auto;height:38px;padding:0 16px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
 .side .new:hover{filter:brightness(1.15)}
-.nv{display:flex;align-items:center;gap:12px;height:44px;padding:0 14px;border-radius:12px;font-size:15px;font-weight:600;color:var(--text-sub);text-align:left}
+.nv{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;white-space:nowrap;border-radius:12px;font-size:15px;font-weight:600;color:var(--text-sub);text-align:left}
 .nv svg{width:20px;height:20px;flex:none}
 .nv:hover{background:var(--bg-soft);color:var(--text)}
 .nv.on{background:var(--accent-soft);color:var(--text)}
-.side .userbtn{margin-top:auto;height:44px;padding:0 10px;border-radius:12px;font-size:15px;font-weight:600}
+.side .userbtn{order:3;height:40px;padding:0 10px;border-radius:12px;font-size:15px;font-weight:600}
 .side .userbtn .av{width:28px;height:28px}
 .home{display:none;flex:1;min-height:0;overflow-y:auto;background:var(--page);padding:24px}
 .app[data-scr=today] .home,.app[data-scr=goal] .home,.app[data-scr=plan] .home,.app[data-scr=rec] .home{display:block}
@@ -1361,7 +1362,7 @@ img.mood-svg{object-fit:contain}
 .setup[hidden]{display:none}
 .su-close{position:absolute;right:24px;top:20px;z-index:1;height:40px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.7);font-weight:600}
 /* 목표 첫 화면 */
-.gin{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:calc(100dvh - 48px);border-radius:28px;overflow:hidden;background:#fafafa linear-gradient(#ececec 1px,transparent 1px) 0 0/90px 90px;text-align:center}
+.gin{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:calc(100dvh - 48px - var(--bar));border-radius:28px;overflow:hidden;background:#fafafa linear-gradient(#ececec 1px,transparent 1px) 0 0/90px 90px;text-align:center}
 .gin::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#ececec 1px,transparent 1px) 0 0/90px 90px}
 .gin>*{position:relative}
 .gin-t{padding:clamp(48px,11vh,120px) 20px 24px}
@@ -1439,7 +1440,7 @@ button.md-c.on,button.md-c.on:hover{box-shadow:inset 0 0 0 3px var(--ink)}
 .su-bar{display:flex;gap:6px;margin-bottom:22px}
 .su-bar i{flex:1;height:5px;border-radius:3px;background:#e5e8ec}
 .su-bar i.on{background:var(--ink)}
-.md-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;--cell:clamp(76px,calc((100dvh - 584px)/3),132px)}
+.md-w{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;--cell:clamp(76px,calc((100dvh - 584px - var(--bar))/3),132px)}
 .md-r{display:flex;flex-direction:column}
 .md-h{display:flex;align-items:center;gap:12px;height:44px;margin-bottom:10px}
 .md-h>div{flex:1;min-width:0}
@@ -1506,16 +1507,16 @@ button.md-c.drop{opacity:.75}
 .auth .who button{border-radius:18px;padding:10px 4px;width:104px}
 .auth .who button:hover{background:var(--bg-soft)}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-@media (max-width:1180px){.hcols{grid-template-columns:repeat(2,minmax(0,1fr))}.gcols{grid-template-columns:260px minmax(0,1fr)}.gsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.hcols{grid-template-columns:repeat(2,minmax(0,1fr))}.gcols{grid-template-columns:260px minmax(0,1fr)}.gsteps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){
-  .app{padding-left:0;padding-bottom:calc(60px + env(safe-area-inset-bottom))}
-  .side{top:auto;right:0;width:auto;height:calc(60px + env(safe-area-inset-bottom));flex-direction:row;gap:0;padding:0 4px env(safe-area-inset-bottom);border-right:0;border-top:1px solid var(--line);z-index:30}
+  .app{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  .side{top:auto;bottom:0;align-items:stretch;height:calc(60px + env(safe-area-inset-bottom));flex-direction:row;gap:0;padding:0 4px env(safe-area-inset-bottom);border-bottom:0;border-top:1px solid var(--line);z-index:30}
   .side .brand{display:none}
-  .side .new{order:3;flex:none;align-self:center;width:52px;height:44px;margin:0 4px;font-size:0}
+  .side .new{order:3;flex:none;align-self:center;width:52px;height:44px;margin:0 4px;padding:0;font-size:0}
   .side .new::before{content:"＋";font-size:22px}
   .nv{flex:1;flex-direction:column;justify-content:center;gap:2px;height:60px;padding:0;font-size:11.5px;border-radius:0}
   .nv.on{background:none}
-  .nv:nth-of-type(n+3){order:4}
+  .nv:nth-of-type(n+3),.nv-w .nv{order:4}
   .side .userbtn{position:fixed;top:12px;right:12px;height:32px;margin:0;z-index:31}
   .app:is([data-scr=today],[data-scr=goal],[data-scr=plan],[data-scr=rec]) .side .userbtn .sync{display:none}
   .home{padding:0 0 24px}
@@ -1602,7 +1603,7 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .su-close{left:16px;right:auto;top:14px}
   .su-box{margin:96px 0 0;min-height:calc(100dvh - 96px);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
-/* 계획: 월간 계획 · 연력 · 달력 */
+/* 계획: 달력 · 연력 */
 .yp-y{display:flex;align-items:center;gap:4px}
 .yp-y b{font-size:24px;letter-spacing:-.5px;min-width:92px;text-align:center;font-variant-numeric:tabular-nums}
 .yp-y button{width:40px;height:40px;border-radius:50%;font-size:22px;line-height:1}
@@ -1613,15 +1614,14 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .yp-f button[aria-pressed=false]{background:none;color:var(--text-sub);text-decoration:line-through}
 .yp-f button[aria-pressed=false] i{background:#cfd4da}
 .yp-f small{font-size:12.5px;color:var(--text-sub);margin-left:6px;word-break:keep-all}
-.yp-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:start}
+.yp-ms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.yp-ms>.yp-m{display:grid;grid-row:span 3;grid-template-rows:subgrid;row-gap:0;padding:20px}
+.yp-ms>.yp-m h2 button{font-weight:inherit}.yp-ms>.yp-m h2 button:hover{text-decoration:underline;text-underline-offset:4px}
+.yp-un{display:flex;flex-direction:column;min-width:0;padding-top:8px}.yp-un .yp-ps{margin:0 0 4px}.yp-un .yp-in{margin-top:auto;padding-top:8px}
 .yp-m{background:#fff;border-radius:18px;padding:18px 20px;min-width:0;scroll-margin-top:64px}
 .yp-m.now{box-shadow:inset 0 0 0 2px var(--ink)}
 .yp-m h2{margin:0 0 10px;font-size:20px;display:flex;align-items:baseline;gap:8px}
 .yp-m h2 small{font-size:12.5px;font-weight:600;color:var(--text-sub)}
-.yp-ds{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;margin-bottom:8px}
-.yp-ds .hol{color:#c4314b;font-weight:600}.yp-ds .term{color:#2f7a4f}
-.yp-tx{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;border-radius:8px;background:#fff0c2;color:#6b4800;font-size:13px;font-weight:600;margin-top:4px}
-.yp-tx span:last-child{font-weight:500;white-space:nowrap}
 .yp-ps{margin:10px 0 0;display:flex;flex-direction:column}
 .yp-p{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;min-height:44px;padding:8px 0;text-align:left;border-top:1px solid #f0f2f4}
 .yp-p b{font-weight:600;font-size:15px;flex:1 1 100%;line-height:1.45;overflow-wrap:anywhere}
@@ -1637,39 +1637,56 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .yp-j{display:none}
 /* 연력 */
 .yp-yr{background:#fff;border-radius:18px;padding:12px 18px 14px}
-.yp-r{display:grid;grid-template-columns:38px repeat(37,minmax(0,1fr));gap:1px 2px;grid-template-rows:24px;grid-auto-rows:14px;padding-bottom:3px}
-.yp-r.h{grid-template-rows:18px}
-.yp-r>b{grid-row:1;align-self:center;font-size:13px;text-align:left}
-.yp-r>b:hover{text-decoration:underline}
 .yp-wd{font-size:11.5px;color:var(--text-sub);text-align:center;padding:0}
-.yp-c{grid-row:1;height:24px;border-radius:5px;background:var(--b,#f0f2f5);font-size:11.5px;font-weight:600;color:#4b515a;font-variant-numeric:tabular-nums;position:relative}
+.yp-c{height:24px;border-radius:5px;background:var(--b,#f0f2f5);font-size:11.5px;font-weight:600;color:#4b515a;position:relative}
 .yp-wd.s0,.yp-c.s0,.yp-c.hol{color:#c4314b}.yp-wd.s6,.yp-c.s6:not(.hol){color:#2c66c4}
 .yp-c:hover{box-shadow:0 0 0 2px #b9c0c9}
-.yp-c.today,.yp-g .today>u{box-shadow:0 0 0 2px var(--ink)}
+.yp-c.today{box-shadow:0 0 0 2px var(--ink)}
 .yp-c.sel{background:var(--ink);color:#fff}
 .yp-c.term::after{content:"";position:absolute;left:50%;bottom:2px;width:8px;height:2px;margin-left:-4px;border-radius:1px;background:#3f9d68}
 .yp-b{display:block;min-width:0;height:14px;padding:0 4px;border-radius:4px;font-size:11px;line-height:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:clip;text-align:left;color:var(--text);background:color-mix(in srgb,var(--c) 42%,#fff)}
 .yp-b.hol{background:#ffe1e5;color:#b3213c}.yp-b.tax{background:#ffeab0;color:#6b4800}.yp-b.term{background:none;color:#2f7a4f;padding:0 1px}
-/* 휴대폰 연력: 달이 가로, 날이 세로 */
+/* 연력: 달이 가로, 날이 세로 */
+.yt{display:grid;grid-template-columns:24px repeat(12,minmax(0,1fr));gap:0 5px;padding:12px 14px 14px}
+.yt-n,.yt-m{display:grid;grid-template-rows:30px repeat(31,23px);row-gap:1px;min-width:0}
+.yt-n span{font-size:12px;color:var(--text-sub);text-align:right;align-self:center;padding-right:3px;font-variant-numeric:tabular-nums}
+.yt-m{grid-template-columns:19px minmax(0,1fr) 5px;column-gap:1px}
+.yt-m>b{grid-column:1/-1;font-size:14px;text-align:center;align-self:center}.yt-m>b:hover{text-decoration:underline}
+.yt-m>.yp-c{grid-column:1/-1;height:auto;border-radius:4px;background:#f5f6f8;color:#626972;text-align:left;padding:0 0 0 4px}
+.yt-m>.yp-c.s6{background:#e9f0fb}.yt-m>.yp-c.s0{background:#fdecef}.yt-m>.yp-c.hol{background:#ffd9de}.yt-m>.yp-c.sel{background:var(--ink);color:#fff}
+.yt-m>.yp-c.term::after{display:none}
+.yt-b{grid-column:2;pointer-events:none;z-index:1;min-width:0;border-radius:4px;margin:1px 0;padding:0 4px;font-size:12px;letter-spacing:-.3px;font-weight:600;line-height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:color-mix(in srgb,var(--c) 55%,#fff);color:var(--text)}
+.yt-b.in{margin-left:9px}.yt-b.in:not(.hol,.term,.tax){box-shadow:0 0 0 1px #fff}
+.yt-b.hol,.yt-b.term,.yt-b.tax{background:none;padding:0 2px;font-size:11.5px}.yt-b.hol{color:#b3213c}.yt-b.term{color:#2f7a4f}.yt-b.tax{color:#7a5400}
+.yp-c.sel+.yt-b.hol,.yp-c.sel+.yt-b.term,.yp-c.sel+.yt-b.tax{color:#fff}
+.yt-t{grid-column:3;pointer-events:none;z-index:1;border-radius:3px;background:#ffc93c;margin:1px 0}
+.yt-x{grid-column:2;justify-self:end;align-self:center;pointer-events:none;z-index:2;font-style:normal;font-size:11px;font-weight:700;line-height:15px;padding:0 3px;margin-right:2px;border-radius:5px;background:#fff;color:var(--ink)}
+/* 휴대폰 연력 */
 .yp-v{display:grid;grid-template-columns:18px repeat(12,minmax(0,1fr));gap:2px;padding:10px 8px}
 .yp-v .yp-wd{font-size:11px;align-self:center}
-.yp-v .yp-c{grid-row:auto;height:18px;font-size:10.5px;border-radius:4px}
-/* 달력 열두 달 */
-.yp-12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.yp-g{display:flex;flex-direction:column;justify-content:flex-start;background:#fff;border-radius:14px;padding:8px 10px;text-align:left;min-width:0;color:inherit}
-button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
-.yp-g>strong{display:block;font-size:14px;margin:0 2px 3px}
+.yp-v .yp-c{height:18px;font-size:10.5px;border-radius:4px}
+/* 달력 */
 .yp-w{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:15px;grid-auto-rows:14px;gap:1px 0;min-height:31px;align-content:start}
 .yp-w.h{min-height:0}
 .yp-w>span:not(.yp-b){grid-row:1;font-size:11.5px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums;color:#4b515a}
 .yp-w>span.wd{font-weight:500;color:var(--text-sub);font-size:11px}
 .yp-w>span u{text-decoration:none;display:inline-block;min-width:17px;border-radius:5px;line-height:14px;background:var(--b,none)}
 .yp-w>.s0,.yp-w>.hol{color:#c4314b}.yp-w>.s6:not(.hol){color:#2c66c4}
-.yp-w .yp-b{height:14px;line-height:14px;font-size:10.5px;letter-spacing:-.6px;padding:0 2px;margin:0 1px;border-radius:3px}
+.yp-w .yp-b{margin:0 1px}
+/* 열두 달: 위는 달력, 아래는 계획 */
+.yp-cal .yp-w{position:relative;grid-template-rows:25px;grid-auto-rows:17px;gap:1px 0;min-height:64px}
+.yp-cal .yp-w.h{min-height:0;grid-template-rows:20px}
+.yp-cal .yp-w>button{position:absolute;top:0;bottom:2px;width:calc(100%/7);left:calc(100%/7*var(--i));display:flex;justify-content:center;align-items:flex-start;padding-top:2px;border-radius:8px;font-size:13px;font-weight:600;color:#4b515a;font-variant-numeric:tabular-nums}
+.yp-cal .yp-w>button.s0,.yp-cal .yp-w>button.hol{color:#c4314b}.yp-cal .yp-w>button.s6:not(.hol){color:#2c66c4}
+.yp-cal .yp-w>button:hover{background:rgba(59,64,72,.05)}.yp-cal .yp-w>button.sel{box-shadow:inset 0 0 0 2px var(--ink)}
+.yp-cal .yp-w>button u{text-decoration:none;min-width:24px;line-height:21px;border-radius:11px;text-align:center;background:var(--b,none)}
+.yp-cal .yp-w>button.today u{background:var(--ink);color:#fff}
+.yp-cal .yp-w>button em{position:absolute;right:1px;top:1px;font-style:normal;font-size:10.5px;color:var(--text-sub)}
+.yp-cal .yp-b{height:17px;line-height:17px;font-size:11.5px;letter-spacing:-.5px;padding:0 3px;border-radius:4px;pointer-events:none;z-index:1}
 /* 크게 보는 한 달 */
 .yp-bw{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;align-items:start}
 .yp-big{background:#fff;border-radius:18px;padding:12px;min-width:0}
-.yp-big .yp-w{position:relative;grid-template-rows:28px;grid-auto-rows:20px;gap:2px 0;min-height:max(96px,calc((100dvh - 210px)/6));border-top:1px solid var(--line);padding-bottom:4px}
+.yp-big .yp-w{position:relative;grid-template-rows:28px;grid-auto-rows:20px;gap:2px 0;min-height:max(96px,calc((100dvh - 210px - var(--bar))/6));border-top:1px solid var(--line);padding-bottom:4px}
 .yp-big .yp-w.h{min-height:0;border:0}
 .yp-big .yp-w>button{display:flex;align-items:flex-start;justify-content:space-between;padding:5px 8px;font-size:15px;font-weight:600;border-radius:8px;min-width:0;height:100%;position:absolute;top:0;bottom:0;width:calc(100%/7);left:calc(100%/7*var(--i))}
 .yp-big .yp-w>button:hover{background:rgba(59,64,72,.05)}
@@ -1691,9 +1708,9 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
 .gm select{width:100%;height:42px;border:1px solid var(--line-strong);border-radius:12px;padding:0 12px;background:#fff}
 .yp-tn{display:none}
 .yp-2{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:1180px){.yp-ms{grid-template-columns:repeat(2,minmax(0,1fr))}.yp-bw{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:980px){.yp-ms{grid-template-columns:repeat(2,minmax(0,1fr))}.yp-bw{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:820px){
-  .yp-ms{grid-template-columns:minmax(0,1fr);gap:12px}
+  .yp-ms{grid-template-columns:minmax(0,1fr);gap:12px}.yp-ms>.yp-m{padding:16px 14px;scroll-margin-top:60px}
   .hm-in>.yp-yr{margin:0 8px}
   .yp-y b{min-width:80px;font-size:21px}
   .yp-f{margin-top:-10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.yp-f button{flex:none;height:36px;padding:0 9px;gap:5px}
@@ -1702,10 +1719,6 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
   .yp-who .pseg button{height:36px}
   .yp-j{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;z-index:5;background:var(--page);padding:8px 0}
   .yp-j button{flex:none;height:40px;min-width:46px;border-radius:12px;background:#fff;font-weight:600}
-  .hm-in>.yp-12{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 8px}
-  .yp-g{padding:7px 4px;border-radius:12px}
-  .yp-12 .yp-w{grid-template-rows:17px;min-height:18px}.yp-12 .yp-w.h{display:none}
-  .yp-12 .yp-w>span{font-size:9.5px}.yp-12 .yp-w>span u{min-width:14px;line-height:15px;border-radius:4px}
   .hm-in>.yp-bw{margin:0 8px}
   .yp-big{padding:8px 4px}
   .yp-big .yp-w{min-height:92px;grid-auto-rows:16px}
@@ -1731,27 +1744,31 @@ button.yp-g:hover{box-shadow:0 0 0 2px #b9c0c9}
 .chip.ann{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--c) 45%,#fff);color:var(--text);font-weight:600;cursor:pointer}
 .chip.ann svg{width:13px;height:13px;flex:none}
 .chip.ann span{overflow:hidden;text-overflow:ellipsis}
-.yp-ds .ann{font-weight:600;color:#7b3fa0;text-align:left}.yp-ds .ann:hover{text-decoration:underline}
 .an-3{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:8px}
 .an-nx{margin:10px 0 0;padding:10px 14px;border-radius:12px;background:var(--bg-soft);font-size:14px;font-weight:600}
 .an-nx:empty{display:none}
-@media (max-width:1180px){.an-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:980px){.an-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:820px){.an-g{grid-template-columns:minmax(0,1fr);gap:12px}.hm-h:has(.yp-y) .pseg button,.hm-h:has(.an-add) .pseg button{padding:0 11px}.chip.ann svg{display:none}}
-/* 캘린더 메뉴 트리 */
-#nav{display:flex;flex-direction:column;gap:4px;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px 8px;scrollbar-width:thin}
-.nt-x{flex:none;align-self:flex-end;width:36px;height:44px;margin:-48px 4px 0 0;display:grid;place-items:center;color:var(--text-sub);border-radius:12px}
-.nt-x:hover{color:var(--text)}.nt-x svg{width:16px;height:16px}
-.ntree{flex:none;margin:0 0 4px 23px;padding-left:9px;border-left:1.5px solid var(--line)}
+/* 캘린더 등록 메뉴: 컴퓨터는 '캘린더'에 마우스를 올리면 아래로 펼쳐짐 */
+#nav{display:flex;align-items:center;gap:4px}
+.nv-w{position:relative;display:flex;align-items:center}
+.nv-w .nv{padding-right:34px}
+.nt-x{position:absolute;right:2px;top:4px;width:30px;height:32px;display:grid;place-items:center;color:var(--text-sub);border-radius:10px}
+.nt-x:hover{color:var(--text)}.nt-x svg{width:14px;height:14px;transition:transform .15s}
+#nav.open .nt-x svg{transform:rotate(180deg)}
+.ntree{display:none;position:absolute;left:0;top:calc(100% + 8px);width:216px;max-height:calc(100dvh - var(--bar) - 16px);overflow-y:auto;padding:8px;background:#fff;border-radius:16px;box-shadow:var(--shadow)}
+#nav.open .ntree{display:block}
+.ntree p{margin:4px 8px 6px;font-size:12px;color:var(--text-sub)}
 .nt{display:flex;align-items:center;border-radius:10px}
-.nt-n{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:34px;padding:0 0 0 8px;font-size:14px;font-weight:500;color:var(--text-sub);text-align:left}
+.nt-n{flex:1;min-width:0;display:flex;align-items:center;gap:9px;height:38px;padding:0 0 0 8px;font-size:14px;font-weight:500;color:var(--text-sub);text-align:left}
 .nt-n svg{width:16px;height:16px;flex:none}.nt-n span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nt-g{flex:none;width:30px;height:34px;font-size:17px;color:var(--text-faint);border-radius:10px}
+.nt-g{flex:none;width:34px;height:38px;font-size:17px;color:var(--text-faint);border-radius:10px}
 .nt:hover{background:var(--bg-soft)}.nt-n:hover,.nt-g:hover{color:var(--text)}
 .nt.on{background:var(--accent-soft)}.nt.on .nt-n{color:var(--text);font-weight:700}
 .hd-date{flex:none;width:140px;height:36px;margin:0 6px 0 auto;padding:0 8px;border:1px solid var(--line-strong);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--text)}
 .panel-head{flex-wrap:wrap}.panel-head h2{white-space:nowrap}.panel-head .sub{order:9;flex:0 0 100%;margin:-4px 0 0}.panel-head .sub:empty{display:none}.panel-head .hd-date{margin-left:0}
-@media (min-width:821px){#nav .nv{flex:none}#nav:has(.nt.on) .nv.on{background:none;color:var(--text-sub)}}
-@media (max-width:820px){#nav{display:contents}.nt-x,.ntree{display:none}}
+@media (max-width:980px){.side .brand .txt{display:none}.side .brand{margin-right:0}}
+@media (max-width:820px){#nav,.nv-w{display:contents}.nv-w .nv{padding:0}.nt-x,#nav.open .ntree{display:none}}
 </style>
 </head>
 <body>
@@ -4325,7 +4342,7 @@ function renderRep(){
 const MODES = {done:['완료로 세기', `할 일을 끝낸 만큼 올라가고, '해냈어요'를 누르면 그 걸음이 다 차요`], count:['횟수로 세기', '한 번 할 때마다 ＋1을 눌러요'], num:['숫자로 세기', '몸무게·저축액처럼 지금 숫자를 적어요']};
 const NAV = [['today', '오늘', '<circle cx="12" cy="13" r="4.5"/><path d="M12 3.5v2M4.6 6.6l1.5 1.5M19.4 6.6l-1.5 1.5M3 20h18"/>'], ['goal', '목표', '<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'],
   ['plan', '계획', '<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><path d="M14 17l2 2 4-4.5"/>'], ['cal', '캘린더', '<rect x="4" y="5.5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>'], ['rec', '기록', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/>']];
-Object.assign(ui, {scr:'today', heroMode:'today', treeOff:(() => { try { return localStorage.getItem('multicalendar.treeOff') === '1'; } catch { return false; } })(), stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
+Object.assign(ui, {scr:'today', heroMode:'today', stN:null, sideOff:(() => { try { return localStorage.getItem('multicalendar.sideOff') === '1'; } catch { return false; } })(), goalTab:'me', goalPick:{}, say:null});
 db.activeTab = 'all'; // 앱은 늘 '오늘'에서 시작
 const isHome = () => ['today', 'goal', 'plan', 'rec'].includes(ui.scr);
 function go(scr){
@@ -4343,14 +4360,22 @@ function syncScr(){ // 다른 기능이 탭을 바꾼 경우에도 화면을 맞
   if (ui.scr === 'cal' && db.view === 'year') db.view = 'month';
   document.querySelector('.app').dataset.scr = ui.scr;
   const from = ui.scr === 'tab' ? (['goal', 'habit'].includes(c?.kind) ? 'goal' : 'rec') : ui.scr;
-  $('nav').innerHTML = NAV.map(([k, l, p]) => `<button class="nv ${from === k ? 'on' : ''}" data-h="go" data-v="${k}" ${from === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>${k === 'cal' ? navTree() : ''}`).join('');
+  $('nav').innerHTML = NAV.map(([k, l, p]) => { const b = `<button class="nv ${from === k ? 'on' : ''}" data-h="go" data-v="${k}" ${from === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>${l}</button>`; return k === 'cal' ? `<div class="nv-w">${b}${navTree()}</div>` : b; }).join('');
 }
-/* 캘린더 아래 메뉴 트리: 이름을 누르면 오늘 날짜로 등록 창, › 를 누르면 모아 보기 */
+/* 캘린더 아래 등록 메뉴: 이름을 누르면 오늘 날짜로 등록 창, › 를 누르면 모아 보기 */
 function navTree(){
-  const off = ui.treeOff, row = (attr, ic, l, c) => `<div class="nt ${c && ui.scr === 'tab' && db.activeTab === c.id ? 'on' : ''}"><button class="nt-n" ${attr} title="${l} 등록">${svgIcon(ic, 'currentColor', '')}<span>${l}</span></button>${c ? `<button class="nt-g" data-h="tab" data-id="${c.id}" title="${l} 모아 보기" aria-label="${l} 모아 보기">›</button>` : ''}</div>`;
+  const row = (attr, ic, l, c) => `<div class="nt ${c && ui.scr === 'tab' && db.activeTab === c.id ? 'on' : ''}"><button class="nt-n" ${attr} title="${l} 등록">${svgIcon(ic, 'currentColor', '')}<span>${l}</span></button>${c ? `<button class="nt-g" data-h="tab" data-id="${c.id}" title="${l} 모아 보기" aria-label="${l} 모아 보기">›</button>` : ''}</div>`;
   const cat = c => row(`data-h="treeNew" data-id="${c.id}"`, iconOf(c), esc(c.name), c.kind === 'schedule' ? null : c), S = db.cats.filter(c => c.kind === 'schedule');
-  return `<button class="nt-x" data-h="tree" aria-expanded="${!off}" aria-label="캘린더 메뉴 ${off ? '펼치기' : '접기'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${off ? 'M6 9l6 6 6-6' : 'M6 15l6-6 6 6'}"/></svg></button>${off ? '' : `<div class="ntree" role="group" aria-label="캘린더 등록 메뉴">${S.map(cat).join('')}${row('data-h="treeNew"', 'check', '할 일')}${db.cats.filter(c => !['schedule', 'goal'].includes(c.kind)).map(cat).join('')}</div>`}`;
+  return `<button class="nt-x" data-h="tree" aria-expanded="${$('nav').classList.contains('open')}" aria-label="캘린더 등록 메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="ntree" role="group" aria-label="캘린더 등록 메뉴"><p>이름은 등록, ›는 모아 보기</p>${S.map(cat).join('')}${row('data-h="treeNew"', 'check', '할 일')}${db.cats.filter(c => !['schedule', 'goal'].includes(c.kind)).map(cat).join('')}</div>`;
 }
+let navT = 0, navAt = 0, navHold = false; // 마우스를 올리면 열고, 벗어나면 잠깐 기다렸다 닫음. 손가락·키보드는 화살표 단추로
+function navOpen(on){ clearTimeout(navT); if (on && !$('nav').classList.contains('open')) navAt = Date.now(); $('nav').classList.toggle('open', on); $('nav').querySelector('.nt-x')?.setAttribute('aria-expanded', on); }
+$('nav').addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; clearTimeout(navT); const on = !!e.target.closest('.nv-w'); if (on && navHold) return; if (on !== $('nav').classList.contains('open')) navT = setTimeout(navOpen, on ? 90 : 220, on); });
+$('nav').addEventListener('pointerleave', e => { if (e.pointerType === 'mouse'){ clearTimeout(navT); navT = setTimeout(navOpen, 260, false); } });
+document.addEventListener('pointermove', e => { if (navHold && !e.target.closest?.('.nv-w')) navHold = false; }, {passive:true});
+$('nav').addEventListener('focusout', e => { if (e.relatedTarget && !e.relatedTarget.closest('.nv-w')) navOpen(false); });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.nv-w')) navOpen(false); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('nav').classList.contains('open')){ navOpen(false); $('nav').querySelector('.nt-x').focus(); e.stopImmediatePropagation(); } }, true);
 function treeNew(id){ // 늘 오늘 날짜로 열고, 날짜는 창에서 바꿈
   const c = catById(id), keep = ui.selected; closeModals(); if (ui.panelOpen) closePanel();
   if (!id) return openGoalItem(needGoalCat(), '', null, TODAY); if (!c) return;
@@ -4901,8 +4926,9 @@ const draftAt = path => { const ks = path.split('.'); let o = mine().draft; for 
 
 /* 누르기 · 입력 */
 const H_ACT = {
-  tree:() => { ui.treeOff = !ui.treeOff; try { localStorage.setItem('multicalendar.treeOff', ui.treeOff ? '1' : ''); } catch {} syncScr(); }, treeNew:b => treeNew(b.dataset.id),
-  go:b => go(b.dataset.v), tab:b => goTab(b.dataset.id), year:() => { ui.scr = 'tab'; db.activeTab = 'all'; db.view = 'year'; ui.cursor = new Date(); renderAll(); },
+  tree:() => navOpen(!$('nav').classList.contains('open') || Date.now() - navAt < 500), // 마우스를 올려 막 열린 것은 누르더라도 그대로 둠
+  treeNew:b => { navOpen(false); treeNew(b.dataset.id); },
+  go:b => { navOpen(false); navHold = true; /* 누른 뒤에는 마우스가 벗어날 때까지 다시 열지 않음 */ go(b.dataset.v); }, tab:b => { navOpen(false); goTab(b.dataset.id); }, year:() => { ui.scr = 'tab'; db.activeTab = 'all'; db.view = 'year'; ui.cursor = new Date(); renderAll(); },
   back:() => go(['goal', 'habit'].includes(catById(db.activeTab)?.kind) ? 'goal' : 'rec'),
   mood:b => { const st = (((db.mood ||= {})[b.dataset.cat] ||= {})[myPid()] ||= {}); st[TODAY] = {m:b.dataset.v, note:st[TODAY]?.note || '', name:myName(), at:Date.now()}; save(); renderHome(); },
   lgNew:b => { ui.selected = TODAY; openLgModal(b.dataset.cat, TODAY); }, side:() => { ui.sideOff = !ui.sideOff; try { localStorage.setItem('multicalendar.sideOff', ui.sideOff ? '1' : ''); } catch {} renderCalSide(); },
@@ -4972,7 +4998,7 @@ const homeTop = () => document.querySelector('.app').classList.toggle('scrolled'
 $('home').addEventListener('scroll', homeTop, {passive:true});
 addEventListener('resize', () => { if (!$('setup').hidden && $('qsT')) qsGo(ui.qs, true); });
 
-/* ---------- 계획: 월간 계획 · 연력 · 달력 ----------
+/* ---------- 계획: 달력(열두 달 + 월간 계획) · 연력 ----------
    계획 한 줄: {id:'mp-…', lv:'mp', ym:'2027-03', title, d, e(날짜가 있으면), man(날짜를 직접 고침), labs(라벨을 직접 고름), scope:'fam'|'me', pid, …}
    목표와 같은 곳에 저장: 가족과 함께는 db.goal, 나만 보기는 내 계정(mine) */
 const PLAB = [ // [라벨, 색, 이 말이 들어 있으면]
@@ -5019,7 +5045,7 @@ function planDate(t, ym){ // 글 속의 날짜 읽기: 15일 · 3/15 · 10~12일
 }
 const monthPlans = () => [...Object.values(mine().goals), ...goalCats().flatMap(c => Object.values(db.goal?.[c.id] || {}))].filter(p => p?.lv === 'mp').sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : (a.d || '9') > (b.d || '9') ? 1 : (a.created || 0) - (b.created || 0));
 const getPlan = id => monthPlans().find(p => p.id === id);
-function planName(p){ // 연력·달력 막대: 날짜는 자리로 보이니 글에서 뺌
+function planName(p){ // 달력·연력 막대: 날짜는 자리로 보이니 글에서 뺌
   if (!p.d || p.man) return p.title;
   const v = p.title.replace(/(?:\d{1,2}\s*(?:월|\/)\s*)?\d{1,2}\s*일?\s*[~∼〜–-]\s*(?:\d{1,2}\s*(?:월|\/)\s*)?\d{1,2}일?(?:에)?(?=\s)|(?:\d{1,2}\s*월\s*)?\d{1,2}일(?:에|날)?(?=\s)|(?<!\d)\d{1,2}\/\d{1,2}(?:에)?(?=\s)/, '').replace(/\s+/g, ' ').trim(); return v || p.title;
 }
@@ -5040,7 +5066,7 @@ function taxIn(from, to){ const out = []; for (let y = +from.slice(0, 4) - 1; y 
 
 /* 날짜에 표시할 것 모으기 */
 const YPK = [['hol', '공휴일', '#f0637c'], ['term', '24절기', '#3f9d68'], ['ann', '생일·기념일', '#ff9ec7'], ['tax', '세금', '#ffd15c'], ['plan', '계획', '#7fdcd0'], ['ev', '일정', '#8fb4ff']];
-Object.assign(ui, {ypV:'month', ypY:null, ypM:null, ypD:null, ypIn:{}, ypWho:'fam', ypOff:(() => { try { return JSON.parse(localStorage.getItem('multicalendar.ypOff')) || []; } catch { return []; } })()});
+Object.assign(ui, {ypV:'cal', ypY:null, ypM:null, ypD:null, ypIn:{}, ypWho:'fam', ypOff:(() => { try { return JSON.parse(localStorage.getItem('multicalendar.ypOff')) || []; } catch { return []; } })()});
 const ypOn = k => !ui.ypOff.includes(k);
 function marksIn(from, to, all){ // 공휴일 → 생일·기념일 → 계획 → 일정 → 세금 → 절기 순서로 자리를 잡음
   const hol = [], term = [];
@@ -5053,20 +5079,20 @@ function marksIn(from, to, all){ // 공휴일 → 생일·기념일 → 계획 �
   const ann = annIn(from, to).map(x => ({k:'ann', n:annName(x.a), from:x.s, to:x.s, c:ANK[x.a.kind][1], x}));
   return [...hol, ...ann, ...plan, ...ev, ...taxIn(from, to), ...term].filter(m => ypOn(m.k));
 }
-function ypLay(marks, s0, n, max, need){ // 칸에 겹치지 않게 줄 나누기. 통째로 못 들어가면 비어 있는 가장 긴 토막에
-  const L = Array.from({length:max}, () => Array(n).fill(false)), out = [], hid = Array(n).fill(0); let used; // 절기는 줄을 새로 만들지 않고 빈 자리에만
-  const put = (m, l, a, w, r) => { for (let i = a; i < a + w; i++) L[l][i] = true; out.push({m, l, a, w, r}); };
+function ypLay(marks, s0, n, max){ // 칸에 겹치지 않게 줄 나누기. 통째로 못 들어가면 비어 있는 가장 긴 토막에
+  const L = Array.from({length:max}, () => Array(n).fill(false)), out = [], hid = Array(n).fill(0);
+  const put = (m, l, a, w) => { for (let i = a; i < a + w; i++) L[l][i] = true; out.push({m, l, a, w}); };
   for (const m of marks){
     const a = Math.max(0, dayN(m.from) - s0), b = Math.min(n - 1, dayN(m.to) - s0); if (a > b) continue;
-    if (need && m.k === 'term') used ??= Math.max(1, L.findLastIndex(r => r.includes(true)) + 1);
-    const min = need ? Math.min(n, need(m)) : 1, w = Math.max(b - a + 1, min), at = Math.min(a, n - w); let l = L.findIndex((r, i) => i < (used ?? max) && !r.slice(at, at + w).includes(true));
-    if (l >= 0){ put(m, l, at, w, at < a); continue; }
-    let best = null; if (b > a) L.forEach((r, k) => { for (let i = a, st = -1; i <= b + 1; i++){ if (i <= b && !r[i]){ if (st < 0) st = i; } else { if (st >= 0 && i - st >= min && (!best || i - st > best.w)) best = {l:k, a:st, w:i - st}; st = -1; } } });
+    const l = L.findIndex(r => !r.slice(a, b + 1).includes(true));
+    if (l >= 0){ put(m, l, a, b - a + 1); continue; }
+    let best = null; if (b > a) L.forEach((r, k) => { for (let i = a, st = -1; i <= b + 1; i++){ if (i <= b && !r[i]){ if (st < 0) st = i; } else { if (st >= 0 && (!best || i - st > best.w)) best = {l:k, a:st, w:i - st}; st = -1; } } });
     if (best) put(m, best.l, best.a, best.w); for (let i = a; i <= b; i++) if (!best || i < best.a || i >= best.a + best.w) hid[i]++;
   }
   return {out, hid};
 }
-const ypBar = (x, off, row, short) => `<span class="yp-b ${x.m.k}" style="--c:${x.m.c};grid-column:${x.a + off}/span ${x.w};grid-row:${x.l + row}${x.r ? ';text-align:right' : ''}">${esc(short ? x.m.n.replace('대체공휴일', '대체').replace('부처님오신날', '부처님') : x.m.n)}</span>`;
+const ypBar = (x, short) => `<span class="yp-b ${x.m.k}" style="--c:${x.m.c};grid-column:${x.a + 1}/span ${x.w};grid-row:${x.l + 2}">${esc(short ? x.m.n.replace('대체공휴일', '대체').replace('부처님오신날', '부처님') : x.m.n)}</span>`;
+const inMonth = (ms, a, b) => ms.filter(m => m.from <= b && m.to >= a).map(m => ({...m, from:m.from < a ? a : m.from, to:m.to > b ? b : m.to, last:m.to <= b}));
 const mix = (c, p) => `color-mix(in srgb,${c} ${p}%,#fff)`;
 function ypDays(ms){ // 날짜 → {색, 이름들, 종류}
   const D = {};
@@ -5080,38 +5106,55 @@ function ypCell(s, D, style = '', txt){
 const monLast = (Y, M) => new Date(Y, M, 0).getDate();
 const spanTxt = (a, b, M) => { const f = s => (+s.slice(5, 7) === M && a.slice(0, 7) === b.slice(0, 7) ? '' : +s.slice(5, 7) + '월 ') + +s.slice(8) + '일'; return a === b ? f(a) : `${f(a)} ~ ${f(b)}`; };
 
-function ypMonthCard(Y, M, big){
-  const ym = `${Y}-${pad(M)}`, a = ym + '-01', b = `${ym}-${monLast(Y, M)}`, ms = marksIn(a, b, true), ps = monthPlans().filter(p => p.ym === ym || (p.d && p.d <= b && (p.e || p.d) >= a));
-  const small = ms.filter(m => ['hol', 'term', 'ann'].includes(m.k)).sort((x, y) => x.from < y.from ? -1 : 1);
-  return `<section class="yp-m ${ym === TODAY.slice(0, 7) ? 'now' : ''}" id="yp-m${M}"><h2>${big ? '이달의 계획' : M + '월'}${ps.length ? `<small>${ps.length}개</small>` : ''}</h2>
-    ${big ? '' : `${small.length ? `<div class="yp-ds">${small.map(m => m.k === 'ann' ? `<button class="ann" data-h="anEdit" data-id="${m.x.a.id}">${spanTxt(m.from, m.to, M)} ${esc(m.n)}</button>` : `<span class="${m.k}">${spanTxt(m.from, m.to, M)} ${esc(m.n)}</span>`).join('')}</div>` : ''}${ms.filter(m => m.k === 'tax').map(m => `<div class="yp-tx" title="${esc(m.note)}"><span>${esc(m.n)}</span><span>${spanTxt(m.from, m.to, M)}</span></div>`).join('')}`}
+function ypMonthCard(Y, M, cal){ // cal이 있으면 열두 달 보기(위에 달력), 없으면 크게 보는 한 달 옆의 계획
+  const ym = `${Y}-${pad(M)}`, a = ym + '-01', b = `${ym}-${monLast(Y, M)}`, ps = monthPlans().filter(p => p.ym === ym || (p.d && p.d <= b && (p.e || p.d) >= a));
+  const n = ps.length ? `<small>계획 ${ps.length}개</small>` : '';
+  return `<section class="yp-m ${ym === TODAY.slice(0, 7) ? 'now' : ''}" id="yp-m${M}">${cal == null ? `<h2>이달의 계획${n}</h2>` : `<h2><button data-h="ypOpen" data-m="${M}" aria-label="${M}월 크게 보기">${M}월</button>${n}</h2>${cal}`}<div class="yp-un">
     ${ps.length ? `<div class="yp-ps">${ps.map(p => `<button class="yp-p" data-h="ypEdit" data-id="${p.id}"><b>${esc(p.title)}</b>${planLabs(p).map(labTag).join('')}<small>${[p.d ? spanTxt(p.d, p.e || p.d, M) : '', p.scope === 'me' ? '나만 보기' : p.pid !== myPid() ? esc(p.name || '') : ''].filter(Boolean).join(' · ')}</small></button>`).join('')}</div>` : ''}
-    <div class="yp-in"><textarea id="ypIn${M}" data-ypin="${ym}" rows="1" maxlength="3000" placeholder="${M}월에 할 일을 적어 주세요" aria-label="${M}월 계획">${esc(ui.ypIn[ym] || '')}</textarea><button class="hbtn" data-h="ypAdd" data-ym="${ym}">추가</button></div></section>`;
+    <div class="yp-in"><textarea id="ypIn${M}" data-ypin="${ym}" rows="1" maxlength="3000" placeholder="${M}월에 할 일을 적어 주세요" aria-label="${M}월 계획">${esc(ui.ypIn[ym] || '')}</textarea><button class="hbtn" data-h="ypAdd" data-ym="${ym}">추가</button></div></div></section>`;
 }
-const ypWhoSeg = () => `<div class="yp-who"><div class="pseg gray" role="group" aria-label="새 계획을 볼 사람">${[['fam', '가족과 함께'], ['me', '나만 보기']].map(([k, l]) => `<button class="${ui.ypWho === k ? 'on' : ''}" data-h="ypWho" data-v="${k}" aria-pressed="${ui.ypWho === k}">${l}</button>`).join('')}</div><span>적으면 라벨은 알아서 달려요. '15일', '10~12일'처럼 날짜를 쓰면 연력과 달력에도 표시돼요.</span></div>`;
+const ypWhoSeg = () => `<div class="yp-who"><div class="pseg gray" role="group" aria-label="새 계획을 볼 사람">${[['fam', '가족과 함께'], ['me', '나만 보기']].map(([k, l]) => `<button class="${ui.ypWho === k ? 'on' : ''}" data-h="ypWho" data-v="${k}" aria-pressed="${ui.ypWho === k}">${l}</button>`).join('')}</div><span>적으면 라벨은 알아서 달려요. '15일', '10~12일'처럼 날짜를 쓰면 달력과 연력에도 표시돼요.</span></div>`;
 function ypLine(Y){
   const ms = marksIn(`${Y}-01-01`, `${Y}-12-31`), D = ypDays(ms);
-  if (isMobile()){
+  if ($('home').clientWidth < 860){ // 좁으면 이름 없이 색으로
     let h = `<span></span>${Array.from({length:12}, (_, i) => `<button class="yp-wd" data-h="ypOpen" data-m="${i + 1}" aria-label="${i + 1}월 크게 보기">${i + 1}월</button>`).join('')}`;
     for (let d = 1; d <= 31; d++) h += `<span class="yp-wd">${d}</span>` + Array.from({length:12}, (_, i) => d <= monLast(Y, i + 1) ? ypCell(`${Y}-${pad(i + 1)}-${pad(d)}`, D, '', WD[new Date(Y, i, d).getDay()]) : '<span></span>').join('');
     return `<section class="yp-yr yp-v">${h}</section>`;
   }
-  const cw = (Math.min(1320, $('home').clientWidth - 48) - 36 - 38) / 37, need = m => Math.ceil(([...m.n].reduce((t, c) => t + (/[\x00-\x7f]/.test(c) ? 6.4 : 10.6), 0) + 9) / cw);
-  return `<section class="yp-yr"><div class="yp-r h"><span></span>${Array.from({length:37}, (_, i) => `<span class="yp-wd s${i % 7}">${WD[i % 7]}</span>`).join('')}</div>${Array.from({length:12}, (_, i) => {
-    const M = i + 1, a = `${Y}-${pad(M)}-01`, n = monLast(Y, M), b = `${Y}-${pad(M)}-${n}`, w = parse(a).getDay(), clip = ms.filter(m => m.from <= b && m.to >= a).map(m => ({...m, from:m.from < a ? a : m.from, to:m.to > b ? b : m.to}));
-    return `<div class="yp-r"><b><button data-h="ypOpen" data-m="${M}" aria-label="${M}월 크게 보기">${M}월</button></b>${Array.from({length:n}, (_, d) => ypCell(`${Y}-${pad(M)}-${pad(d + 1)}`, D, `grid-column:${w + d + 2}`)).join('')}${ypLay(clip, dayN(a) - w, 37, 3, need).out.map(x => ypBar(x, 2, 2)).join('')}</div>`; }).join('')}</section>`;
+  return `<section class="yp-yr yt"><div class="yt-n"><i></i>${Array.from({length:31}, (_, i) => `<span>${i + 1}</span>`).join('')}</div>${Array.from({length:12}, (_, i) => ypCol(Y, i + 1, ms, D)).join('')}</section>`;
+}
+function ypCol(Y, M, ms, D){ // 연력의 한 달. 이틀 이상은 세로 막대, 하루짜리는 그 칸에 이름 하나(나머지는 +n), 세금은 오른쪽 노란 줄과 마감일
+  const a = `${Y}-${pad(M)}-01`, n = monLast(Y, M), s0 = dayN(a), at = s => dayN(s) - s0, xs = inMonth(ms, a, `${Y}-${pad(M)}-${n}`);
+  const day = Array.from({length:n}, () => []), more = Array(n).fill(0), bars = [];
+  const mine1 = m => !['hol', 'tax', 'term'].includes(m.k);
+  for (const m of xs.filter(mine1)) if (m.from === m.to) day[at(m.from)].push(m); // 직접 적은 것 먼저
+  for (const m of xs.filter(m => mine1(m) && m.from !== m.to).sort((x, y) => (at(y.to) - at(y.from)) - (at(x.to) - at(x.from)))){
+    const p = at(m.from), q = at(m.to), hit = bars.filter(x => x.p <= q && x.q >= p);
+    if (hit.length > 1 || hit[0]?.in){ for (let d = p; d <= q; d++) more[d]++; } else bars.push({m, p, q, in:hit.length > 0});
+  }
+  for (const m of xs.filter(m => m.k === 'hol')){ let d = at(m.from); while (d < at(m.to) && day[d].length) d++; day[d].push(m); }
+  for (const m of xs.filter(m => m.k === 'tax' && m.last)) day[at(m.to)].push(m);
+  for (const m of xs.filter(m => m.k === 'term')) if (!day[at(m.from)].length && !bars.some(x => x.p <= at(m.from) && x.q >= at(m.from))) day[at(m.from)].push(m);
+  const on = (x, d) => x.p <= d && x.q >= d;
+  const bar = bars.map(x => { let d = x.p; while (d < x.q && (day[d].length || (!x.in && bars.some(y => y.in && on(y, d))))) d++;
+    return `<span class="yt-b ${x.in ? 'in' : ''}" style="--c:${x.m.c};grid-row:${x.p + 2}/${x.q + 3}${d > x.p ? `;padding-top:${(d - x.p) * 24}px` : ''}">${esc(x.m.n)}</span>`; }).join('');
+  const cells = day.map((l, d) => { const k = l.length - 1 + more[d];
+    return ypCell(`${Y}-${pad(M)}-${pad(d + 1)}`, D, `grid-row:${d + 2}`, WD[(parse(a).getDay() + d) % 7]) + (l[0] ? `<span class="yt-b ${l[0].k} ${bars.some(x => on(x, d)) ? 'in' : ''}" style="--c:${l[0].c};grid-row:${d + 2};z-index:2">${esc(l[0].n)}</span>` : '') + (k > 0 ? `<em class="yt-x" style="grid-row:${d + 2}">+${k}</em>` : ''); }).join('');
+  return `<div class="yt-m"><b><button data-h="ypOpen" data-m="${M}" aria-label="${M}월 크게 보기">${M}월</button></b>${cells}${bar}${xs.filter(m => m.k === 'tax').map(m => `<i class="yt-t" style="grid-row:${at(m.from) + 2}/${at(m.to) + 3}"></i>`).join('')}</div>`;
 }
 const ypWeeks = (Y, M) => { const a = dayN(`${Y}-${pad(M)}-01`), w = parse(`${Y}-${pad(M)}-01`).getDay(), n = monLast(Y, M); return Array.from({length:Math.ceil((w + n) / 7)}, (_, i) => a - w + i * 7); };
 const ypWd = `<div class="yp-w h">${WD.map((x, i) => `<span class="wd s${i}">${x}</span>`).join('')}</div>`;
 function ypTwelve(Y){
-  const ms = marksIn(`${Y}-01-01`, `${Y}-12-31`), D = ypDays(ms), mob = isMobile();
-  return `<div class="yp-12">${Array.from({length:12}, (_, i) => { const M = i + 1, a = `${Y}-${pad(M)}-01`, b = `${Y}-${pad(M)}-${monLast(Y, M)}`, clip = ms.filter(m => m.from <= b && m.to >= a).map(m => ({...m, from:m.from < a ? a : m.from, to:m.to > b ? b : m.to}));
-    return `<button class="yp-g" data-h="ypOpen" data-m="${M}" aria-label="${M}월 크게 보기"><strong>${M}월</strong>${ypWd}${ypWeeks(Y, M).map(s0 => `<div class="yp-w">${[0, 1, 2, 3, 4, 5, 6].map(k => { const s = fromN(s0 + k), x = D[s]; return s < a || s > b ? '<span></span>' : `<span class="s${k} ${x?.ks.has('hol') ? 'hol' : ''} ${s === TODAY ? 'today' : ''}"><u${x?.b ? ` style="--b:${x.b}"` : ''}>${+s.slice(8)}</u></span>`; }).join('')}${mob ? '' : ypLay(clip, s0, 7, 1).out.map(x => ypBar(x, 1, 2, true)).join('')}</div>`).join('')}</button>`; }).join('')}</div>`;
+  const ms = marksIn(`${Y}-01-01`, `${Y}-12-31`), D = ypDays(ms);
+  return `${ypWhoSeg()}<nav class="yp-j" aria-label="달 바로 가기">${Array.from({length:12}, (_, i) => `<button data-h="ypJump" data-m="${i + 1}">${i + 1}월</button>`).join('')}</nav><div class="yp-ms">${Array.from({length:12}, (_, i) => {
+    const M = i + 1, a = `${Y}-${pad(M)}-01`, b = `${Y}-${pad(M)}-${monLast(Y, M)}`, xs = inMonth(ms, a, b);
+    return ypMonthCard(Y, M, `<div class="yp-cal">${ypWd}${ypWeeks(Y, M).map(s0 => { const {out, hid} = ypLay(xs, s0, 7, 2);
+      return `<div class="yp-w">${[0, 1, 2, 3, 4, 5, 6].map(k => { const s = fromN(s0 + k), x = D[s]; return s < a || s > b ? '' : `<button type="button" class="s${k} ${x?.ks.has('hol') ? 'hol' : ''} ${s === TODAY ? 'today' : ''} ${s === ui.ypD ? 'sel' : ''}" style="--i:${k}${x?.b ? `;--b:${x.b}` : ''}" data-h="ypDay" data-d="${s}" title="${esc(x ? x.ns.join(', ') : '')}" aria-label="${esc(`${M}월 ${+s.slice(8)}일 ${x ? x.ns.join(', ') : ''}`)}"><u>${+s.slice(8)}</u>${hid[k] ? `<em>+${hid[k]}</em>` : ''}</button>`; }).join('')}${out.map(x => ypBar(x, true)).join('')}</div>`; }).join('')}</div>`); }).join('')}</div>`;
 }
 function ypBig(Y, M){
   const W = ypWeeks(Y, M), ms = marksIn(fromN(W[0]), fromN(W[W.length - 1] + 6), true), ym = `${Y}-${pad(M)}`, max = isMobile() ? 3 : 4;
   return `<div class="yp-bw"><section class="yp-big">${ypWd}${W.map(s0 => { const {out, hid} = ypLay(ms, s0, 7, max);
-    return `<div class="yp-w">${[0, 1, 2, 3, 4, 5, 6].map(k => { const s = fromN(s0 + k); return `<button type="button" class="s${k} ${ypOn('hol') && holidayOf(s) ? 'hol' : ''} ${s === TODAY ? 'today' : ''} ${s === ui.ypD ? 'sel' : ''}" style="--i:${k}${s.startsWith(ym) ? '' : ';opacity:.4'}" data-h="ypDay" data-d="${s}" aria-label="${+s.slice(5, 7)}월 ${+s.slice(8)}일"><u>${+s.slice(8)}</u><small>${lunarLabel(s)}</small>${hid[k] ? `<em>+${hid[k]}</em>` : ''}</button>`; }).join('')}${out.map(x => ypBar(x, 1, 2)).join('')}</div>`; }).join('')}</section>${ypMonthCard(Y, M, true)}</div>`;
+    return `<div class="yp-w">${[0, 1, 2, 3, 4, 5, 6].map(k => { const s = fromN(s0 + k); return `<button type="button" class="s${k} ${ypOn('hol') && holidayOf(s) ? 'hol' : ''} ${s === TODAY ? 'today' : ''} ${s === ui.ypD ? 'sel' : ''}" style="--i:${k}${s.startsWith(ym) ? '' : ';opacity:.4'}" data-h="ypDay" data-d="${s}" aria-label="${+s.slice(5, 7)}월 ${+s.slice(8)}일"><u>${+s.slice(8)}</u><small>${lunarLabel(s)}</small>${hid[k] ? `<em>+${hid[k]}</em>` : ''}</button>`; }).join('')}${out.map(x => ypBar(x)).join('')}</div>`; }).join('')}</section>${ypMonthCard(Y, M)}</div>`;
 }
 function ypDayCard(){
   const s = ui.ypD; if (!s) return ''; const ms = marksIn(s, s, true), full = [...ms.filter(m => m.k !== 'hol'), ...ms.filter(m => m.k === 'hol')].sort((a, b) => YPK.findIndex(x => x[0] === a.k) - YPK.findIndex(x => x[0] === b.k));
@@ -5120,11 +5163,11 @@ function ypDayCard(){
 }
 function planHtml(){
   const Y = (ui.ypY ||= +planYear()), v = ui.ypV, M = v === 'cal' ? ui.ypM : null;
-  const head = `<div class="hm-h"><h1>계획</h1><div class="pseg gray" role="group" aria-label="보기">${[['month', '월간 계획'], ['line', '연력'], ['cal', '달력'], ['ann', '생일·기념일']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-h="ypView" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div><span class="spacer"></span>${M ? '<button class="hbtn line" data-h="ypOpen" data-m="">열두 달 모두 보기</button>' : ''}${v === 'ann' ? '<button class="hbtn an-add" data-h="anNew">＋ 추가</button></div>' : `<div class="yp-y"><button data-h="ypMove" data-v="-1" aria-label="${M ? '이전 달' : '이전 해'}">‹</button><b>${M ? `${Y}.${M}` : Y + '년'}</b><button data-h="ypMove" data-v="1" aria-label="${M ? '다음 달' : '다음 해'}">›</button></div></div>
-    <div class="yp-f" role="group" aria-label="표시할 것">${YPK.filter(([k]) => v !== 'month' || !['plan', 'ev'].includes(k)).map(([k, l, c]) => `<button style="--c:${c}" data-h="ypF" data-v="${k}" aria-pressed="${ypOn(k)}"><i></i>${l}</button>`).join('')}${ypOn('tax') ? `<small>${TAX_NOTE}</small>` : ''}</div>`}`;
+  const head = `<div class="hm-h"><h1>계획</h1><div class="pseg gray" role="group" aria-label="보기">${[['cal', '달력'], ['line', '연력'], ['ann', '생일·기념일']].map(([k, l]) => `<button class="${v === k ? 'on' : ''}" data-h="ypView" data-v="${k}" aria-pressed="${v === k}">${l}</button>`).join('')}</div><span class="spacer"></span>${M ? '<button class="hbtn line" data-h="ypOpen" data-m="">열두 달 모두 보기</button>' : ''}${v === 'ann' ? '<button class="hbtn an-add" data-h="anNew">＋ 추가</button></div>' : `<div class="yp-y"><button data-h="ypMove" data-v="-1" aria-label="${M ? '이전 달' : '이전 해'}">‹</button><b>${M ? `${Y}.${M}` : Y + '년'}</b><button data-h="ypMove" data-v="1" aria-label="${M ? '다음 달' : '다음 해'}">›</button></div></div>
+    <div class="yp-f" role="group" aria-label="표시할 것">${YPK.map(([k, l, c]) => `<button style="--c:${c}" data-h="ypF" data-v="${k}" aria-pressed="${ypOn(k)}"><i></i>${l}</button>`).join('')}${ypOn('tax') ? `<small>${TAX_NOTE}</small>` : ''}</div>`}`;
   if (v === 'ann') return head + annHtml();
-  const body = v === 'line' ? ypLine(Y) : v === 'cal' ? (M ? ypBig(Y, M) : ypTwelve(Y)) : `${ypWhoSeg()}<nav class="yp-j" aria-label="달 바로 가기">${Array.from({length:12}, (_, i) => `<button data-h="ypJump" data-m="${i + 1}">${i + 1}월</button>`).join('')}</nav><div class="yp-ms">${Array.from({length:12}, (_, i) => ypMonthCard(Y, i + 1)).join('')}</div>`;
-  return head + body + (ypOn('tax') ? `<p class="hnote yp-tn">${TAX_NOTE}</p>` : '') + (v === 'month' ? '' : ypDayCard());
+  const body = v === 'line' ? ypLine(Y) : M ? ypBig(Y, M) : ypTwelve(Y);
+  return head + body + (ypOn('tax') ? `<p class="hnote yp-tn">${TAX_NOTE}</p>` : '') + ypDayCard();
 }
 function ypSubmit(ym){
   const t = document.querySelector(`[data-ypin="${ym}"]`), id = t.id; if (!t.value.trim()){ t.focus(); return; }
@@ -5171,7 +5214,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('change', e => { if (e.target.dataset.mp === 'd'){ if (ui.mp.e && ui.mp.e < ui.mp.d) ui.mp.e = ''; if (ui.mp.d) ui.mp.ym = ui.mp.d.slice(0, 7); renderMp(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.target.dataset?.ypin){ e.preventDefault(); ypSubmit(e.target.dataset.ypin); } });
-let ypW = innerWidth; addEventListener('resize', () => { if (innerWidth === ypW) return; ypW = innerWidth; if (ui.scr === 'plan' && ui.ypV !== 'month') renderHome(); });
+let ypW = innerWidth; addEventListener('resize', () => { if (innerWidth === ypW) return; ypW = innerWidth; if (ui.scr === 'plan' && (ui.ypV === 'line' || ui.ypM)) renderHome(); });
 
 /* ---------- 생일 · 기념일 ----------
    {id:'an-…', lv:'an', kind:'birth'|'wed'|'day'|'memo', title, m, d, y(시작한 해, 없어도 됨), lunar, note, scope:'fam'|'me', pid, …}
